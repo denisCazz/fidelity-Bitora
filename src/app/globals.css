@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-outfit);
+  --color-brand: #0f172a;
+  --color-brand-2: #334155;
+  --color-cta: #0369a1;
+  --color-cta-soft: #e0f2fe;
+  --color-paper: #f8fafc;
+  --color-line: #e2e8f0;
+  --color-muted: #64748b;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  background: var(--color-paper);
+  color: #0f172a;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: white;
+  padding: 0.65rem 0.9rem;
+  font-size: 1rem;
+}
+.input:focus {
+  outline: 2px solid color-mix(in oklab, var(--color-cta) 35%, transparent);
+  border-color: var(--color-cta);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.65rem 1.25rem;
+  font-weight: 500;
+  transition: opacity 0.15s;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.btn-primary {
+  background: var(--color-cta);
+  color: white;
+}
+.btn-dark {
+  background: var(--color-brand);
+  color: white;
+}
+.btn-ghost {
+  border: 1px solid var(--color-line);
+  background: white;
+}
+
+.panel {
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-line);
+  background: white;
+  padding: 1.25rem;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

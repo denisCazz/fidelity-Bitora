@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { jsonError, requireBusinessApi } from "@/lib/api";
+import { getDb } from "@/lib/db";
+import { businesses } from "@/lib/db/schema";
+
+const schema = z.object({ published: z.boolean() });
+
+/**
+ * Pubblica (o rimette in bozza) la tessera. Da pubblicata la pagina /c/<slug>
+ * accetta iscrizioni e il poster con il QR è disponibile.
+ */
+export async function POST(request: Request) {
+  const { business, denied } = await requireBusinessApi();
+  if (denied) return denied;
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return jsonError("Richiesta non valida");
+  const published = parsed.data.published;
+  await getDb()
+    .update(businesses)
+    .set({
+      status: published ? "published" : "draft",
+      publishedAt: published ? (business.publishedAt ?? new Date()) : business.publishedAt,
+    })
+    .where(eq(businesses.id, business.id));
+  return NextResponse.json({ ok: true, status: published ? "published" : "draft" });
+}

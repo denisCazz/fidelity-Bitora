@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { jsonError, requireBusinessApi } from "@/lib/api";
+import { cardDesignSchema } from "@/lib/card-design";
+import { getDb } from "@/lib/db";
+import { businesses } from "@/lib/db/schema";
+import { touchBusinessCards } from "@/lib/loyalty";
+
+const schema = z.object({
+  name: z.string().trim().min(2).max(120),
+  design: cardDesignSchema,
+});
+
+/** Salva nome e configurazione della tessera. Le tessere già nel Wallet si aggiornano. */
+export async function PUT(request: Request) {
+  const { business, denied } = await requireBusinessApi();
+  if (denied) return denied;
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return jsonError(issue ? `${issue.path.join(".") || "dati"}: ${issue.message}` : "Dati non validi");
+  }
+  await getDb()
+    .update(businesses)
+    .set({ name: parsed.data.name, design: parsed.data.design, updatedAt: new Date() })
+    .where(eq(businesses.id, business.id));
+  if (business.status === "published") {
+    touchBusinessCards(business.id).catch((error) => console.error("[wallet] aggiornamento tessere", error));
+  }
+  return NextResponse.json({ ok: true });
+}
