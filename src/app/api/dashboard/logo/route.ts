@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { jsonError, requireBusinessApi } from "@/lib/api";
+import { jsonError, requireStaffApi } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
 import { touchBusinessCards } from "@/lib/loyalty";
@@ -15,8 +15,9 @@ function looksLike(mime: string, data: Buffer) {
 
 /** Carica il logo (PNG o JPEG, max 1 MB). Salvato nel database. */
 export async function POST(request: Request) {
-  const { business, denied } = await requireBusinessApi();
+  const { ctx, denied } = await requireStaffApi({ role: "owner" });
   if (denied) return denied;
+  const business = ctx.business;
   const form = await request.formData().catch(() => null);
   const file = form?.get("logo");
   if (!(file instanceof File)) return jsonError("Nessun file ricevuto");
@@ -34,8 +35,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
-  const { business, denied } = await requireBusinessApi();
+  const { ctx, denied } = await requireStaffApi({ role: "owner" });
   if (denied) return denied;
+  const business = ctx.business;
   await getDb()
     .update(businesses)
     .set({ logo: null, logoMime: null, updatedAt: new Date() })

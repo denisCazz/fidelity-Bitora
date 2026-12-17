@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import { desc, eq } from "drizzle-orm";
+import { AccountLogin } from "@/components/account-login";
+import { BitoraBadge } from "@/components/bitora-badge";
+import { CardTile } from "@/components/card-tile";
+import { LogoutButton } from "@/components/logout-button";
+import { ProfileForm } from "@/components/profile-form";
+import { SiteHeader } from "@/components/site-header";
+import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
+import { normalizeDesign } from "@/lib/card-design";
+import { currentCustomer } from "@/lib/customer";
+import { getDb } from "@/lib/db";
+import { businesses, loyaltyCards } from "@/lib/db/schema";
+
+export const metadata: Metadata = { title: "Le mie tessere", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+/** Tutte le tessere del cliente, di tutti i negozi in cui si è iscritto. */
+export default async function MyCardsPage() {
+  const customer = await currentCustomer();
+
+  if (!customer) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="mx-auto max-w-md space-y-6 px-4 py-12">
+          <div>
+            <h1 className="text-3xl font-medium">Le mie tessere</h1>
+            <p className="mt-1 text-muted">Tutte le tue tessere fedeltà dei negozi Bitora, in un posto solo.</p>
+          </div>
+          <AccountLogin formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} />
+        </main>
+      </>
+    );
+  }
+
+  const rows = await getDb()
+    .select({
+      cardId: loyaltyCards.id,
+      stamps: loyaltyCards.stamps,
+      slug: businesses.slug,
+      name: businesses.name,
+      design: businesses.design,
+      businessId: businesses.id,
+      logoMime: businesses.logoMime,
+    })
+    .from(loyaltyCards)
+    .innerJoin(businesses, eq(businesses.id, loyaltyCards.businessId))
+    .where(eq(loyaltyCards.customerId, customer.id))
+    .orderBy(desc(loyaltyCards.updatedAt));
+
+  return (
+    <>
+      <SiteHeader>
+        <LogoutButton endpoint="/api/account/logout" redirectTo="/tessere" />
+      </SiteHeader>
+      <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+        <div>
+          <h1 className="text-3xl font-medium">Ciao {customer.firstName}</h1>
+          <p className="mt-1 text-muted">
+            {rows.length === 0
+              ? "Non hai ancora tessere: inquadra il QR in un negozio Bitora per aggiungerne una."
+              : `Hai ${rows.length === 1 ? "1 tessera" : `${rows.length} tessere`}. Tocca una tessera per il QR da mostrare in cassa e per aggiungerla ad Apple Wallet.`}
+          </p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {rows.map((row) => (
+            <CardTile
+              key={row.cardId}
+              href={`/c/${row.slug}/tessera`}
+              name={row.name}
+              design={normalizeDesign(row.design, row.name)}
+              logoUrl={row.logoMime ? `/api/logo/${row.businessId}` : null}
+              stamps={row.stamps}
+            />
+          ))}
+        </div>
+        <ProfileForm
+          email={customer.email}
+          initial={{
+            firstName: customer.firstName,
+            lastName: customer.lastName,
+            phone: customer.phone,
+            birthday: customer.birthday ?? "",
+          }}
+        />
+        <div className="text-center">
+          <BitoraBadge />
+        </div>
+      </main>
+    </>
+  );
+}

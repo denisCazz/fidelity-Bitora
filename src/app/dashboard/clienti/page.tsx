@@ -1,30 +1,25 @@
 import type { Metadata } from "next";
-import { desc, eq, sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import { CardsManager } from "@/components/cards-manager";
 import { getDb } from "@/lib/db";
-import { loyaltyCards, walletRegistrations } from "@/lib/db/schema";
-import { requireBusiness } from "@/lib/session";
+import { walletRegistrations } from "@/lib/db/schema";
+import { listBusinessCards } from "@/lib/loyalty";
+import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Clienti" };
 export const dynamic = "force-dynamic";
 
 export default async function CustomersPage() {
-  const business = await requireBusiness();
-  const rows = await getDb()
-    .select({
-      id: loyaltyCards.id,
-      firstName: loyaltyCards.firstName,
-      lastName: loyaltyCards.lastName,
-      email: loyaltyCards.email,
-      phone: loyaltyCards.phone,
-      stamps: loyaltyCards.stamps,
-      rewardsRedeemed: loyaltyCards.rewardsRedeemed,
-      lastVisitAt: loyaltyCards.lastVisitAt,
-      devices: sql<number>`(SELECT COUNT(*) FROM ${walletRegistrations} WHERE ${walletRegistrations.serial} = ${loyaltyCards.id})`,
-    })
-    .from(loyaltyCards)
-    .where(eq(loyaltyCards.businessId, business.id))
-    .orderBy(desc(loyaltyCards.updatedAt));
+  const { business, role } = await requireStaff();
+  const cards = await listBusinessCards(business.id);
+  const devices = cards.length
+    ? await getDb()
+        .select({ serial: walletRegistrations.serial, n: sql<number>`COUNT(*)` })
+        .from(walletRegistrations)
+        .where(inArray(walletRegistrations.serial, cards.map((card) => card.id)))
+        .groupBy(walletRegistrations.serial)
+    : [];
+  const deviceCount = new Map(devices.map((row) => [row.serial, Number(row.n)]));
 
   return (
     <div className="space-y-6">
@@ -37,9 +32,20 @@ export default async function CustomersPage() {
       </div>
       <CardsManager
         goal={business.design.goal}
+        isOwner={role === "owner"}
         news={business.news}
         newsAt={business.newsAt?.toISOString() ?? null}
-        cards={rows.map((row) => ({ ...row, devices: Number(row.devices), lastVisitAt: row.lastVisitAt?.toISOString() ?? null }))}
+        cards={cards.map((card) => ({
+          id: card.id,
+          firstName: card.customer.firstName,
+          lastName: card.customer.lastName,
+          email: card.customer.email,
+          phone: card.customer.phone,
+          stamps: card.stamps,
+          rewardsRedeemed: card.rewardsRedeemed,
+          devices: deviceCount.get(card.id) ?? 0,
+          lastVisitAt: card.lastVisitAt?.toISOString() ?? null,
+        }))}
       />
     </div>
   );

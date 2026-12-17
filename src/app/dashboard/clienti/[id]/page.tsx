@@ -5,8 +5,8 @@ import { desc, eq } from "drizzle-orm";
 import { StampPanel } from "@/components/stamp-panel";
 import { getDb } from "@/lib/db";
 import { loyaltyStamps } from "@/lib/db/schema";
-import { getCardForBusiness } from "@/lib/loyalty";
-import { requireBusiness } from "@/lib/session";
+import { resolveStaffContext } from "@/lib/business";
+import { getCard } from "@/lib/loyalty";
 import { formatRomeDate } from "@/lib/time";
 import { cardNumber } from "@/lib/wallet/pass";
 
@@ -16,11 +16,13 @@ export const dynamic = "force-dynamic";
 const REASONS = { visit: "Timbro", manual: "Correzione", redeem: "Premio consegnato" } as const;
 
 export default async function CustomerPage({ params }: PageProps<"/dashboard/clienti/[id]">) {
-  const business = await requireBusiness();
   const { id } = await params;
-  // Solo tessere di questa azienda: il QR di un'altra attività non apre nulla.
-  const card = await getCardForBusiness(business.id, id);
-  if (!card) notFound();
+  // Si apre inquadrando il QR della tessera: vale per qualunque negozio di cui
+  // l'utente fa parte, anche se nel pannello ne ha aperto un altro.
+  const card = await getCard(id);
+  const result = await resolveStaffContext(card?.businessId ?? "-");
+  if (!card || result.status !== "ok") notFound();
+  const { business } = result.context;
 
   const history = await getDb()
     .select()
@@ -35,12 +37,13 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cli
         ← Tutti i clienti
       </Link>
       <div>
+        <p className="text-sm text-muted">{business.name}</p>
         <h1 className="text-3xl font-medium">
-          {card.firstName} {card.lastName}
+          {card.customer.firstName} {card.customer.lastName}
         </h1>
         <p className="text-muted">
-          {card.email}
-          {card.phone ? ` · ${card.phone}` : ""} · n. {cardNumber(card.id)}
+          {card.customer.email}
+          {card.customer.phone ? ` · ${card.customer.phone}` : ""} · n. {cardNumber(card.id)}
         </p>
       </div>
       <StampPanel cardId={card.id} initialStamps={card.stamps} goal={business.design.goal} />

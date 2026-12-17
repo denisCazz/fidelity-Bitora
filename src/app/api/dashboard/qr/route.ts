@@ -1,12 +1,13 @@
 import QRCode from "qrcode";
-import { jsonError, requireBusinessApi } from "@/lib/api";
+import { jsonError, requireStaffApi } from "@/lib/api";
 import { publicCardUrl } from "@/lib/business";
 import { appUrl } from "@/lib/config";
 
 /** QR della pagina di iscrizione in SVG o PNG, da scaricare (?format=png|svg). */
 export async function GET(request: Request) {
-  const { business, denied } = await requireBusinessApi();
+  const { ctx, denied } = await requireStaffApi();
   if (denied) return denied;
+  const business = ctx.business;
   if (business.status !== "published") return jsonError("Pubblica la tessera per scaricare il QR", 409);
   const url = publicCardUrl(appUrl(), business.slug);
   const format = new URL(request.url).searchParams.get("format") === "png" ? "png" : "svg";

@@ -4,12 +4,11 @@ import QRCode from "qrcode";
 import { Wallet } from "lucide-react";
 import { BitoraBadge } from "@/components/bitora-badge";
 import { CardPreview } from "@/components/card-preview";
-import { LogoutButton } from "@/components/logout-button";
-import { currentCardId } from "@/lib/auth";
+import Link from "next/link";
 import { getBusinessBySlug } from "@/lib/business";
 import { rulesText } from "@/lib/card-design";
-import { walletDownloadUrl } from "@/lib/customer";
-import { getCardForBusiness } from "@/lib/loyalty";
+import { currentCustomer, walletDownloadUrl } from "@/lib/customer";
+import { getCustomerCard } from "@/lib/loyalty";
 import { getWalletConfig } from "@/lib/wallet/config";
 import { cardNumber, staffCardUrl } from "@/lib/wallet/pass";
 
@@ -22,8 +21,8 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
   const { nuova } = await searchParams;
   const business = await getBusinessBySlug(slug);
   if (!business) notFound();
-  const cardId = await currentCardId(business.id);
-  const card = cardId ? await getCardForBusiness(business.id, cardId) : null;
+  const customer = await currentCustomer();
+  const card = customer ? await getCustomerCard(customer.id, business.id) : null;
   if (!card) redirect(`/c/${slug}`);
 
   const { design } = business;
@@ -46,14 +45,14 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
       <main className="mx-auto max-w-md space-y-6 px-4 pt-8 pb-12">
         <header className="flex items-center justify-between" style={{ color: design.foregroundColor }}>
           <p className="text-lg font-medium">{business.name}</p>
-          <span className="rounded-full bg-white/90 px-3 py-1">
-            <LogoutButton endpoint={`/api/c/${slug}/logout`} redirectTo={`/c/${slug}`} />
-          </span>
+          <Link href="/tessere" className="rounded-full bg-white/90 px-3 py-1 text-sm text-slate-900">
+            ← Le mie tessere
+          </Link>
         </header>
 
         {nuova ? (
           <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            Benvenuto {card.firstName}! La tua tessera è pronta. Ti abbiamo mandato il link anche via email.
+            Benvenuto {card.customer.firstName}! La tua tessera è pronta. La trovi anche in «Le mie tessere» insieme a quelle degli altri negozi.
           </p>
         ) : null}
 
@@ -61,7 +60,7 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
           design={design}
           logoUrl={business.hasLogo ? `/api/logo/${business.id}` : null}
           stamps={card.stamps}
-          customerName={`${card.firstName} ${card.lastName}`}
+          customerName={`${card.customer.firstName} ${card.customer.lastName}`}
           qrSvg={qrSvg}
           cardNumber={cardNumber(card.id)}
         />

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { SiteHeader } from "@/components/site-header";
-import { currentBusinessId } from "@/lib/auth";
+import { currentUserId } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Accedi" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/accedi">) {
   const { from } = await searchParams;
   const target = typeof from === "string" && from.startsWith("/dashboard") ? from : "/dashboard";
-  if (await currentBusinessId()) redirect(target);
+  if (await currentUserId()) redirect(target);
   return (
     <>
       <SiteHeader />

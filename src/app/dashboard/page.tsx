@@ -4,13 +4,14 @@ import { CheckCircle2, Circle } from "lucide-react";
 import { appUrl } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { loyaltyCards, loyaltyStamps, walletRegistrations } from "@/lib/db/schema";
-import { requireBusiness } from "@/lib/session";
+import { requireStaff } from "@/lib/session";
 import { addMinutes } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const business = await requireBusiness();
+  const { business, role } = await requireStaff();
+  const isOwner = role === "owner";
   const db = getDb();
   const [[cards], [inWallet], [ready], [visits]] = await Promise.all([
     db.select({ n: count() }).from(loyaltyCards).where(eq(loyaltyCards.businessId, business.id)),
@@ -38,8 +39,8 @@ export default async function DashboardPage() {
   const published = business.status === "published";
   const checklist = [
     { done: true, label: "Account creato" },
-    { done: business.hasLogo || business.design.title !== business.name.slice(0, 24), label: "Tessera personalizzata (logo, colori, premio)", href: "/dashboard/tessera" },
-    { done: published, label: "Tessera pubblicata", href: "/dashboard/tessera" },
+    { done: business.hasLogo || business.updatedAt.getTime() - business.createdAt.getTime() > 1000, label: "Tessera personalizzata (logo, colori, premio)", href: isOwner ? "/dashboard/tessera" : undefined },
+    { done: published, label: "Tessera pubblicata", href: isOwner ? "/dashboard/tessera" : undefined },
     { done: published && Number(cards.n) > 0, label: "QR stampato e primo cliente iscritto", href: "/dashboard/qr" },
   ];
 

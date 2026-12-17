@@ -7,7 +7,7 @@ import { defaultDesign } from "@/lib/card-design";
 const steps = [
   { icon: Paintbrush, title: "Configura la tessera", text: "Nome, logo, colori, timbri, premio e i campi che vuoi mostrare." },
   { icon: Printer, title: "Stampa il QR", text: "Appendi il poster in negozio: è pronto appena pubblichi la tessera." },
-  { icon: Smartphone, title: "I clienti la scaricano", text: "Inquadrano il QR, accedono con la loro email e aggiungono la tessera ad Apple Wallet." },
+  { icon: Smartphone, title: "I clienti la scaricano", text: "Inquadrano il QR, accedono con la loro email e aggiungono la tessera ad Apple Wallet. Con un solo account ritrovano le tessere di tutti i negozi." },
   { icon: Stamp, title: "Timbri in un tocco", text: "Inquadri il QR della tessera del cliente e aggiungi il timbro. Il Wallet si aggiorna da solo." },
 ];
 
@@ -16,6 +16,9 @@ export default function Home() {
   return (
     <>
       <SiteHeader>
+        <Link href="/tessere" className="hidden px-2 text-muted hover:text-slate-900 sm:inline">
+          Le mie tessere
+        </Link>
         <Link href="/accedi" className="btn btn-ghost">
           Accedi
         </Link>

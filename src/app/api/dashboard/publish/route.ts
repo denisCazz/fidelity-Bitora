@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { jsonError, requireBusinessApi } from "@/lib/api";
+import { jsonError, requireStaffApi } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
 
@@ -12,8 +12,9 @@ const schema = z.object({ published: z.boolean() });
  * accetta iscrizioni e il poster con il QR è disponibile.
  */
 export async function POST(request: Request) {
-  const { business, denied } = await requireBusinessApi();
+  const { ctx, denied } = await requireStaffApi({ role: "owner" });
   if (denied) return denied;
+  const business = ctx.business;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Richiesta non valida");
   const published = parsed.data.published;

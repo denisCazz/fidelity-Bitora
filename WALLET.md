@@ -1,6 +1,6 @@
 # Apple Wallet
 
-Tutte le aziende usano lo **stesso certificato Bitora** (un solo Pass Type ID): ogni tessera
+Tutti i negozi usano lo **stesso certificato Bitora** (un solo Pass Type ID): ogni tessera
 porta nome, colori, logo e campi della propria azienda, e sempre la firma «by Bitora».
 
 ## 1. Certificato (una volta sola, serve l'account Apple Developer)
@@ -37,5 +37,5 @@ Non mettere mai `.p12`/`.pem` nel repository.
 - Il telefono riceve una notifica quando: cambiano i timbri, l'azienda manda un messaggio a tutti,
   scatta l'invito a tornare (se attivato dall'azienda). Cambiando grafica o regole le tessere già
   nel Wallet si aggiornano da sole.
-- Il QR sulla tessera apre la scheda del cliente nel pannello dell'azienda
-  (`/dashboard/clienti/<id>`): solo l'azienda proprietaria può aprirla.
+- Il QR sulla tessera apre la scheda del cliente nel pannello del negozio
+  (`/dashboard/clienti/<id>`): solo titolari e staff di quel negozio possono aprirla.

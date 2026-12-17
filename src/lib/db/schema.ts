@@ -5,8 +5,22 @@ const mediumBlob = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "mediumblob",
 });
 
-const createdAt = () =>
-  datetime("created_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date());
+const createdAt = () => datetime("created_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date());
+const updatedAt = () => datetime("updated_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date());
+
+export type Role = "owner" | "staff";
+
+export const users = mysqlTable(
+  "users",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(),
+    email: varchar("email", { length: 255 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex("uq_users_email").on(table.email)],
+);
 
 export const businesses = mysqlTable(
   "businesses",
@@ -14,8 +28,6 @@ export const businesses = mysqlTable(
     id: varchar("id", { length: 64 }).primaryKey(),
     slug: varchar("slug", { length: 80 }).notNull(),
     name: varchar("name", { length: 120 }).notNull(),
-    email: varchar("email", { length: 255 }).notNull(),
-    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
     status: varchar("status", { length: 16 }).$type<"draft" | "published">().notNull().default("draft"),
     publishedAt: datetime("published_at", { mode: "date", fsp: 3 }),
     design: json("design").$type<CardDesign>().notNull(),
@@ -24,9 +36,58 @@ export const businesses = mysqlTable(
     news: varchar("news", { length: 255 }).notNull().default(""),
     newsAt: datetime("news_at", { mode: "date", fsp: 3 }),
     createdAt: createdAt(),
-    updatedAt: datetime("updated_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+    updatedAt: updatedAt(),
   },
-  (table) => [uniqueIndex("uq_businesses_slug").on(table.slug), uniqueIndex("uq_businesses_email").on(table.email)],
+  (table) => [uniqueIndex("uq_businesses_slug").on(table.slug)],
+);
+
+export const businessMembers = mysqlTable(
+  "business_members",
+  {
+    businessId: varchar("business_id", { length: 64 })
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    userId: varchar("user_id", { length: 64 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: varchar("role", { length: 16 }).$type<Role>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.businessId, table.userId] }), index("idx_members_user").on(table.userId)],
+);
+
+export const businessInvites = mysqlTable(
+  "business_invites",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(),
+    businessId: varchar("business_id", { length: 64 })
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    email: varchar("email", { length: 255 }).notNull(),
+    role: varchar("role", { length: 16 }).$type<Role>().notNull(),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    invitedBy: varchar("invited_by", { length: 64 }),
+    expiresAt: datetime("expires_at", { mode: "date", fsp: 3 }).notNull(),
+    acceptedAt: datetime("accepted_at", { mode: "date", fsp: 3 }),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex("uq_invites_token").on(table.tokenHash), index("idx_invites_business").on(table.businessId, table.createdAt)],
+);
+
+export const customers = mysqlTable(
+  "customers",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(),
+    email: varchar("email", { length: 255 }).notNull(),
+    firstName: varchar("first_name", { length: 120 }).notNull(),
+    lastName: varchar("last_name", { length: 120 }).notNull(),
+    phone: varchar("phone", { length: 64 }).notNull().default(""),
+    birthday: date("birthday", { mode: "string" }),
+    ipHash: varchar("ip_hash", { length: 64 }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [uniqueIndex("uq_customers_email").on(table.email)],
 );
 
 export const loyaltyCards = mysqlTable(
@@ -36,23 +97,22 @@ export const loyaltyCards = mysqlTable(
     businessId: varchar("business_id", { length: 64 })
       .notNull()
       .references(() => businesses.id, { onDelete: "cascade" }),
-    firstName: varchar("first_name", { length: 120 }).notNull(),
-    lastName: varchar("last_name", { length: 120 }).notNull(),
-    email: varchar("email", { length: 255 }).notNull(),
-    phone: varchar("phone", { length: 64 }).notNull().default(""),
-    birthday: date("birthday", { mode: "string" }),
+    customerId: varchar("customer_id", { length: 64 })
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
     stamps: int("stamps").notNull().default(0),
     rewardsRedeemed: int("rewards_redeemed").notNull().default(0),
     authToken: varchar("auth_token", { length: 64 }).notNull(),
     lastVisitAt: datetime("last_visit_at", { mode: "date", fsp: 3 }),
     nudgeText: varchar("nudge_text", { length: 255 }).notNull().default(""),
     nudgeVisitAt: datetime("nudge_visit_at", { mode: "date", fsp: 3 }),
-    ipHash: varchar("ip_hash", { length: 64 }),
+    consentAt: datetime("consent_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
     createdAt: createdAt(),
-    updatedAt: datetime("updated_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+    updatedAt: updatedAt(),
   },
   (table) => [
-    uniqueIndex("uq_cards_business_email").on(table.businessId, table.email),
+    uniqueIndex("uq_cards_business_customer").on(table.businessId, table.customerId),
+    index("idx_cards_customer").on(table.customerId),
     index("idx_cards_business_updated").on(table.businessId, table.updatedAt),
   ],
 );
@@ -69,6 +129,7 @@ export const loyaltyStamps = mysqlTable(
       .references(() => loyaltyCards.id, { onDelete: "cascade" }),
     delta: int("delta").notNull(),
     reason: varchar("reason", { length: 32 }).$type<"visit" | "manual" | "redeem">().notNull(),
+    userId: varchar("user_id", { length: 64 }).references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
   (table) => [
@@ -81,9 +142,6 @@ export const loginCodes = mysqlTable(
   "login_codes",
   {
     id: varchar("id", { length: 64 }).primaryKey(),
-    businessId: varchar("business_id", { length: 64 })
-      .notNull()
-      .references(() => businesses.id, { onDelete: "cascade" }),
     email: varchar("email", { length: 255 }).notNull(),
     codeHash: varchar("code_hash", { length: 64 }).notNull(),
     attempts: int("attempts").notNull().default(0),
@@ -91,7 +149,7 @@ export const loginCodes = mysqlTable(
     usedAt: datetime("used_at", { mode: "date", fsp: 3 }),
     createdAt: createdAt(),
   },
-  (table) => [index("idx_codes_lookup").on(table.businessId, table.email, table.createdAt)],
+  (table) => [index("idx_codes_lookup").on(table.email, table.createdAt)],
 );
 
 export const walletRegistrations = mysqlTable(
@@ -111,4 +169,9 @@ export const walletRegistrations = mysqlTable(
 );
 
 export type Business = typeof businesses.$inferSelect;
+export type Customer = typeof customers.$inferSelect;
 export type LoyaltyCard = typeof loyaltyCards.$inferSelect;
+/** Tessera con i dati del cliente (nome sul pass, elenco clienti del negozio). */
+export type CardWithCustomer = LoyaltyCard & {
+  customer: Pick<Customer, "id" | "email" | "firstName" | "lastName" | "phone" | "birthday">;
+};

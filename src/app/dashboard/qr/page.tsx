@@ -6,21 +6,27 @@ import { BitoraBadge } from "@/components/bitora-badge";
 import { PrintButton } from "@/components/print-button";
 import { publicCardUrl } from "@/lib/business";
 import { appUrl } from "@/lib/config";
-import { requireBusiness } from "@/lib/session";
+import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "QR da stampare" };
 export const dynamic = "force-dynamic";
 
 export default async function QrPosterPage() {
-  const business = await requireBusiness();
+  const { business, role } = await requireStaff();
   if (business.status !== "published") {
     return (
       <div className="panel mx-auto max-w-xl text-center">
         <h1 className="text-2xl font-medium">Il QR è pronto appena pubblichi la tessera</h1>
-        <p className="mt-2 text-muted">Completa la configurazione e premi «Pubblica e crea il QR».</p>
-        <Link href="/dashboard/tessera" className="btn btn-primary mt-6">
-          Configura la tessera
-        </Link>
+        <p className="mt-2 text-muted">
+          {role === "owner"
+            ? "Completa la configurazione e premi «Pubblica e crea il QR»."
+            : "Il titolare del negozio deve ancora pubblicare la tessera."}
+        </p>
+        {role === "owner" ? (
+          <Link href="/dashboard/tessera" className="btn btn-primary mt-6">
+            Configura la tessera
+          </Link>
+        ) : null}
       </div>
     );
   }

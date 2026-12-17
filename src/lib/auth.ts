@@ -4,15 +4,14 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 /**
- * Due tipi di sessione, entrambe in cookie firmati:
- * - azienda (pannello /dashboard): cookie BUSINESS_COOKIE con l'id dell'azienda;
- * - cliente (pagina /c/<slug>/tessera): un cookie per azienda, con l'id della tessera.
+ * Sessioni in cookie firmati:
+ * - USER_COOKIE: chi usa il pannello (titolare o staff). Il negozio su cui lavora
+ *   è in ACTIVE_BUSINESS_COOKIE e viene sempre verificato contro business_members;
+ * - CUSTOMER_COOKIE: l'account cliente, unico per tutti i negozi.
  */
-export const BUSINESS_COOKIE = "fb_business";
-export const customerCookie = (businessId: string) => `fb_card_${businessId.replace(/[^a-zA-Z0-9]/g, "")}`;
-
-const BUSINESS_TTL = "30d";
-const CUSTOMER_TTL = "365d";
+export const USER_COOKIE = "fb_user";
+export const ACTIVE_BUSINESS_COOKIE = "fb_active_business";
+export const CUSTOMER_COOKIE = "fb_customer";
 
 function secret() {
   const value = process.env.AUTH_SECRET;
@@ -28,80 +27,57 @@ export const cookieOptions = (maxAgeDays: number) => ({
   maxAge: maxAgeDays * 24 * 60 * 60,
 });
 
-// --- Azienda ---------------------------------------------------------------
-
-export async function createBusinessToken(businessId: string) {
-  return new SignJWT({ role: "business" })
+async function sign(role: string, subject: string, ttl: string, extra: Record<string, string> = {}) {
+  return new SignJWT({ role, ...extra })
     .setProtectedHeader({ alg: "HS256" })
-    .setSubject(businessId)
+    .setSubject(subject)
     .setIssuedAt()
-    .setExpirationTime(BUSINESS_TTL)
+    .setExpirationTime(ttl)
     .sign(secret());
 }
 
-export async function verifyBusinessToken(token: string) {
-  try {
-    const { payload } = await jwtVerify(token, secret());
-    return payload.role === "business" && payload.sub ? payload.sub : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Id dell'azienda collegata, o null. */
-export async function currentBusinessId() {
-  const token = (await cookies()).get(BUSINESS_COOKIE)?.value;
-  return token ? verifyBusinessToken(token) : null;
-}
-
-export function hashPassword(password: string) {
-  return bcrypt.hash(password, 11);
-}
-
-export function checkPassword(password: string, hash: string) {
-  return bcrypt.compare(password, hash);
-}
-
-// --- Cliente ---------------------------------------------------------------
-
-export async function createCustomerToken(cardId: string, businessId: string) {
-  return new SignJWT({ role: "customer", biz: businessId })
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(cardId)
-    .setIssuedAt()
-    .setExpirationTime(CUSTOMER_TTL)
-    .sign(secret());
-}
-
-/** Id della tessera del cliente collegato a questa azienda, o null. */
-export async function currentCardId(businessId: string) {
-  const token = (await cookies()).get(customerCookie(businessId))?.value;
+async function verify(token: string | undefined, role: string) {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
-    return payload.role === "customer" && payload.biz === businessId && payload.sub ? payload.sub : null;
+    return payload.role === role && payload.sub ? payload : null;
   } catch {
     return null;
   }
 }
 
-/** Email verificata col codice ma cliente non ancora iscritto: vale 30 minuti. */
-export async function createSignupToken(email: string, businessId: string) {
-  return new SignJWT({ role: "signup", biz: businessId, email })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime("30m")
-    .sign(secret());
+// --- Utenti del pannello ------------------------------------------------------
+
+export const createUserToken = (userId: string) => sign("user", userId, "30d");
+
+export async function verifyUserToken(token: string | undefined) {
+  return (await verify(token, "user"))?.sub ?? null;
 }
 
-export async function verifySignupToken(token: string, businessId: string) {
-  try {
-    const { payload } = await jwtVerify(token, secret());
-    if (payload.role !== "signup" || payload.biz !== businessId || typeof payload.email !== "string") return null;
-    return payload.email;
-  } catch {
-    return null;
-  }
+export async function currentUserId() {
+  return verifyUserToken((await cookies()).get(USER_COOKIE)?.value);
+}
+
+export async function activeBusinessCookie() {
+  return (await cookies()).get(ACTIVE_BUSINESS_COOKIE)?.value ?? null;
+}
+
+export const hashPassword = (password: string) => bcrypt.hash(password, 11);
+export const checkPassword = (password: string, hash: string) => bcrypt.compare(password, hash);
+
+// --- Clienti -----------------------------------------------------------------
+
+export const createCustomerToken = (customerId: string) => sign("customer", customerId, "365d");
+
+export async function currentCustomerId() {
+  return (await verify((await cookies()).get(CUSTOMER_COOKIE)?.value, "customer"))?.sub ?? null;
+}
+
+/** Email verificata col codice ma account cliente non ancora creato: vale 30 minuti. */
+export const createSignupToken = (email: string) => sign("signup", email, "30m");
+
+export async function verifySignupToken(token: string) {
+  return (await verify(token, "signup"))?.sub ?? null;
 }
 
 // --- Codici e token ----------------------------------------------------------
@@ -110,9 +86,8 @@ export function newLoginCode() {
   return String(randomInt(0, 1_000_000)).padStart(6, "0");
 }
 
-export function hashCode(code: string) {
-  const key = process.env.AUTH_SECRET ?? "";
-  return createHash("sha256").update(`${key}:${code}`).digest("hex");
+export function hashSecret(value: string) {
+  return createHash("sha256").update(`${process.env.AUTH_SECRET ?? ""}:${value}`).digest("hex");
 }
 
 export function newAuthToken() {

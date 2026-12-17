@@ -5,38 +5,62 @@ fedeltà di Desy Nails, resa configurabile da qualsiasi attività.
 
 ## Come funziona
 
-1. **L'azienda si registra** (`/registrati`) e configura la tessera in `/dashboard/tessera`:
-   nome, logo, colori (con combinazioni pronte), simbolo dei timbri, numero di timbri e premio,
-   testo «Come funziona», fino a 6 campi personalizzati (max 2 sul fronte, gli altri sul retro),
-   dati chiesti ai clienti (telefono, data di nascita: obbligatori/facoltativi/no), contatti,
-   posizione e invito automatico a tornare. L'anteprima si aggiorna in tempo reale.
-   **«by Bitora» compare sempre** sulla tessera (fronte e retro), sulle pagine pubbliche e sul poster.
+1. **Il titolare si registra** (`/registrati`: nome attività, suo nome, email, password) e
+   configura la tessera in `/dashboard/tessera`: nome, logo, colori (con combinazioni pronte),
+   simbolo dei timbri, numero di timbri e premio, testo «Come funziona», fino a 6 campi
+   personalizzati (max 2 sul fronte), dati chiesti ai clienti (telefono, data di nascita:
+   obbligatori/facoltativi/no), contatti, posizione e invito automatico a tornare. L'anteprima si
+   aggiorna in tempo reale. **«by Bitora» compare sempre** sulla tessera (fronte e retro), sulle
+   pagine pubbliche e sul poster.
 2. Quando ha finito preme **«Pubblica e crea il QR»**: in `/dashboard/qr` trova il poster A4 da
-   stampare e appendere in negozio (oppure il QR in PNG/SVG).
-3. **Il cliente inquadra il QR** → `/c/<slug-azienda>`: inserisce l'email, riceve un codice di
-   6 cifre, accede (la prima volta completa nome/cognome e i dati richiesti) e scarica la tessera
-   in Apple Wallet. La tessera resta consultabile anche da browser (`/c/<slug>/tessera`), con il QR
-   da mostrare in cassa: va bene anche per chi non ha un iPhone.
-4. **In cassa** lo staff inquadra il QR della tessera del cliente: si apre la scheda nel pannello
-   con il pulsante «Aggiungi timbro». Il Wallet del cliente si aggiorna con una notifica.
-5. Dal pannello `/dashboard/clienti`: elenco clienti, timbri +/−, premio consegnato, notifica a
-   tutti i clienti.
+   appendere in negozio (oppure il QR in PNG/SVG).
+3. **Il cliente inquadra il QR** → `/c/<slug>`: accede con l'email (codice di 6 cifre, niente
+   password). La prima volta crea il suo **account Bitora** (nome, cognome e i dati che il negozio
+   chiede) e la tessera viene aggiunta subito. Se ha già l'account, in un altro negozio basta un
+   tocco su «Aggiungi la tessera» (più gli eventuali dati che quel negozio chiede e il profilo non ha).
+4. **Le mie tessere** (`/tessere`): il cliente vede tutte le sue tessere di tutti i negozi, apre
+   quella che serve (QR da mostrare in cassa, pulsante Apple Wallet) e modifica il profilo. Un
+   cambio di nome si aggiorna su tutte le tessere nel Wallet.
+5. **In cassa** chi è di turno inquadra il QR della tessera: si apre la scheda del cliente nel
+   pannello con «Aggiungi timbro». Il Wallet del cliente si aggiorna con una notifica.
+
+## Negozi, titolari e staff
+
+- Una persona ha **un solo account** e può gestire **più negozi** (es. una catena o più sedi):
+  li cambia dal menu in alto o ne crea di nuovi (`/dashboard/nuovo`).
+- Ruoli per negozio:
+  - **Titolare**: tessera, QR, clienti, messaggi a tutti, staff;
+  - **Cassa**: elenco clienti, timbri e premi (niente modifiche alla tessera, eliminazioni o messaggi).
+- Il titolare invita le persone da `/dashboard/team`: chi ha già un account viene aggiunto
+  subito, gli altri ricevono un link d'invito (7 giorni) per creare l'account. Senza email
+  configurata il pannello mostra il link da girare a mano.
+- Il QR di una tessera funziona per chiunque sia membro di quel negozio, anche se nel pannello
+  ha aperto un altro dei suoi negozi. Chi non è membro riceve «non trovato».
+- Lo storico dei timbri registra chi li ha dati.
 
 ## Database unico
 
-Un solo database MySQL per tutte le aziende (`sql/001_schema.sql`):
+Un solo database MySQL (`sql/001_schema.sql`):
+
+```
+users ── business_members (owner | staff) ── businesses
+customers ── loyalty_cards (una per cliente e negozio) ── businesses
+```
 
 | Tabella | Contenuto |
 | --- | --- |
-| `businesses` | aziende: account, slug, stato (bozza/pubblicata), design JSON, logo |
-| `loyalty_cards` | tessere dei clienti, sempre con `business_id` (email unica per azienda) |
-| `loyalty_stamps` | storico timbri/premi, con `business_id` |
-| `login_codes` | codici di accesso via email dei clienti, per azienda |
+| `users` | persone che usano il pannello |
+| `businesses` | negozi: slug, stato (bozza/pubblicato), design JSON, logo, ultimo messaggio |
+| `business_members` / `business_invites` | chi gestisce quale negozio, con che ruolo; inviti in attesa |
+| `customers` | account cliente unico (email, nome, telefono, data di nascita) |
+| `loyalty_cards` | tessera di un cliente in un negozio: timbri, premi, consenso dato a quel negozio |
+| `loyalty_stamps` | storico timbri/premi, con negozio e utente |
+| `login_codes` | codici di accesso via email dei clienti |
 | `wallet_registrations` | telefoni registrati per gli aggiornamenti Apple Wallet |
 
-Ogni query del pannello filtra per l'azienda collegata: un'azienda non vede né modifica tessere
-di altre (anche se ne conosce l'id o ne inquadra il QR). Lo stesso cliente può avere tessere di
-più aziende: sono righe distinte, ognuna con la sua sessione.
+Ogni negozio vede solo i clienti che hanno la sua tessera, e ogni operazione del pannello è
+filtrata per negozio e verificata sui membri. Il consenso al trattamento dei dati è dato a ogni
+negozio quando il cliente ne aggiunge la tessera.
 
 Le migrazioni in `sql/` si applicano da sole all'avvio del container (`[migrazioni]` nei log);
 in locale `npm run db:apply`. Per modificare il database aggiungere un nuovo file numerato.
@@ -50,8 +74,8 @@ npm run db:apply
 npm run dev
 ```
 
-Senza `RESEND_API_KEY`, in sviluppo il codice di accesso del cliente viene scritto nei log del
-server. Senza certificati Apple la tessera funziona da browser ma il pulsante Wallet è nascosto.
+Senza `RESEND_API_KEY`, in sviluppo il codice di accesso del cliente e i link d'invito vengono
+scritti nei log del server. Senza certificati Apple la tessera funziona da browser ma il pulsante Wallet è nascosto.
 
 ## Deploy (Coolify)
 

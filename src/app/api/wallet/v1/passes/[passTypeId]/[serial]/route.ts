@@ -1,11 +1,12 @@
 import { getBusinessById } from "@/lib/business";
-import { passLastModified, renderCardPass } from "@/lib/loyalty";
+import { getCard, passLastModified, renderCardPass } from "@/lib/loyalty";
 import { authorizedCard, pkpassResponse } from "@/lib/wallet/web-service";
 
 /** Wallet scarica la versione aggiornata del pass. */
 export async function GET(request: Request, context: RouteContext<"/api/wallet/v1/passes/[passTypeId]/[serial]">) {
   const { passTypeId, serial } = await context.params;
-  const card = await authorizedCard(request, passTypeId, serial);
+  const authorized = await authorizedCard(request, passTypeId, serial);
+  const card = authorized ? await getCard(authorized.id) : null;
   if (!card) return new Response(null, { status: 401 });
   const business = await getBusinessById(card.businessId);
   if (!business) return new Response(null, { status: 401 });

@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { ACTIVE_BUSINESS_COOKIE, USER_COOKIE, cookieOptions, createUserToken } from "@/lib/auth";
+import { uniqueSlug } from "@/lib/business";
+import { defaultDesign } from "@/lib/card-design";
+import { getDb } from "@/lib/db";
+import { businesses, businessMembers } from "@/lib/db/schema";
+
+export async function withUserSession(response: NextResponse, userId: string, activeBusinessId?: string) {
+  response.cookies.set(USER_COOKIE, await createUserToken(userId), cookieOptions(30));
+  if (activeBusinessId) setActiveBusiness(response, activeBusinessId);
+  return response;
+}
+
+export function setActiveBusiness(response: NextResponse, businessId: string) {
+  response.cookies.set(ACTIVE_BUSINESS_COOKIE, businessId, cookieOptions(365));
+  return response;
+}
+
+/** Nuovo negozio in bozza con l'utente come titolare. */
+export async function createBusinessFor(userId: string, name: string) {
+  const id = crypto.randomUUID();
+  const db = getDb();
+  await db.transaction(async (tx) => {
+    await tx.insert(businesses).values({ id, slug: await uniqueSlug(name), name, design: defaultDesign(name) });
+    await tx.insert(businessMembers).values({ businessId: id, userId, role: "owner" });
+  });
+  return id;
+}

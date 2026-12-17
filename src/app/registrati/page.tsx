@@ -3,13 +3,13 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { SiteHeader } from "@/components/site-header";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
-import { currentBusinessId } from "@/lib/auth";
+import { currentUserId } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Crea la tua tessera" };
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {
-  if (await currentBusinessId()) redirect("/dashboard");
+  if (await currentUserId()) redirect("/dashboard");
   return (
     <>
       <SiteHeader />

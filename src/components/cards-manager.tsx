@@ -38,7 +38,19 @@ export function useCardActions(goal: number) {
   return { busy, error, act, goal };
 }
 
-export function CardsManager({ cards, goal, news, newsAt }: { cards: CardRow[]; goal: number; news: string; newsAt: string | null }) {
+export function CardsManager({
+  cards,
+  goal,
+  news,
+  newsAt,
+  isOwner,
+}: {
+  cards: CardRow[];
+  goal: number;
+  news: string;
+  newsAt: string | null;
+  isOwner: boolean;
+}) {
   const [rows, setRows] = useState(cards);
   const [query, setQuery] = useState("");
   const { busy, error, act } = useCardActions(goal);
@@ -62,7 +74,7 @@ export function CardsManager({ cards, goal, news, newsAt }: { cards: CardRow[]; 
 
   return (
     <div className="space-y-8">
-      <BroadcastForm news={news} newsAt={newsAt} />
+      {isOwner ? <BroadcastForm news={news} newsAt={newsAt} /> : null}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-medium">Clienti ({rows.length})</h2>
@@ -112,10 +124,12 @@ export function CardsManager({ cards, goal, news, newsAt }: { cards: CardRow[]; 
                       Premio consegnato
                     </button>
                   ) : null}
+                  {isOwner ? (
                   <button type="button" onClick={() => remove(row)} className="inline-flex items-center gap-1 px-3 py-2 text-sm text-muted hover:text-red-600">
                     <Trash2 className="size-4" />
                     Elimina
                   </button>
+                  ) : null}
                 </div>
               </li>
             ))}

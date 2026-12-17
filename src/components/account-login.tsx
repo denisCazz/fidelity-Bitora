@@ -7,21 +7,35 @@ import { TurnstileWidget } from "@/components/turnstile-widget";
 type Mode = "required" | "optional" | "off";
 type Step = "email" | "code" | "profile";
 
+export type JoinTarget = { slug: string; businessName: string; fields: { phone: Mode; birthday: Mode } };
+
+async function postJson(path: string, body: unknown) {
+  try {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = (await res.json().catch(() => ({}))) as Record<string, string | undefined>;
+    return res.ok ? { data, error: "" } : { data: null, error: data.error ?? "Qualcosa è andato storto. Riprova." };
+  } catch {
+    return { data: null, error: "Connessione non riuscita. Riprova." };
+  }
+}
+
+export { postJson };
+
 /**
- * Accesso del cliente: email → codice di 6 cifre → (solo la prima volta) dati per la tessera.
+ * Accesso all'account cliente Bitora: email → codice di 6 cifre → (solo la prima
+ * volta) profilo. Con `join` il cliente, appena entrato, aggiunge anche la tessera
+ * del negozio da cui arriva.
  */
-export function CustomerLogin({
-  slug,
+export function AccountLogin({
   formToken,
   captchaSiteKey,
-  fields,
-  accent,
+  join,
+  accent = "#0369a1",
 }: {
-  slug: string;
   formToken: string;
   captchaSiteKey: string;
-  fields: { phone: Mode; birthday: Mode };
-  accent: string;
+  join?: JoinTarget;
+  accent?: string;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("email");
@@ -30,86 +44,86 @@ export function CustomerLogin({
   const [signupToken, setSignupToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaReset, setCaptchaReset] = useState(0);
 
-  async function post(path: string, body: unknown) {
+  async function run(path: string, body: unknown) {
     setBusy(true);
     setError("");
-    try {
-      const res = await fetch(`/api/c/${slug}/${path}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = (await res.json().catch(() => ({}))) as Record<string, string | undefined>;
-      if (!res.ok) {
-        setError(data.error ?? "Qualcosa è andato storto. Riprova.");
-        return null;
-      }
-      return data;
-    } catch {
-      setError("Connessione non riuscita. Riprova.");
-      return null;
-    } finally {
-      setBusy(false);
-    }
+    const result = await postJson(path, body);
+    setBusy(false);
+    if (result.error) setError(result.error);
+    return result.data;
   }
 
-  async function sendCode(event?: React.FormEvent) {
-    event?.preventDefault();
+  async function sendCode(event: React.FormEvent) {
+    event.preventDefault();
     if (captchaSiteKey && !captchaToken) {
       setError("Completa la verifica anti-bot.");
       return;
     }
-    const data = await post("code", { email, website: "", formToken, captchaToken: captchaToken ?? "" });
+    const data = await run("/api/account/code", {
+      email,
+      website: "",
+      formToken,
+      captchaToken: captchaToken ?? "",
+      businessName: join?.businessName ?? "",
+    });
     setCaptchaReset((value) => value + 1);
     setCaptchaToken(null);
-    if (!data) return;
-    setInfo(`Ti abbiamo mandato un codice a ${email}. Controlla anche lo spam.`);
-    setStep("code");
+    if (data) setStep("code");
   }
 
   async function verify(event: React.FormEvent) {
     event.preventDefault();
-    const data = await post("verify", { email, code });
+    const data = await run("/api/account/verify", { email, code });
     if (!data) return;
     if (data.status === "signup" && data.signupToken) {
       setSignupToken(data.signupToken);
-      setInfo("");
       setStep("profile");
       return;
     }
-    router.push(`/c/${slug}/tessera`);
+    // Account esistente: la pagina mostra le tessere (o il pulsante per aggiungere quella del negozio).
     router.refresh();
   }
 
   async function register(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const data = await post("register", {
+    const phone = String(form.get("phone") ?? "");
+    const birthday = String(form.get("birthday") ?? "");
+    const created = await run("/api/account/register", {
       signupToken,
       firstName: form.get("firstName"),
       lastName: form.get("lastName"),
-      phone: form.get("phone") ?? "",
-      birthday: form.get("birthday") ?? "",
-      privacy: form.get("privacy") === "on",
+      phone,
+      birthday,
     });
-    if (!data) return;
-    router.push(`/c/${slug}/tessera?nuova=1`);
+    if (!created) return;
+    if (join) {
+      const joined = await run(`/api/c/${join.slug}/join`, { phone, birthday, privacy: form.get("privacy") === "on" });
+      if (!joined) {
+        router.refresh();
+        return;
+      }
+      router.push(`/c/${join.slug}/tessera?nuova=1`);
+    }
     router.refresh();
   }
 
   const button = { background: accent };
+  const fields = join?.fields ?? { phone: "optional" as Mode, birthday: "off" as Mode };
 
   return (
     <div className="panel space-y-4 text-left">
       {step === "email" ? (
         <form onSubmit={sendCode} className="space-y-4">
           <div>
-            <h2 className="text-xl font-medium">Ottieni o apri la tua tessera</h2>
-            <p className="text-sm text-muted">Inserisci la tua email: ti mandiamo un codice per accedere, niente password.</p>
+            <h2 className="text-xl font-medium">{join ? "Ottieni o apri la tua tessera" : "Accedi alle tue tessere"}</h2>
+            <p className="text-sm text-muted">
+              Inserisci la tua email: ti mandiamo un codice per accedere, niente password. Con la stessa email ritrovi le
+              tessere di tutti i negozi Bitora.
+            </p>
           </div>
           <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@email.it" className="input" />
           {captchaSiteKey ? (
@@ -125,7 +139,7 @@ export function CustomerLogin({
         <form onSubmit={verify} className="space-y-4">
           <div>
             <h2 className="text-xl font-medium">Inserisci il codice</h2>
-            {info ? <p className="text-sm text-muted">{info}</p> : null}
+            <p className="text-sm text-muted">L&apos;abbiamo mandato a {email}. Controlla anche lo spam.</p>
           </div>
           <input
             inputMode="numeric"
@@ -150,8 +164,8 @@ export function CustomerLogin({
       {step === "profile" ? (
         <form onSubmit={register} className="space-y-4">
           <div>
-            <h2 className="text-xl font-medium">Ultimo passo</h2>
-            <p className="text-sm text-muted">I dati per la tua tessera.</p>
+            <h2 className="text-xl font-medium">Crea il tuo account</h2>
+            <p className="text-sm text-muted">Lo usi per tutte le tessere: i dati non vanno reinseriti nei prossimi negozi.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <input name="firstName" required minLength={2} maxLength={60} autoComplete="given-name" placeholder="Nome" className="input" />
@@ -166,14 +180,17 @@ export function CustomerLogin({
               <input name="birthday" type="date" required={fields.birthday === "required"} className="input" />
             </label>
           ) : null}
-          <label className="flex items-start gap-3 text-sm text-muted">
-            <input type="checkbox" name="privacy" required className="mt-1 size-4 shrink-0" />
-            <span>
-              Acconsento al trattamento dei miei dati per la tessera fedeltà e a ricevere notifiche sul Wallet da questa attività.
-            </span>
-          </label>
+          {join ? (
+            <label className="flex items-start gap-3 text-sm text-muted">
+              <input type="checkbox" name="privacy" required className="mt-1 size-4 shrink-0" />
+              <span>
+                Acconsento al trattamento dei miei dati da parte di {join.businessName} per la tessera fedeltà e a ricevere
+                notifiche sul Wallet.
+              </span>
+            </label>
+          ) : null}
           <button type="submit" disabled={busy} className="btn w-full text-white" style={button}>
-            {busy ? "Creo la tessera…" : "Crea la mia tessera"}
+            {busy ? "Attendi…" : join ? "Crea la mia tessera" : "Crea account"}
           </button>
         </form>
       ) : null}

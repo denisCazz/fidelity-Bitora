@@ -69,3 +69,24 @@ export async function sendCardEmail(input: {
   );
   return send(input.to, `La tua tessera ${input.businessName}`, html, "tessera");
 }
+
+export async function sendInviteEmail(input: {
+  to: string;
+  businessName: string;
+  inviterName: string;
+  role: "owner" | "staff";
+  url: string;
+}) {
+  if (!getResend() && process.env.NODE_ENV !== "production") {
+    console.info(`[email] invito per ${input.to} (${input.businessName}): ${input.url}`);
+  }
+  const roleText = input.role === "owner" ? "come titolare" : "per dare timbri e premi in cassa";
+  const html = wrap(
+    input.businessName,
+    "Sei stato invitato",
+    `<p>${esc(input.inviterName)} ti ha invitato a gestire la tessera fedeltà di ${esc(input.businessName)} ${roleText}.</p>
+     <p style="margin:24px 0;"><a href="${esc(input.url)}" style="display:inline-block;background:#0369a1;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;">Accetta l'invito</a></p>
+     <p style="font-size:13px;color:#64748b;">L'invito scade tra 7 giorni.</p>`,
+  );
+  return send(input.to, `Invito a gestire ${input.businessName}`, html, "invito");
+}

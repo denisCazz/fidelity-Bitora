@@ -2,13 +2,13 @@ import { PKPass } from "passkit-generator";
 import { BY_BITORA, hexToRgb, rulesText, stampsValue } from "@/lib/card-design";
 import type { BusinessInfo } from "@/lib/business";
 import { appUrl } from "@/lib/config";
-import type { LoyaltyCard } from "@/lib/db/schema";
+import type { CardWithCustomer } from "@/lib/db/schema";
 import { getWalletConfig } from "./config";
 import { renderPassImages } from "./images";
 
 export type PassContext = {
   business: BusinessInfo;
-  card: LoyaltyCard;
+  card: CardWithCustomer;
   /** Logo dell'azienda come data URL, se caricato. */
   logo: string | null;
 };
@@ -57,7 +57,7 @@ export async function buildPass({ business, card, logo }: PassContext) {
   });
 
   pass.secondaryFields.push(
-    { key: "name", label: "CLIENTE", value: `${card.firstName} ${card.lastName}`.trim() },
+    { key: "name", label: "CLIENTE", value: `${card.customer.firstName} ${card.customer.lastName}`.trim() },
     {
       key: "reward",
       label: "PREMIO",
@@ -93,9 +93,9 @@ export async function buildPass({ business, card, logo }: PassContext) {
   pass.backFields.push(
     {
       key: "card",
-      label: "La tua tessera online",
-      value: `${base}/c/${business.slug}/tessera`,
-      attributedValue: `<a href="${base}/c/${business.slug}/tessera">Apri la tessera</a>`,
+      label: "Le tue tessere online",
+      value: `${base}/tessere`,
+      attributedValue: `<a href="${base}/tessere">Tutte le tue tessere</a>`,
     },
     { key: "serial", label: "Numero tessera", value: cardNumber(card.id) },
     {

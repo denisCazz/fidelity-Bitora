@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { jsonError, requireBusinessApi } from "@/lib/api";
+import { jsonError, requireStaffApi } from "@/lib/api";
 import { cardDesignSchema } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
@@ -14,8 +14,9 @@ const schema = z.object({
 
 /** Salva nome e configurazione della tessera. Le tessere già nel Wallet si aggiornano. */
 export async function PUT(request: Request) {
-  const { business, denied } = await requireBusinessApi();
+  const { ctx, denied } = await requireStaffApi({ role: "owner" });
   if (denied) return denied;
+  const business = ctx.business;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

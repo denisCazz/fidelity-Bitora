@@ -3,8 +3,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { getClientIp, isDisposableEmail, rateLimit, verifyFormToken, verifyTurnstile } from "@/lib/anti-spam";
 import { jsonError } from "@/lib/api";
-import { hashCode, newLoginCode } from "@/lib/auth";
-import { publishedBusiness } from "@/lib/customer";
+import { hashSecret, newLoginCode } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { loginCodes } from "@/lib/db/schema";
 import { sendLoginCodeEmail } from "@/lib/email";
@@ -17,14 +16,12 @@ const schema = z.object({
   website: z.string().optional().default(""),
   formToken: z.string().max(200),
   captchaToken: z.string().max(4000).optional().default(""),
+  /** Negozio da cui arriva il cliente: solo per l'intestazione dell'email. */
+  businessName: z.string().trim().max(120).optional().default(""),
 });
 
-/** Primo passo dell'accesso cliente: manda un codice di 6 cifre all'email. */
-export async function POST(request: Request, context: RouteContext<"/api/c/[slug]/code">) {
-  const { slug } = await context.params;
-  const business = await publishedBusiness(slug);
-  if (!business) return jsonError("Tessera non disponibile", 404);
-
+/** Primo passo dell'accesso cliente (valido per tutti i negozi): codice di 6 cifre via email. */
+export async function POST(request: Request) {
   const ip = getClientIp(request);
   if (!rateLimit(`code:${ip}`, 8, 15 * 60 * 1000)) return jsonError("Troppi tentativi. Riprova tra qualche minuto.", 429);
 
@@ -41,27 +38,19 @@ export async function POST(request: Request, context: RouteContext<"/api/c/[slug
   if (isDisposableEmail(data.email)) return jsonError("Usa un indirizzo email personale, non temporaneo.");
 
   const db = getDb();
-  // Al massimo 3 codici ogni 15 minuti per la stessa email.
   const recent = await db
     .select({ id: loginCodes.id })
     .from(loginCodes)
-    .where(
-      and(
-        eq(loginCodes.businessId, business.id),
-        eq(loginCodes.email, data.email),
-        gt(loginCodes.createdAt, addMinutes(new Date(), -15)),
-      ),
-    );
+    .where(and(eq(loginCodes.email, data.email), gt(loginCodes.createdAt, addMinutes(new Date(), -15))));
   if (recent.length >= 3) return jsonError("Ti abbiamo già mandato dei codici: controlla la posta (anche lo spam).", 429);
 
   const code = newLoginCode();
   await db.insert(loginCodes).values({
     id: crypto.randomUUID(),
-    businessId: business.id,
     email: data.email,
-    codeHash: hashCode(code),
+    codeHash: hashSecret(code),
     expiresAt: addMinutes(new Date(), CODE_TTL_MINUTES),
   });
-  await sendLoginCodeEmail({ to: data.email, code, businessName: business.name });
+  await sendLoginCodeEmail({ to: data.email, code, businessName: data.businessName || "Le tue tessere fedeltà" });
   return NextResponse.json({ ok: true });
 }

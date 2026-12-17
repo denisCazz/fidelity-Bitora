@@ -34,6 +34,7 @@ export function AuthForm({
     const form = new FormData(event.currentTarget);
     const body = isRegister
       ? {
+          businessName: form.get("businessName"),
           name: form.get("name"),
           email: form.get("email"),
           password: form.get("password"),
@@ -67,10 +68,16 @@ export function AuthForm({
   return (
     <form onSubmit={onSubmit} className="panel space-y-4">
       {isRegister ? (
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">Nome dell&apos;attività</span>
-          <input name="name" required minLength={2} maxLength={120} className="input" placeholder="Es. Bar Centrale" />
-        </label>
+        <>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Nome dell&apos;attività</span>
+            <input name="businessName" required minLength={2} maxLength={120} className="input" placeholder="Es. Bar Centrale" />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Il tuo nome</span>
+            <input name="name" required minLength={2} maxLength={120} autoComplete="name" className="input" />
+          </label>
+        </>
       ) : null}
       <label className="block">
         <span className="mb-1 block text-sm font-medium">Email</span>

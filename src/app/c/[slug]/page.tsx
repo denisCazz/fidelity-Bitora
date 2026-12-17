@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { AccountLogin } from "@/components/account-login";
 import { BitoraBadge } from "@/components/bitora-badge";
 import { CardPreview } from "@/components/card-preview";
-import { CustomerLogin } from "@/components/customer-login";
+import { JoinCard } from "@/components/join-card";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
-import { currentCardId } from "@/lib/auth";
 import { getBusinessBySlug } from "@/lib/business";
-import { getCardForBusiness } from "@/lib/loyalty";
+import { currentCustomer } from "@/lib/customer";
+import { getCustomerCard } from "@/lib/loyalty";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Prom
   return business ? { title: `Tessera fedeltà ${business.name}`, description: business.design.tagline } : {};
 }
 
-/** Pagina aperta dal QR in negozio: accesso o iscrizione del cliente. */
+/** Pagina aperta dal QR in negozio: accesso, oppure tessera aggiunta con un tocco. */
 export default async function BusinessLandingPage({ params }: PageProps<"/c/[slug]">) {
   const { slug } = await params;
   const business = await getBusinessBySlug(slug);
@@ -33,8 +35,14 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
     );
   }
 
-  const cardId = await currentCardId(business.id);
-  if (cardId && (await getCardForBusiness(business.id, cardId))) redirect(`/c/${slug}/tessera`);
+  const customer = await currentCustomer();
+  if (customer && (await getCustomerCard(customer.id, business.id))) redirect(`/c/${slug}/tessera`);
+
+  const join = { slug: business.slug, businessName: business.name, fields: design.signupFields };
+  const ask = {
+    phone: design.signupFields.phone !== "off" && !customer?.phone,
+    birthday: design.signupFields.birthday !== "off" && !customer?.birthday,
+  };
 
   return (
     <div className="min-h-dvh" style={{ background: `linear-gradient(180deg, ${design.backgroundColor} 0 260px, #f8fafc 260px)` }}>
@@ -43,17 +51,25 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
           <h1 className="text-3xl font-medium">{business.name}</h1>
           {design.tagline ? <p className="mt-2 opacity-85">{design.tagline}</p> : null}
         </header>
-        <CardPreview design={design} logoUrl={business.hasLogo ? `/api/logo/${business.id}` : null} stamps={0} customerName="Il tuo nome" />
+        <CardPreview
+          design={design}
+          logoUrl={business.hasLogo ? `/api/logo/${business.id}` : null}
+          stamps={0}
+          customerName={customer ? `${customer.firstName} ${customer.lastName}` : "Il tuo nome"}
+        />
         <p className="text-sm text-muted">
           Al {design.goal}° timbro ricevi <strong className="text-slate-900">{design.reward}</strong>.
         </p>
-        <CustomerLogin
-          slug={business.slug}
-          formToken={issueFormToken()}
-          captchaSiteKey={turnstileSiteKey()}
-          fields={design.signupFields}
-          accent={design.accentColor}
-        />
+        {customer ? (
+          <JoinCard join={join} firstName={customer.firstName} ask={ask} accent={design.accentColor} />
+        ) : (
+          <AccountLogin formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} join={join} accent={design.accentColor} />
+        )}
+        {customer ? (
+          <Link href="/tessere" className="block text-sm text-cta underline">
+            Le mie tessere
+          </Link>
+        ) : null}
         <BitoraBadge />
       </main>
     </div>
