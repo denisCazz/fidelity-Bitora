@@ -9,6 +9,7 @@ import { JoinCard } from "@/components/join-card";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
 import { isBusinessActive } from "@/lib/billing";
 import { getBusinessBySlug } from "@/lib/business";
+import { atStamp } from "@/lib/card-design";
 import { currentCustomer } from "@/lib/customer";
 import { getCustomerCard } from "@/lib/loyalty";
 
@@ -65,7 +66,7 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
         customerName={customer ? `${customer.firstName} ${customer.lastName}` : "Il tuo nome"}
       />
       <p className="text-center text-sm text-slate-500">
-        Al {design.goal}° timbro ricevi <strong className="text-slate-900">{design.reward}</strong>.
+        {atStamp(design.goal)} ricevi <strong className="text-slate-900">{design.reward}</strong>.
       </p>
       {customer ? (
         <JoinCard join={join} firstName={customer.firstName} ask={ask} accent={design.accentColor} />

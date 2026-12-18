@@ -1,6 +1,7 @@
 "use client";
 
 import { BellOff, BellRing, Check, Gift, Minus, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCardActions } from "@/components/cards-manager";
 
@@ -18,6 +19,7 @@ export function StampPanel({
   initialDevices: number;
   initialGoogle: boolean;
 }) {
+  const router = useRouter();
   const [stamps, setStamps] = useState(initialStamps);
   const [devices, setDevices] = useState(initialDevices);
   const [pushed, setPushed] = useState<number | null>(null);
@@ -29,10 +31,12 @@ export function StampPanel({
     const card = await act(cardId, action);
     if (!card) return;
     setStamps(card.stamps);
+    // Aggiorna anche lo storico «Ultimi movimenti», che arriva dal server.
+    router.refresh();
     setDevices(card.devices);
     setPushed(card.pushed);
     setGoogle(card.google);
-    setDone(action === "stamp" ? "Timbro aggiunto ✓" : action === "redeem" ? "Premio consegnato ✓" : "Timbro tolto");
+    setDone(action === "stamp" ? "Timbro aggiunto" : action === "redeem" ? "Premio consegnato" : "Timbro tolto");
   }
 
   const ready = stamps >= goal;

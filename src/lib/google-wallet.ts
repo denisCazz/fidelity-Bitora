@@ -1,7 +1,7 @@
 import { SignJWT, importPKCS8 } from "jose";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { BusinessInfo } from "@/lib/business";
-import { BY_BITORA, rulesText, stampsValue } from "@/lib/card-design";
+import { BY_BITORA, atStamp, rulesText, stampsValue } from "@/lib/card-design";
 import { appUrl } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { loyaltyCards, type CardWithCustomer } from "@/lib/db/schema";
@@ -174,7 +174,7 @@ export function buildObject(business: BusinessInfo, card: CardWithCustomer) {
       `${card.stamps} timbri su ${design.goal}`,
     ),
     textModulesData: [
-      { id: "reward", header: "Premio", body: `Al ${design.goal}° timbro: ${design.reward}` },
+      { id: "reward", header: "Premio", body: `${atStamp(design.goal)}: ${design.reward}` },
       ...(card.marketingConsentAt && card.nudgeText ? [{ id: "nudge", header: "Per te", body: card.nudgeText }] : []),
       ...(card.marketingConsentAt && business.news ? [{ id: "news", header: "Novità", body: business.news }] : []),
       { id: "rewards", header: "Premi già ricevuti", body: String(card.rewardsRedeemed) },

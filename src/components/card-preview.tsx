@@ -1,4 +1,4 @@
-import { BY_BITORA, stampsValue, type CardDesign } from "@/lib/card-design";
+import { BY_BITORA, atStamp, stampsValue, type CardDesign } from "@/lib/card-design";
 import { QrCode } from "@/components/qr-code";
 import { StampGrid } from "@/components/stamp-grid";
 
@@ -69,7 +69,7 @@ export function CardPreview({
             Premio
           </p>
           <p className="text-sm">
-            Al {design.goal}° timbro: {design.reward}
+            {atStamp(design.goal)}: {design.reward}
           </p>
         </div>
       </div>

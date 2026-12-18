@@ -149,8 +149,14 @@ export function normalizeDesign(raw: unknown, businessName: string): CardDesign 
   return parsed.success ? parsed.data : base;
 }
 
+/** «Al 10° timbro», ma «All'8°» e «All'11°» (otto e undici iniziano per vocale). */
+export function atStamp(goal: number, capital = true) {
+  const art = goal === 8 || goal === 11 ? "all'" : "al ";
+  return `${capital ? art[0].toUpperCase() + art.slice(1) : art}${goal}° timbro`;
+}
+
 export function rulesText(design: CardDesign) {
-  return design.rules.trim() || `Ogni visita vale un timbro. Al ${design.goal}° timbro ricevi ${design.reward}.`;
+  return design.rules.trim() || `Ogni visita vale un timbro. ${atStamp(design.goal)} ricevi ${design.reward}.`;
 }
 
 export function stampsValue(stamps: number, goal: number) {

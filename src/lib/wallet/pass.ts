@@ -1,5 +1,5 @@
 import { PKPass } from "passkit-generator";
-import { BY_BITORA, hexToRgb, rulesText, stampsValue } from "@/lib/card-design";
+import { BY_BITORA, atStamp, hexToRgb, rulesText, stampsValue } from "@/lib/card-design";
 import type { BusinessInfo } from "@/lib/business";
 import { appUrl } from "@/lib/config";
 import type { CardWithCustomer } from "@/lib/db/schema";
@@ -61,7 +61,7 @@ export async function buildPass({ business, card, logo }: PassContext) {
     {
       key: "reward",
       label: "PREMIO",
-      value: `Al ${design.goal}° timbro: ${design.reward}`,
+      value: `${atStamp(design.goal)}: ${design.reward}`,
       textAlignment: "PKTextAlignmentRight",
     },
   );

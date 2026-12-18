@@ -5,6 +5,7 @@ import { BitoraBadge } from "@/components/bitora-badge";
 import { PrintButton } from "@/components/print-button";
 import { QrCode } from "@/components/qr-code";
 import { publicCardUrl } from "@/lib/business";
+import { atStamp } from "@/lib/card-design";
 import { appUrl } from "@/lib/config";
 import { requireStaff } from "@/lib/session";
 
@@ -80,7 +81,7 @@ export default async function QrPosterPage() {
             <QrCode value={url} className="h-auto w-full" />
           </div>
           <p className="text-[clamp(0.95rem,2.6vw,1.35rem)]">
-            Al {design.goal}° timbro ricevi <strong>{design.reward}</strong>
+            {atStamp(design.goal)} ricevi <strong>{design.reward}</strong>
           </p>
         </div>
 
