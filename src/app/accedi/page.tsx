@@ -7,7 +7,11 @@ import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { currentUserId } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Accesso negozi" };
+export const metadata: Metadata = {
+  title: "Accesso negozi",
+  description: "Accedi al pannello del tuo negozio per dare timbri, vedere i clienti e configurare la tessera fedeltà.",
+  alternates: { canonical: "/accedi" },
+};
 
 /** Accesso dei negozi (titolari e staff): email e password. */
 export default async function LoginPage({ searchParams }: PageProps<"/accedi">) {

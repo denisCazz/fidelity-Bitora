@@ -2,6 +2,9 @@ import Link from "next/link";
 import { BellRing, Layers, Paintbrush, Printer, Smartphone, Stamp, Users } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
 import { DemoVideo } from "@/components/demo-video";
+import { JsonLd } from "@/components/json-ld";
+import { appUrl } from "@/lib/config";
+import { SITE_DESCRIPTION, SITE_NAME, graph, organizationLd, softwareLd } from "@/lib/seo";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { PRICE_LABEL, YEARLY_LABEL } from "@/lib/billing";
@@ -31,9 +34,34 @@ const bar: CardDesign = {
 };
 const salon: CardDesign = { ...defaultDesign("Studio Luca"), reward: "una piega omaggio", stampIcon: "scissors" };
 
+function homeLd() {
+  const base = appUrl();
+  return graph(
+    organizationLd(),
+    { "@type": "WebSite", "@id": `${base}/#website`, url: base, name: SITE_NAME, inLanguage: "it-IT", publisher: { "@id": "https://bitora.it/#organization" } },
+    softwareLd(),
+    {
+      "@type": "VideoObject",
+      name: "Fidelity by Bitora: come funziona la tessera fedeltà digitale",
+      description: "Il cliente inquadra il QR in negozio, riceve la tessera nel telefono e in cassa riceve il timbro. Esempio: Sartoria Kristina, Carmagnola.",
+      thumbnailUrl: `${base}/demo/fidelity-demo-poster.jpg`,
+      contentUrl: `${base}/demo/fidelity-demo.mp4`,
+      uploadDate: "2026-12-18",
+      duration: "PT35S",
+      inLanguage: "it-IT",
+    },
+  );
+}
+
+export const metadata = {
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+};
+
 export default function Home() {
   return (
     <>
+      <JsonLd data={homeLd()} />
       <PublicHeader />
 
       <section className="relative overflow-hidden bg-[radial-gradient(80%_60%_at_80%_10%,#bae6fd_0%,transparent_60%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">

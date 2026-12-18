@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AccountLogin } from "@/components/account-login";
 import { BitoraBadge } from "@/components/bitora-badge";
+import { JsonLd } from "@/components/json-ld";
+import { appUrl } from "@/lib/config";
 import { BrandShell } from "@/components/brand-shell";
 import { CardPreview } from "@/components/card-preview";
 import { JoinCard } from "@/components/join-card";
@@ -18,7 +20,16 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const business = await getBusinessBySlug(slug);
-  return business ? { title: `Tessera fedeltà ${business.name}`, description: business.design.tagline } : {};
+  if (!business) return {};
+  const published = business.status === "published";
+  const description = business.design.tagline || `La tessera fedeltà digitale di ${business.name}: inquadra il QR in negozio e tienila nel telefono.`;
+  return {
+    title: `Tessera fedeltà ${business.name}`,
+    description,
+    alternates: { canonical: `/c/${business.slug}` },
+    openGraph: { url: `/c/${business.slug}`, title: `Tessera fedeltà ${business.name}`, description },
+    robots: published ? { index: true, follow: true } : { index: false, follow: false },
+  };
 }
 
 /** Pagina aperta dal QR in negozio: accesso, oppure tessera aggiunta con un tocco. */
@@ -49,7 +60,23 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
     birthday: design.signupFields.birthday !== "off" && !customer?.birthday,
   };
 
+  const shopLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: business.name,
+    url: design.website || `${appUrl()}/c/${business.slug}`,
+    ...(design.address ? { address: design.address } : {}),
+    ...(design.phone ? { telephone: design.phone } : {}),
+    ...(business.hasLogo ? { logo: `${appUrl()}/api/logo/${business.id}` } : {}),
+    ...(design.latitude != null && design.longitude != null
+      ? { geo: { "@type": "GeoCoordinates", latitude: design.latitude, longitude: design.longitude } }
+      : {}),
+    makesOffer: { "@type": "Offer", name: `Tessera fedeltà: ${design.reward}`, price: "0", priceCurrency: "EUR" },
+  };
+
   return (
+    <>
+    <JsonLd data={shopLd} />
     <BrandShell
       design={design}
       header={
@@ -82,5 +109,6 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
         <BitoraBadge />
       </div>
     </BrandShell>
+    </>
   );
 }

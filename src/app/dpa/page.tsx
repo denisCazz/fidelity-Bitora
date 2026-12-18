@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { COMPANY, RETENTION, SUBPROCESSORS } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Accordo sul trattamento dei dati" };
+export const metadata: Metadata = { title: "Accordo sul trattamento dei dati", description: "Accordo art. 28 GDPR tra i negozi e Bitora per i dati dei clienti delle tessere fedeltà.", alternates: { canonical: "/dpa" } };
 
 export default function DpaPage() {
   return (

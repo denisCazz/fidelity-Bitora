@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 import { COMPANY, RETENTION, SUBPROCESSORS } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Informativa privacy" };
+export const metadata: Metadata = { title: "Informativa privacy", description: "Come Fidelity by Bitora tratta i dati di clienti e negozi: ruoli, finalità, conservazione, fornitori e diritti GDPR.", alternates: { canonical: "/privacy" } };
 
 export default function PrivacyPage() {
   return (
@@ -96,6 +96,11 @@ export default function PrivacyPage() {
           legittimo interesse, art. 6.1.f GDPR.
         </li>
         <li>
+          <strong>Statistiche anonime sulle visite</strong> al sito con Umami, installato su un server di Bitora: senza
+          cookie, senza conservare l&apos;indirizzo IP e senza identificare chi visita; legittimo interesse a migliorare il
+          sito, art. 6.1.f GDPR.
+        </li>
+        <li>
           <strong>Novità e promozioni dei negozi</strong> (messaggi a tutti i clienti, inviti a tornare): solo con il tuo
           consenso facoltativo, dato separatamente a ogni negozio e revocabile quando vuoi (art. 6.1.a GDPR). Senza consenso
           ricevi solo le notifiche di servizio, come i timbri.
@@ -178,7 +183,7 @@ export default function PrivacyPage() {
 
       <h2>9. Cookie</h2>
       <p>
-        Usiamo solo cookie tecnici, necessari per restare collegati. Dettagli nella <Link href="/cookie">Cookie policy</Link>.
+        Usiamo solo cookie tecnici, necessari per restare collegati, e statistiche di visita anonime senza cookie. Dettagli nella <Link href="/cookie">Cookie policy</Link>.
       </p>
 
       <h2>10. Modifiche</h2>

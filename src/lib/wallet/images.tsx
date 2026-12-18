@@ -7,7 +7,8 @@ import { StampGrid } from "@/components/stamp-grid";
 const fontFile = (name: string) => readFile(join(process.cwd(), "public/fonts", name));
 let fontsPromise: Promise<Buffer[]> | null = null;
 
-async function loadFonts() {
+/** Font Outfit per le immagini generate (pass, anteprime social). */
+export async function loadFonts() {
   fontsPromise ??= Promise.all([fontFile("Outfit-Medium.ttf"), fontFile("Outfit-Regular.ttf")]);
   const [medium, regular] = await fontsPromise;
   return [

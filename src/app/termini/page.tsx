@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal-page";
 import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
 import { COMPANY, RETENTION } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Termini di servizio" };
+export const metadata: Metadata = { title: "Termini di servizio", description: "Prova gratuita, prezzi, rinnovo, disdetta e condizioni d'uso di Fidelity by Bitora per negozi e clienti.", alternates: { canonical: "/termini" } };
 
 export default function TermsPage() {
   const months = Math.round(RETENTION.inactiveBusinessDays / 30);

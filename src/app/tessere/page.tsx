@@ -16,7 +16,11 @@ import { currentCustomer } from "@/lib/customer";
 import { getDb } from "@/lib/db";
 import { businesses, loyaltyCards } from "@/lib/db/schema";
 
-export const metadata: Metadata = { title: "Le mie tessere", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Le mie tessere",
+  description: "Area clienti: tutte le tue tessere fedeltà dei negozi Bitora in un posto solo. Accedi con la tua email, senza password.",
+  alternates: { canonical: "/tessere" },
+};
 export const dynamic = "force-dynamic";
 
 /** Tutte le tessere del cliente, di tutti i negozi in cui si è iscritto. */

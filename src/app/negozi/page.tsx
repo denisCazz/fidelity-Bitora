@@ -4,6 +4,8 @@ import { BellRing, Check, Clock, CreditCard, MapPin, RefreshCcw, Smartphone, Use
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { DemoVideo } from "@/components/demo-video";
+import { JsonLd } from "@/components/json-ld";
+import { graph, softwareLd } from "@/lib/seo";
 import { PaybackCalculator } from "@/components/payback-calculator";
 import { PublicHeader } from "@/components/public-header";
 import { PRICE_CENTS, PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL, YEARLY_SAVING_LABEL } from "@/lib/billing";
@@ -12,6 +14,8 @@ import { defaultDesign, type CardDesign } from "@/lib/card-design";
 export const metadata: Metadata = {
   title: "Per i negozi: perché conviene",
   description: `La tessera fedeltà digitale per la tua attività: ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese IVA inclusa.`,
+  alternates: { canonical: "/negozi" },
+  openGraph: { url: "/negozi", title: "Fidelity by Bitora per i negozi: perché conviene" },
 };
 
 const design: CardDesign = {
@@ -52,6 +56,12 @@ const faq = [
 export default function ForBusinessesPage() {
   return (
     <>
+      <JsonLd
+        data={graph(softwareLd(), {
+          "@type": "FAQPage",
+          mainEntity: faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+        })}
+      />
       <PublicHeader current="negozi" />
       <section className="bg-[radial-gradient(80%_60%_at_80%_10%,#bbf7d0_0%,transparent_60%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr]">

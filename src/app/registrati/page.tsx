@@ -8,7 +8,11 @@ import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
 import { currentUserId } from "@/lib/auth";
 import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
 
-export const metadata: Metadata = { title: "Prova gratis" };
+export const metadata: Metadata = {
+  title: "Prova gratis",
+  description: "Crea la tessera fedeltà digitale della tua attività: 14 giorni gratis, nessuna carta richiesta.",
+  alternates: { canonical: "/registrati" },
+};
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Cookie policy" };
+export const metadata: Metadata = { title: "Cookie policy", description: "Fidelity by Bitora usa solo cookie tecnici e statistiche anonime senza cookie.", alternates: { canonical: "/cookie" } };
 
 const cookies = [
   { name: "fb_customer", purpose: "Tiene collegato il cliente a «Le mie tessere»", duration: "12 mesi" },
@@ -17,7 +17,8 @@ export default function CookiePage() {
       intro={
         <p>
           <strong>In breve.</strong> Usiamo solo cookie tecnici, indispensabili per restare collegati. Nessun cookie di
-          profilazione, pubblicità o statistiche di terze parti: per questo non ti chiediamo il consenso con un banner.
+          profilazione o pubblicità. Le statistiche di visita sono anonime, senza cookie e su un nostro server: per questo non
+          ti chiediamo il consenso con un banner.
         </p>
       }
     >
@@ -45,6 +46,14 @@ export default function CookiePage() {
       <p>
         Sono cookie di prima parte, protetti (non leggibili da script) e usati solo per l&apos;accesso. Uscendo
         dall&apos;account vengono cancellati.
+      </p>
+
+      <h2>Statistiche di visita</h2>
+      <p>
+        Per capire quante persone visitano le pagine usiamo <strong>Umami</strong>, installato su un server di Bitora
+        (umami.bitora.it). Non usa cookie né altri identificativi salvati sul dispositivo, non segue le persone tra siti
+        diversi e non conserva l&apos;indirizzo IP: raccoglie solo dati aggregati e anonimi (pagina vista, sito di
+        provenienza, tipo di dispositivo e browser, paese). Nessun dato viene condiviso con terzi.
       </p>
 
       <h2>Servizi esterni</h2>

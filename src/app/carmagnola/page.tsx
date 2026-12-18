@@ -3,6 +3,9 @@ import Link from "next/link";
 import { Coffee, HeartHandshake, MapPin, Phone, Mail, Scissors, ShoppingBag, Sparkles, Store, UtensilsCrossed } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
 import { DemoVideo } from "@/components/demo-video";
+import { JsonLd } from "@/components/json-ld";
+import { appUrl } from "@/lib/config";
+import { GEO, graph, organizationLd, softwareLd } from "@/lib/seo";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
@@ -13,6 +16,8 @@ export const metadata: Metadata = {
   title: "Tessera fedeltà digitale per i negozi di Carmagnola",
   description: `Fidelity by Bitora, fatto a Carmagnola: la tessera fedeltà nel telefono dei tuoi clienti. ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese IVA inclusa.`,
   alternates: { canonical: "/carmagnola" },
+  openGraph: { url: "/carmagnola", title: "Tessera fedeltà digitale per i negozi di Carmagnola" },
+  other: { "geo.placename": "Carmagnola (TO), Piemonte" },
 };
 
 const bar: CardDesign = {
@@ -52,6 +57,26 @@ export default function CarmagnolaPage() {
   const tel = COMPANY.phone.replace(/\s/g, "");
   return (
     <>
+      <JsonLd
+        data={graph(organizationLd(), softwareLd(), {
+          "@type": "ProfessionalService",
+          "@id": `${appUrl()}/carmagnola#servizio`,
+          name: "Fidelity by Bitora · Carmagnola",
+          description: "Tessere fedeltà digitali per bar, negozi, parrucchieri e attività di Carmagnola e dintorni, con supporto locale.",
+          url: `${appUrl()}/carmagnola`,
+          telephone: tel,
+          email: COMPANY.email,
+          parentOrganization: { "@id": "https://bitora.it/#organization" },
+          address: { "@type": "PostalAddress", addressLocality: GEO.locality, addressRegion: GEO.province, postalCode: GEO.postalCode, addressCountry: GEO.country },
+          geo: { "@type": "GeoCoordinates", latitude: GEO.latitude, longitude: GEO.longitude },
+          areaServed: [
+            { "@type": "City", name: "Carmagnola" },
+            { "@type": "AdministrativeArea", name: "Città metropolitana di Torino" },
+            { "@type": "AdministrativeArea", name: "Piemonte" },
+          ],
+          priceRange: "€",
+        })}
+      />
       <PublicHeader current="negozi" />
       <section className="bg-[radial-gradient(80%_60%_at_85%_10%,#fecaca_0%,transparent_55%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr]">
