@@ -7,6 +7,7 @@ import { BrandShell } from "@/components/brand-shell";
 import { CardPreview } from "@/components/card-preview";
 import { JoinCard } from "@/components/join-card";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
+import { isBusinessActive } from "@/lib/billing";
 import { getBusinessBySlug } from "@/lib/business";
 import { currentCustomer } from "@/lib/customer";
 import { getCustomerCard } from "@/lib/loyalty";
@@ -26,7 +27,11 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
   if (!business) notFound();
   const { design } = business;
 
-  if (business.status !== "published") {
+  const customer = await currentCustomer();
+  const existing = customer ? await getCustomerCard(customer.id, business.id) : null;
+  if (existing) redirect(`/c/${slug}/tessera`);
+
+  if (business.status !== "published" || !isBusinessActive(business)) {
     return (
       <main className="mx-auto max-w-md px-4 py-20 text-center">
         <h1 className="text-2xl font-medium">{business.name}</h1>
@@ -36,8 +41,6 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
     );
   }
 
-  const customer = await currentCustomer();
-  if (customer && (await getCustomerCard(customer.id, business.id))) redirect(`/c/${slug}/tessera`);
 
   const join = { slug: business.slug, businessName: business.name, fields: design.signupFields };
   const ask = {

@@ -5,6 +5,8 @@ import { BitoraBadge } from "@/components/bitora-badge";
 import { CardTile } from "@/components/card-tile";
 import { LogoutButton } from "@/components/logout-button";
 import { ProfileForm } from "@/components/profile-form";
+import Link from "next/link";
+import { PublicHeader } from "@/components/public-header";
 import { SiteHeader } from "@/components/site-header";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
 import { normalizeDesign } from "@/lib/card-design";
@@ -22,13 +24,20 @@ export default async function MyCardsPage() {
   if (!customer) {
     return (
       <>
-        <SiteHeader />
+        <PublicHeader current="clienti" />
         <main className="mx-auto max-w-md space-y-6 px-4 py-12">
           <div>
-            <h1 className="text-3xl font-medium">Le mie tessere</h1>
+            <p className="text-sm font-medium uppercase tracking-widest text-cta">Area clienti</p>
+            <h1 className="mt-2 text-3xl font-medium">Le mie tessere</h1>
             <p className="mt-1 text-muted">Tutte le tue tessere fedeltà dei negozi Bitora, in un posto solo.</p>
           </div>
           <AccountLogin formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} />
+          <p className="text-center text-sm text-muted">
+            Hai un negozio?{" "}
+            <Link href="/accedi" className="text-cta underline">
+              Vai all&apos;accesso negozi
+            </Link>
+          </p>
         </main>
       </>
     );

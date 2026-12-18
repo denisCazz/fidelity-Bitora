@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { jsonError, requireStaffApi } from "@/lib/api";
+import { isBusinessActive } from "@/lib/billing";
 import { getDb } from "@/lib/db";
 import { loyaltyCards } from "@/lib/db/schema";
 import { adjustStamps, countDevices, getCard, getCardForBusiness, redeemReward } from "@/lib/loyalty";
@@ -21,6 +22,9 @@ export async function PATCH(request: Request, context: RouteContext<"/api/dashbo
   if (!card) return jsonError("Tessera non trovata", 404);
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Azione non valida");
+  if (!isBusinessActive(ctx.business)) {
+    return jsonError("Abbonamento scaduto: il titolare deve rinnovarlo per continuare a dare timbri.", 402);
+  }
 
   const action = parsed.data.action;
   let result: { pushed: number; google: number } | null = null;

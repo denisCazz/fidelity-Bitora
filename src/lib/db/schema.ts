@@ -9,6 +9,7 @@ const createdAt = () => datetime("created_at", { mode: "date", fsp: 3 }).notNull
 const updatedAt = () => datetime("updated_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date());
 
 export type Role = "owner" | "staff";
+export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled" | "free";
 
 export const users = mysqlTable(
   "users",
@@ -35,6 +36,11 @@ export const businesses = mysqlTable(
     logoMime: varchar("logo_mime", { length: 32 }),
     news: varchar("news", { length: 255 }).notNull().default(""),
     newsAt: datetime("news_at", { mode: "date", fsp: 3 }),
+    subscriptionStatus: varchar("subscription_status", { length: 16 }).$type<SubscriptionStatus>().notNull().default("trialing"),
+    trialEndsAt: datetime("trial_ends_at", { mode: "date", fsp: 3 }),
+    currentPeriodEnd: datetime("current_period_end", { mode: "date", fsp: 3 }),
+    stripeCustomerId: varchar("stripe_customer_id", { length: 64 }),
+    stripeSubscriptionId: varchar("stripe_subscription_id", { length: 64 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

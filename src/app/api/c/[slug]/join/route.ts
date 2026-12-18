@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { jsonError } from "@/lib/api";
+import { isBusinessActive } from "@/lib/billing";
 import { newAuthToken } from "@/lib/auth";
 import { appUrl } from "@/lib/config";
 import { currentCustomer, publishedBusiness, walletDownloadUrl } from "@/lib/customer";
@@ -26,6 +27,7 @@ export async function POST(request: Request, context: RouteContext<"/api/c/[slug
   const { slug } = await context.params;
   const business = await publishedBusiness(slug);
   if (!business) return jsonError("Tessera non disponibile", 404);
+  if (!isBusinessActive(business)) return jsonError("Le iscrizioni a questa tessera sono momentaneamente sospese.", 403);
   const customer = await currentCustomer();
   if (!customer) return jsonError("Accedi per aggiungere la tessera", 401);
 

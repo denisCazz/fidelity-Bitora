@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ACTIVE_BUSINESS_COOKIE, USER_COOKIE, cookieOptions, createUserToken } from "@/lib/auth";
 import { uniqueSlug } from "@/lib/business";
+import { TRIAL_DAYS } from "@/lib/billing";
 import { defaultDesign } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
 import { businesses, businessMembers } from "@/lib/db/schema";
@@ -21,7 +22,14 @@ export async function createBusinessFor(userId: string, name: string) {
   const id = crypto.randomUUID();
   const db = getDb();
   await db.transaction(async (tx) => {
-    await tx.insert(businesses).values({ id, slug: await uniqueSlug(name), name, design: defaultDesign(name) });
+    await tx.insert(businesses).values({
+      id,
+      slug: await uniqueSlug(name),
+      name,
+      design: defaultDesign(name),
+      subscriptionStatus: "trialing",
+      trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000),
+    });
     await tx.insert(businessMembers).values({ businessId: id, userId, role: "owner" });
   });
   return id;

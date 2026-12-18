@@ -1,0 +1,54 @@
+import type { BusinessInfo } from "@/lib/business";
+
+/** Prezzo e prova: 14 giorni gratis, poi 9,90 €/mese. */
+export const TRIAL_DAYS = 14;
+export const PRICE_CENTS = 990;
+export const PRICE_LABEL = "9,90 €";
+/** Giorni di tolleranza dopo un pagamento non riuscito (Stripe nel frattempo riprova). */
+const PAST_DUE_GRACE_DAYS = 7;
+
+type Billing = Pick<BusinessInfo, "subscriptionStatus" | "trialEndsAt" | "currentPeriodEnd" | "stripeSubscriptionId">;
+
+export type BillingState = {
+  /** Il negozio funziona: nuovi clienti, timbri, notifiche. */
+  active: boolean;
+  label: string;
+  tone: "ok" | "warn" | "bad";
+  trialDaysLeft: number | null;
+};
+
+const DAY = 24 * 60 * 60 * 1000;
+
+export function billingState(business: Billing, now = new Date()): BillingState {
+  switch (business.subscriptionStatus) {
+    case "free":
+      return { active: true, label: "Gratuito", tone: "ok", trialDaysLeft: null };
+    case "active":
+      return { active: true, label: "Abbonamento attivo", tone: "ok", trialDaysLeft: null };
+    case "past_due": {
+      const until = (business.currentPeriodEnd?.getTime() ?? now.getTime()) + PAST_DUE_GRACE_DAYS * DAY;
+      return { active: now.getTime() < until, label: "Pagamento non riuscito", tone: "warn", trialDaysLeft: null };
+    }
+    case "canceled": {
+      // Annullato: resta attivo fino alla fine del periodo già pagato.
+      const active = Boolean(business.currentPeriodEnd && business.currentPeriodEnd > now);
+      return { active, label: active ? "Annullato, attivo fino a fine periodo" : "Abbonamento scaduto", tone: "bad", trialDaysLeft: null };
+    }
+    default: {
+      const ends = business.trialEndsAt?.getTime() ?? 0;
+      const left = Math.ceil((ends - now.getTime()) / DAY);
+      const days = left === 1 ? "1 giorno" : `${left} giorni`;
+      // Con l'abbonamento già attivato la prova prosegue e poi parte il rinnovo.
+      if (left > 0 && business.stripeSubscriptionId) {
+        return { active: true, label: `Prova gratuita (${days}), poi rinnovo automatico`, tone: "ok", trialDaysLeft: left };
+      }
+      return left > 0
+        ? { active: true, label: `Prova gratuita: ${days}`, tone: left <= 3 ? "warn" : "ok", trialDaysLeft: left }
+        : { active: false, label: "Prova scaduta", tone: "bad", trialDaysLeft: 0 };
+    }
+  }
+}
+
+export function isBusinessActive(business: Billing) {
+  return billingState(business).active;
+}

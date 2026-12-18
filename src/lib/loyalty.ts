@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { isBusinessActive } from "@/lib/billing";
 import { getBusinessById, getBusinessLogo, type BusinessInfo } from "@/lib/business";
 import { fillTemplate } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
@@ -230,7 +231,7 @@ export async function runLoyaltyScheduler(now = new Date()) {
   let nudges = 0;
   for (const { id } of published) {
     const business = await getBusinessById(id);
-    if (!business || business.design.refillDays <= 0) continue;
+    if (!business || business.design.refillDays <= 0 || !isBusinessActive(business)) continue;
     const due = addMinutes(now, -business.design.refillDays * 24 * 60);
     // Visite troppo vecchie (es. appena attivato l'invito) non generano notifiche.
     const tooOld = addMinutes(due, -14 * 24 * 60);

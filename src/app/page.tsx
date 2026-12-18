@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BellRing, Layers, Paintbrush, Printer, Smartphone, Stamp, Users } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
-import { SiteHeader } from "@/components/site-header";
+import { PublicHeader } from "@/components/public-header";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 
 const steps = [
@@ -31,18 +31,7 @@ const salon: CardDesign = { ...defaultDesign("Studio Luca"), reward: "una piega 
 export default function Home() {
   return (
     <>
-      <SiteHeader>
-        <Link href="/tessere" className="hidden px-2 text-muted hover:text-slate-900 md:inline">
-          Le mie tessere
-        </Link>
-        <Link href="/accedi" className="btn btn-ghost px-3 py-2 text-sm sm:px-4">
-          Accedi
-        </Link>
-        <Link href="/registrati" className="btn btn-primary px-3 py-2 text-sm sm:px-4">
-          <span className="sm:hidden">Inizia</span>
-          <span className="hidden sm:inline">Crea la tua tessera</span>
-        </Link>
-      </SiteHeader>
+      <PublicHeader />
 
       <section className="relative overflow-hidden bg-[radial-gradient(80%_60%_at_80%_10%,#bae6fd_0%,transparent_60%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
@@ -56,11 +45,11 @@ export default function Home() {
               Apple Wallet. Timbri, premi e messaggi arrivano direttamente sul loro telefono.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/registrati" className="btn btn-primary">
-                Inizia gratis
+              <Link href="/negozi" className="btn btn-primary">
+                Ho un negozio
               </Link>
               <Link href="/tessere" className="btn btn-ghost">
-                Sono un cliente: le mie tessere
+                Sono un cliente
               </Link>
             </div>
           </div>
@@ -105,11 +94,16 @@ export default function Home() {
         </section>
 
         <section className="text-center">
-          <h2 className="text-2xl font-medium sm:text-3xl">Pronta in pochi minuti</h2>
+          <h2 className="text-2xl font-medium sm:text-3xl">14 giorni gratis, poi 9,90 € al mese</h2>
           <p className="mt-2 text-muted">Crea l&apos;account, personalizza la tessera e stampa il QR.</p>
-          <Link href="/registrati" className="btn btn-primary mt-6">
-            Crea la tua tessera
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/registrati" className="btn btn-primary">
+              Prova gratis
+            </Link>
+            <Link href="/negozi" className="btn btn-ghost">
+              Perché conviene
+            </Link>
+          </div>
         </section>
       </main>
       <footer className="border-t border-line py-8 text-center text-sm text-muted">

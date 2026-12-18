@@ -1,0 +1,177 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BellRing, Check, Clock, CreditCard, MapPin, RefreshCcw, Smartphone, Users, X } from "lucide-react";
+import { CardPreview } from "@/components/card-preview";
+import { PublicHeader } from "@/components/public-header";
+import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
+import { defaultDesign, type CardDesign } from "@/lib/card-design";
+
+export const metadata: Metadata = {
+  title: "Per i negozi: perché conviene",
+  description: `La tessera fedeltà digitale per la tua attività: ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese.`,
+};
+
+const design: CardDesign = {
+  ...defaultDesign("Il tuo negozio"),
+  backgroundColor: "#14532d",
+  foregroundColor: "#f0fdf4",
+  labelColor: "#bbf7d0",
+  accentColor: "#4ade80",
+  stampIcon: "heart",
+  reward: "un regalo per te",
+};
+
+const reasons = [
+  { icon: RefreshCcw, title: "I clienti tornano", text: "Ogni timbro avvicina al premio, e dopo qualche settimana senza visite la tessera invita da sola a tornare." },
+  { icon: BellRing, title: "Notifiche incluse", text: "Avvisi a ogni timbro e messaggi a tutti i clienti (posti liberi, promozioni, auguri) senza pagare ogni messaggio come con gli SMS." },
+  { icon: Smartphone, title: "Nessuna app da scaricare", text: "La tessera va nel Wallet che il cliente ha già sul telefono, su iPhone e su Android. Niente cartoncini da perdere." },
+  { icon: Users, title: "Conosci i tuoi clienti", text: "Nome, email e telefono di chi si iscrive, quante volte torna e chi ha un premio da ritirare." },
+  { icon: Clock, title: "Pronta in pochi minuti", text: "Logo, colori, premio e campi personalizzati con anteprima dal vivo. Poi stampi il QR e lo appendi." },
+  { icon: MapPin, title: "Staff e più sedi", text: "Chi è in cassa dà i timbri dal telefono, senza accesso alle impostazioni. Una persona può gestire più negozi." },
+];
+
+const comparison = [
+  { label: "Cartoncini stampati", bad: ["Si perdono o si dimenticano", "Nessun contatto con il cliente", "Ristampe continue"] },
+  { label: "App su misura", bad: ["Costi di sviluppo alti", "Pochi clienti la scaricano", "Da aggiornare ogni anno"] },
+  { label: "Campagne SMS", bad: ["Si paga ogni messaggio", "Nessuna tessera né premio", "Spesso ignorate"] },
+];
+
+const faq = [
+  { q: "Serve una carta di credito per provare?", a: `No. I ${TRIAL_DAYS} giorni di prova partono alla registrazione; l'abbonamento lo attivi tu dal pannello quando vuoi.` },
+  { q: "Funziona su iPhone e Android?", a: "Sì: su iPhone la tessera va in Apple Wallet, su Android in Google Wallet. Chi preferisce può anche aprirla dal browser e mostrare il QR in cassa." },
+  { q: "Posso disdire quando voglio?", a: "Sì, dal pannello, senza vincoli. Resta attivo fino alla fine del mese già pagato." },
+  { q: "Cosa succede alle tessere se l'abbonamento scade?", a: "Restano nei telefoni dei clienti; le nuove iscrizioni e i timbri si sospendono e ripartono appena rinnovi, con tutti i timbri già raccolti." },
+  { q: "Ho più negozi: quanto pago?", a: `${PRICE_LABEL} al mese per ogni negozio, gestiti tutti dallo stesso account.` },
+];
+
+export default function ForBusinessesPage() {
+  return (
+    <>
+      <PublicHeader current="negozi" />
+      <section className="bg-[radial-gradient(80%_60%_at_80%_10%,#bbf7d0_0%,transparent_60%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr]">
+          <div>
+            <p className="text-sm font-medium uppercase tracking-widest text-cta">Per i negozi</p>
+            <h1 className="mt-3 text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+              Clienti che tornano, a meno di un caffè a settimana.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-slate-600">
+              {PRICE_LABEL} al mese sono circa 33 centesimi al giorno. Basta che un cliente in più al mese torni grazie
+              alla tessera o a una notifica, e l&apos;abbonamento si è già ripagato.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/registrati" className="btn btn-primary">
+                Prova {TRIAL_DAYS} giorni gratis
+              </Link>
+              <Link href="/accedi" className="btn btn-ghost">
+                Ho già un account
+              </Link>
+            </div>
+            <p className="mt-3 text-sm text-muted">Nessuna carta richiesta per la prova. Disdici quando vuoi.</p>
+          </div>
+          <div className="mx-auto w-full max-w-[320px] -rotate-2">
+            <CardPreview design={design} logoUrl={null} stamps={7} customerName="Giulia Neri" />
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-6xl space-y-20 px-4 py-16">
+        <section>
+          <h2 className="text-2xl font-medium sm:text-3xl">Perché è un affare</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {reasons.map((reason) => (
+              <div key={reason.title} className="panel">
+                <span className="grid size-10 place-items-center rounded-full bg-cta-soft text-cta">
+                  <reason.icon className="size-5" />
+                </span>
+                <p className="mt-3 font-medium">{reason.title}</p>
+                <p className="mt-1 text-sm text-muted">{reason.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-medium sm:text-3xl">Rispetto alle alternative</h2>
+          <div className="mt-6 grid gap-4 lg:grid-cols-4">
+            {comparison.map((item) => (
+              <div key={item.label} className="panel">
+                <p className="font-medium">{item.label}</p>
+                <ul className="mt-3 space-y-2 text-sm text-muted">
+                  {item.bad.map((point) => (
+                    <li key={point} className="flex gap-2">
+                      <X className="size-4 shrink-0 text-red-500" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="rounded-[1.25rem] bg-brand p-5 text-white">
+              <p className="font-medium">Fidelity by Bitora</p>
+              <ul className="mt-3 space-y-2 text-sm text-slate-200">
+                {["Sempre nel telefono del cliente", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese, tutto compreso`].map((point) => (
+                  <li key={point} className="flex gap-2">
+                    <Check className="size-4 shrink-0 text-sky-300" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-md">
+          <div className="panel text-center">
+            <CreditCard className="mx-auto size-7 text-cta" />
+            <p className="mt-3 text-sm font-medium uppercase tracking-widest text-muted">Un solo piano</p>
+            <p className="mt-2 text-5xl font-medium">
+              {PRICE_LABEL}
+              <span className="text-lg font-normal text-muted"> / mese</span>
+            </p>
+            <p className="mt-1 text-sm text-muted">per negozio · {TRIAL_DAYS} giorni gratis</p>
+            <ul className="mt-6 space-y-2 text-left text-sm">
+              {[
+                "Clienti e tessere illimitati",
+                "Apple Wallet e Google Wallet",
+                "Notifiche e messaggi a tutti i clienti",
+                "Poster con QR da stampare",
+                "Staff con permessi e più sedi",
+                "Disdici quando vuoi",
+              ].map((item) => (
+                <li key={item} className="flex gap-2">
+                  <Check className="size-4 shrink-0 text-emerald-600" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link href="/registrati" className="btn btn-primary mt-6 w-full">
+              Inizia la prova gratuita
+            </Link>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-3xl">
+          <h2 className="text-2xl font-medium sm:text-3xl">Domande frequenti</h2>
+          <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-white">
+            {faq.map((item) => (
+              <details key={item.q} className="group p-5">
+                <summary className="cursor-pointer list-none font-medium">
+                  <span className="mr-2 inline-block transition group-open:rotate-90">›</span>
+                  {item.q}
+                </summary>
+                <p className="mt-2 text-sm text-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+      <footer className="border-t border-line py-8 text-center text-sm text-muted">
+        Fidelity by{" "}
+        <a href="https://bitora.it" className="font-medium text-slate-800">
+          Bitora
+        </a>
+      </footer>
+    </>
+  );
+}

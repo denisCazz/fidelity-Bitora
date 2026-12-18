@@ -17,6 +17,11 @@ const columns = {
   logoMime: businesses.logoMime,
   news: businesses.news,
   newsAt: businesses.newsAt,
+  subscriptionStatus: businesses.subscriptionStatus,
+  trialEndsAt: businesses.trialEndsAt,
+  currentPeriodEnd: businesses.currentPeriodEnd,
+  stripeCustomerId: businesses.stripeCustomerId,
+  stripeSubscriptionId: businesses.stripeSubscriptionId,
   createdAt: businesses.createdAt,
   updatedAt: businesses.updatedAt,
 };
@@ -55,7 +60,7 @@ export function slugify(value: string) {
   );
 }
 
-const RESERVED = new Set(["admin", "api", "dashboard", "accedi", "registrati", "bitora", "tessere", "invito"]);
+const RESERVED = new Set(["admin", "api", "dashboard", "accedi", "registrati", "bitora", "tessere", "invito", "negozi"]);
 
 /** Slug libero partendo dal nome: "bar-roma", "bar-roma-2", … */
 export async function uniqueSlug(name: string) {

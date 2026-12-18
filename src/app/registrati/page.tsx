@@ -1,22 +1,41 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Check } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
-import { SiteHeader } from "@/components/site-header";
+import { PublicHeader } from "@/components/public-header";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
 import { currentUserId } from "@/lib/auth";
+import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
 
-export const metadata: Metadata = { title: "Crea la tua tessera" };
+export const metadata: Metadata = { title: "Prova gratis" };
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {
   if (await currentUserId()) redirect("/dashboard");
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto max-w-md px-4 py-14">
-        <h1 className="text-3xl font-medium">Crea la tessera della tua attività</h1>
-        <p className="mt-2 mb-6 text-muted">Dopo la registrazione configuri grafica e regole, poi stampi il QR.</p>
-        <AuthForm mode="register" formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} />
+      <PublicHeader current="negozi" />
+      <main className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-[1fr_18rem]">
+        <div>
+          <p className="text-sm font-medium uppercase tracking-widest text-cta">Area negozi</p>
+          <h1 className="mt-2 text-3xl font-medium">Crea la tessera della tua attività</h1>
+          <p className="mt-2 mb-6 text-muted">Dopo la registrazione configuri grafica e regole, poi stampi il QR.</p>
+          <AuthForm mode="register" formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} />
+        </div>
+        <aside className="h-fit space-y-3 rounded-2xl bg-brand p-5 text-sm text-white">
+          <p className="text-lg font-medium">{TRIAL_DAYS} giorni gratis</p>
+          <p className="text-slate-300">
+            Poi {PRICE_LABEL} al mese. Nessuna carta richiesta per la prova, disdici quando vuoi.
+          </p>
+          <ul className="space-y-2">
+            {["Clienti illimitati", "Apple Wallet e Google Wallet", "Notifiche gratuite", "Staff e più sedi"].map((item) => (
+              <li key={item} className="flex gap-2">
+                <Check className="size-4 shrink-0 text-sky-300" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </aside>
       </main>
     </>
   );
