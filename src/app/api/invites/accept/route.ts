@@ -7,12 +7,14 @@ import { checkPassword, hashPassword } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { businessInvites, businessMembers, users } from "@/lib/db/schema";
 import { findInvite } from "@/lib/invites";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { withUserSession } from "@/lib/staff";
 
 const schema = z.object({
   token: z.string().max(200),
   name: z.string().trim().max(120).optional().default(""),
   password: z.string().max(200),
+  acceptTerms: z.boolean().optional().default(false),
 });
 
 /**
@@ -33,6 +35,7 @@ export async function POST(request: Request) {
     if (!(await checkPassword(parsed.data.password, existing.passwordHash))) return jsonError("Password non corretta", 401);
     userId = existing.id;
   } else {
+    if (!parsed.data.acceptTerms) return jsonError("Per continuare accetta i Termini di servizio.");
     if (parsed.data.name.length < 2 || parsed.data.password.length < 8) {
       return jsonError("Scrivi il tuo nome e una password di almeno 8 caratteri");
     }
@@ -42,6 +45,8 @@ export async function POST(request: Request) {
       email: invite.email,
       name: parsed.data.name,
       passwordHash: await hashPassword(parsed.data.password),
+      termsAcceptedAt: new Date(),
+      termsVersion: LEGAL_VERSION,
     });
   }
 

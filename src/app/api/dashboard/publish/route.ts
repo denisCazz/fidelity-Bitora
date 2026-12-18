@@ -4,6 +4,7 @@ import { z } from "zod";
 import { jsonError, requireStaffApi } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
+import { isLegalComplete } from "@/lib/legal";
 
 const schema = z.object({ published: z.boolean() });
 
@@ -18,6 +19,9 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Richiesta non valida");
   const published = parsed.data.published;
+  if (published && !isLegalComplete(business.legal)) {
+    return jsonError("Prima di pubblicare compila i dati legali del negozio (servono per l'informativa privacy ai clienti).");
+  }
   await getDb()
     .update(businesses)
     .set({

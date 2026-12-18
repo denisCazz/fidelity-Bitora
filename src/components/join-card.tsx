@@ -29,6 +29,7 @@ export function JoinCard({
       phone: form.get("phone") ?? "",
       birthday: form.get("birthday") ?? "",
       privacy: form.get("privacy") === "on",
+      marketing: form.get("marketing") === "on",
     });
     setBusy(false);
     if (result.error) {
@@ -57,8 +58,18 @@ export function JoinCard({
       <label className="flex items-start gap-3 text-sm text-muted">
         <input type="checkbox" name="privacy" required className="mt-1 size-4 shrink-0" />
         <span>
-          Acconsento al trattamento dei miei dati da parte di {join.businessName} per la tessera fedeltà e a ricevere notifiche sul
-          Wallet.
+          Ho letto l&apos;
+          <a href={`/c/${join.slug}/privacy`} target="_blank" className="text-cta underline">
+            informativa privacy di {join.businessName}
+          </a>{" "}
+          e accetto il regolamento della tessera.
+        </span>
+      </label>
+      <label className="flex items-start gap-3 text-sm text-muted">
+        <input type="checkbox" name="marketing" className="mt-1 size-4 shrink-0" />
+        <span>
+          <strong className="font-medium text-slate-700">Facoltativo:</strong> voglio ricevere novità e promozioni di{" "}
+          {join.businessName} sul telefono. Puoi cambiare idea quando vuoi.
         </span>
       </label>
       <button type="submit" disabled={busy} className="btn w-full text-white" style={{ background: accent }}>

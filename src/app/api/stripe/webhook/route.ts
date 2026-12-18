@@ -9,6 +9,7 @@ type Subscription = {
   customer: string;
   status: string;
   trial_end: number | null;
+  cancel_at_period_end?: boolean;
   current_period_end?: number;
   items?: { data?: { current_period_end?: number }[] };
   metadata?: { business_id?: string };
@@ -47,6 +48,7 @@ async function applySubscription(subscription: Subscription) {
       stripeCustomerId: subscription.customer,
       stripeSubscriptionId: subscription.id,
       currentPeriodEnd: toDate(periodEnd),
+      cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end) && status !== "canceled",
       ...(status === "trialing" && subscription.trial_end ? { trialEndsAt: toDate(subscription.trial_end) } : {}),
     })
     .where(eq(businesses.id, businessId));

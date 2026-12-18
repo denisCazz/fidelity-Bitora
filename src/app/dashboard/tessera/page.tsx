@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CardEditor } from "@/components/card-editor";
+import { LegalForm } from "@/components/legal-form";
+import { isLegalComplete } from "@/lib/legal";
 import { publicCardUrl } from "@/lib/business";
 import { appUrl } from "@/lib/config";
 import { requireStaff } from "@/lib/session";
@@ -22,7 +24,9 @@ export default async function CardDesignPage() {
         initialHasLogo={business.hasLogo}
         published={business.status === "published"}
         publicUrl={publicCardUrl(appUrl(), business.slug)}
+        legalComplete={isLegalComplete(business.legal)}
       />
+      <LegalForm initial={business.legal ?? null} slug={business.slug} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
-import { customType, date, datetime, index, int, json, mysqlTable, primaryKey, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { boolean, customType, date, datetime, index, int, json, mysqlTable, primaryKey, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 import type { CardDesign } from "@/lib/card-design";
+import type { BusinessLegal } from "@/lib/legal";
 
 const mediumBlob = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "mediumblob",
@@ -18,6 +19,8 @@ export const users = mysqlTable(
     email: varchar("email", { length: 255 }).notNull(),
     name: varchar("name", { length: 120 }).notNull(),
     passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    termsAcceptedAt: datetime("terms_accepted_at", { mode: "date", fsp: 3 }),
+    termsVersion: varchar("terms_version", { length: 16 }),
     createdAt: createdAt(),
   },
   (table) => [uniqueIndex("uq_users_email").on(table.email)],
@@ -41,6 +44,8 @@ export const businesses = mysqlTable(
     currentPeriodEnd: datetime("current_period_end", { mode: "date", fsp: 3 }),
     stripeCustomerId: varchar("stripe_customer_id", { length: 64 }),
     stripeSubscriptionId: varchar("stripe_subscription_id", { length: 64 }),
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    legal: json("legal").$type<BusinessLegal>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -113,6 +118,8 @@ export const loyaltyCards = mysqlTable(
     nudgeText: varchar("nudge_text", { length: 255 }).notNull().default(""),
     nudgeVisitAt: datetime("nudge_visit_at", { mode: "date", fsp: 3 }),
     consentAt: datetime("consent_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+    /** Consenso facoltativo a novità e promozioni del negozio (messaggi a tutti, inviti a tornare). */
+    marketingConsentAt: datetime("marketing_consent_at", { mode: "date", fsp: 3 }),
     /** Tessera creata su Google Wallet (va aggiornata anche lì). */
     googleWalletAt: datetime("google_wallet_at", { mode: "date", fsp: 3 }),
     createdAt: createdAt(),

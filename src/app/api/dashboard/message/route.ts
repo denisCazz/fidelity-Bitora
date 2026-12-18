@@ -14,5 +14,5 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Scrivi un messaggio tra 3 e 200 caratteri");
   const result = await broadcastMessage(business.id, parsed.data.message);
-  return NextResponse.json({ ok: true, pushed: result.pushed });
+  return NextResponse.json({ ok: true, pushed: result.pushed, recipients: result.recipients });
 }

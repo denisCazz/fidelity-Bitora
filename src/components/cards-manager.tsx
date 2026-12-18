@@ -164,7 +164,7 @@ function BroadcastForm({ news, newsAt }: { news: string; newsAt: string | null }
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message }),
     });
-    const data = (await res.json().catch(() => ({}))) as { pushed?: number; error?: string };
+    const data = (await res.json().catch(() => ({}))) as { pushed?: number; recipients?: number; error?: string };
     setSending(false);
     if (!res.ok) {
       setStatus(data.error ?? "Invio non riuscito");
@@ -173,13 +173,16 @@ function BroadcastForm({ news, newsAt }: { news: string; newsAt: string | null }
     setCurrent(message);
     setMessage("");
     setLastSent(new Date().toISOString());
-    setStatus(`Inviato a ${data.pushed ?? 0} telefoni.`);
+    setStatus(`Inviato ai ${data.recipients ?? 0} clienti che hanno accettato le novità (${data.pushed ?? 0} telefoni avvisati).`);
   }
 
   return (
     <section className="panel">
       <h2 className="text-xl font-medium">Notifica a tutti i clienti</h2>
-      <p className="mt-1 text-sm text-muted">Arriva come notifica sul telefono e resta sul retro della tessera. Usala con parsimonia.</p>
+      <p className="mt-1 text-sm text-muted">
+        Arriva come notifica e resta sul retro della tessera, solo ai clienti che hanno accettato di ricevere novità e
+        promozioni (lo prevede la legge sulla privacy). Usala con parsimonia.
+      </p>
       {current ? (
         <p className="mt-3 rounded-xl bg-cta-soft px-3 py-2 text-sm">
           Ultimo messaggio{lastSent ? ` (${new Date(lastSent).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" })})` : ""}: {current}

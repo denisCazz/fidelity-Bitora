@@ -175,8 +175,8 @@ export function buildObject(business: BusinessInfo, card: CardWithCustomer) {
     ),
     textModulesData: [
       { id: "reward", header: "Premio", body: `Al ${design.goal}° timbro: ${design.reward}` },
-      ...(card.nudgeText ? [{ id: "nudge", header: "Per te", body: card.nudgeText }] : []),
-      ...(business.news ? [{ id: "news", header: "Novità", body: business.news }] : []),
+      ...(card.marketingConsentAt && card.nudgeText ? [{ id: "nudge", header: "Per te", body: card.nudgeText }] : []),
+      ...(card.marketingConsentAt && business.news ? [{ id: "news", header: "Novità", body: business.news }] : []),
       { id: "rewards", header: "Premi già ricevuti", body: String(card.rewardsRedeemed) },
       ...custom,
     ],
@@ -240,13 +240,21 @@ export async function prepareSave(business: BusinessInfo, card: CardWithCustomer
   return saveUrl(card.id);
 }
 
-/** Messaggio a tutti i possessori della tessera del negozio, con notifica Android. */
-export async function addClassMessage(businessId: string, header: string, body: string) {
-  const result = await call("POST", `/loyaltyClass/${encodeURIComponent(classId(businessId))}/addMessage`, {
+/**
+ * Messaggio con notifica Android su una tessera. Si usa per tessera (non sulla classe
+ * del negozio) così arriva solo a chi ha dato il consenso alle promozioni.
+ */
+export async function addObjectMessage(cardId: string, header: string, body: string) {
+  const result = await call("POST", `/loyaltyObject/${encodeURIComponent(objectId(cardId))}/addMessage`, {
     message: { id: `news_${Date.now()}`, header, body, messageType: "TEXT_AND_NOTIFY" },
   });
-  // 404: nessun cliente del negozio ha ancora la tessera su Google.
-  if (!result.ok && result.status !== 404) failed("messaggio a tutti", result);
+  if (!result.ok && result.status !== 404) failed("messaggio", result);
+}
+
+/** Tessera eliminata (uscita dal negozio o account cancellato): su Google diventa inattiva. */
+export async function deactivateObject(cardId: string) {
+  const result = await call("PATCH", `/loyaltyObject/${encodeURIComponent(objectId(cardId))}`, { state: "INACTIVE" });
+  if (!result.ok && result.status !== 404) failed("disattivazione tessera", result);
 }
 
 /** Tessere (tra quelle indicate) che sono anche su Google Wallet. */

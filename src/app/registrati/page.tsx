@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Check } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
+import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
 import { currentUserId } from "@/lib/auth";
@@ -37,6 +38,7 @@ export default async function RegisterPage() {
           </ul>
         </aside>
       </main>
+      <LegalFooter />
     </>
   );
 }

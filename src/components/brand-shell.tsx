@@ -1,3 +1,4 @@
+import { LegalFooter } from "@/components/legal-footer";
 import type { CardDesign } from "@/lib/card-design";
 
 /**
@@ -25,6 +26,7 @@ export function BrandShell({
         <div className="mx-auto max-w-md">{header}</div>
       </div>
       <main className="mx-auto -mt-24 max-w-md space-y-6 px-4 pb-12">{children}</main>
+      <LegalFooter />
     </div>
   );
 }

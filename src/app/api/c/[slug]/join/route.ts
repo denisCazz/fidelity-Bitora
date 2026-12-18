@@ -9,13 +9,17 @@ import { currentCustomer, publishedBusiness, walletDownloadUrl } from "@/lib/cus
 import { getDb } from "@/lib/db";
 import { customers, loyaltyCards } from "@/lib/db/schema";
 import { sendCardEmail } from "@/lib/email";
-import { getCustomerCard } from "@/lib/loyalty";
+import { getBusinessBySlug } from "@/lib/business";
+import { getCustomerCard, touchCards } from "@/lib/loyalty";
+import { cardOfCustomer, deleteCards } from "@/lib/privacy-ops";
 import { cleanOptional } from "@/lib/profile";
 
 const schema = z.object({
   phone: z.string().trim().max(32).optional().default(""),
   birthday: z.string().trim().max(10).optional().default(""),
   privacy: z.literal(true),
+  /** Consenso facoltativo a novità e promozioni del negozio. */
+  marketing: z.boolean().optional().default(false),
 });
 
 /**
@@ -32,7 +36,7 @@ export async function POST(request: Request, context: RouteContext<"/api/c/[slug
   if (!customer) return jsonError("Accedi per aggiungere la tessera", 401);
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError("Serve il consenso al trattamento dei dati per questo negozio.");
+  if (!parsed.success) return jsonError("Conferma di aver letto l'informativa privacy del negozio.");
   const optional = cleanOptional(parsed.data);
   if ("error" in optional) return jsonError(optional.error ?? "Dati non validi");
 
@@ -51,7 +55,13 @@ export async function POST(request: Request, context: RouteContext<"/api/c/[slug
   const id = crypto.randomUUID();
   const authToken = newAuthToken();
   try {
-    await getDb().insert(loyaltyCards).values({ id, businessId: business.id, customerId: customer.id, authToken });
+    await getDb().insert(loyaltyCards).values({
+      id,
+      businessId: business.id,
+      customerId: customer.id,
+      authToken,
+      marketingConsentAt: parsed.data.marketing ? new Date() : null,
+    });
   } catch (error) {
     // Doppio tocco: la tessera esiste già (vincolo unico negozio + cliente).
     const again = await getCustomerCard(customer.id, business.id);
@@ -68,4 +78,33 @@ export async function POST(request: Request, context: RouteContext<"/api/c/[slug
   }).catch((error) => console.error("[email] tessera", error));
 
   return NextResponse.json({ ok: true, cardId: id });
+}
+
+/** Consenso alle novità del negozio: dare o revocare in qualsiasi momento. */
+export async function PATCH(request: Request, context: RouteContext<"/api/c/[slug]/join">) {
+  const { slug } = await context.params;
+  const business = await getBusinessBySlug(slug);
+  const customer = await currentCustomer();
+  if (!business || !customer) return jsonError("Accedi di nuovo", 401);
+  const parsed = z.object({ marketing: z.boolean() }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return jsonError("Richiesta non valida");
+  const card = await cardOfCustomer(customer.id, business.id);
+  if (!card) return jsonError("Tessera non trovata", 404);
+  await getDb()
+    .update(loyaltyCards)
+    .set({ marketingConsentAt: parsed.data.marketing ? new Date() : null })
+    .where(eq(loyaltyCards.id, card.id));
+  await touchCards([card.id]);
+  return NextResponse.json({ ok: true });
+}
+
+/** Esci dal negozio: la tessera e i suoi dati vengono eliminati. */
+export async function DELETE(_request: Request, context: RouteContext<"/api/c/[slug]/join">) {
+  const { slug } = await context.params;
+  const business = await getBusinessBySlug(slug);
+  const customer = await currentCustomer();
+  if (!business || !customer) return jsonError("Accedi di nuovo", 401);
+  const card = await cardOfCustomer(customer.id, business.id);
+  if (card) await deleteCards([card.id]);
+  return NextResponse.json({ ok: true });
 }

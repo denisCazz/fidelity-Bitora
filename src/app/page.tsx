@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BellRing, Layers, Paintbrush, Printer, Smartphone, Stamp, Users } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
+import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 
@@ -106,12 +107,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-line py-8 text-center text-sm text-muted">
-        Fidelity by{" "}
-        <a href="https://bitora.it" className="font-medium text-slate-800">
-          Bitora
-        </a>
-      </footer>
+      <LegalFooter />
     </>
   );
 }

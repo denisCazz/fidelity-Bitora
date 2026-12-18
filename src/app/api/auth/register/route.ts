@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getClientIp, rateLimit, verifyFormToken, verifyTurnstile } from "@/lib/anti-spam";
 import { jsonError } from "@/lib/api";
 import { hashPassword } from "@/lib/auth";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { createBusinessFor, withUserSession } from "@/lib/staff";
@@ -13,6 +14,7 @@ const schema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().toLowerCase().max(255).pipe(z.email()),
   password: z.string().min(8).max(200),
+  acceptTerms: z.literal(true),
   website: z.string().optional().default(""),
   formToken: z.string().max(200),
   captchaToken: z.string().max(4000).optional().default(""),
@@ -25,7 +27,9 @@ export async function POST(request: Request) {
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return jsonError("Controlla i dati: nome attività, il tuo nome, email valida e password di almeno 8 caratteri.");
+    return jsonError(
+      "Controlla i dati: nome attività, il tuo nome, email valida, password di almeno 8 caratteri e accettazione dei termini.",
+    );
   }
   const data = parsed.data;
   if (data.website.trim() !== "") return jsonError("Richiesta non valida.");
@@ -39,7 +43,14 @@ export async function POST(request: Request) {
   if (existing) return jsonError("Esiste già un account con questa email: accedi e crea il negozio dal pannello.", 409);
 
   const userId = crypto.randomUUID();
-  await db.insert(users).values({ id: userId, email: data.email, name: data.name, passwordHash: await hashPassword(data.password) });
+  await db.insert(users).values({
+    id: userId,
+    email: data.email,
+    name: data.name,
+    passwordHash: await hashPassword(data.password),
+    termsAcceptedAt: new Date(),
+    termsVersion: LEGAL_VERSION,
+  });
   const businessId = await createBusinessFor(userId, data.businessName);
   return withUserSession(NextResponse.json({ ok: true }), userId, businessId);
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BellRing, Check, Clock, CreditCard, MapPin, RefreshCcw, Smartphone, Users, X } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
+import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
@@ -41,6 +42,8 @@ const faq = [
   { q: "Funziona su iPhone e Android?", a: "Sì: su iPhone la tessera va in Apple Wallet; su Android si apre dal sito e si mostra il QR in cassa. Google Wallet arriva prossimamente." },
   { q: "Posso disdire quando voglio?", a: "Sì, dal pannello, senza vincoli. Resta attivo fino alla fine del mese già pagato." },
   { q: "Cosa succede alle tessere se l'abbonamento scade?", a: "Restano nei telefoni dei clienti; le nuove iscrizioni e i timbri si sospendono e ripartono appena rinnovi, con tutti i timbri già raccolti." },
+  { q: "Come si disdice?", a: "Dal pannello, in «Abbonamento e dati», con un clic. Resta attivo fino alla fine del mese pagato, poi niente più addebiti. Puoi cambiare idea fino a quella data." },
+  { q: "Di chi sono i dati dei clienti?", a: "Tuoi: sei il titolare del trattamento e Bitora li tratta solo per tuo conto (accordo art. 28 GDPR incluso). Puoi esportarli in CSV e cancellarli quando vuoi; i messaggi promozionali arrivano solo a chi ha dato il consenso." },
   { q: "Ho più negozi: quanto pago?", a: `${PRICE_LABEL} al mese per ogni negozio, gestiti tutti dallo stesso account.` },
 ];
 
@@ -166,12 +169,7 @@ export default function ForBusinessesPage() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-line py-8 text-center text-sm text-muted">
-        Fidelity by{" "}
-        <a href="https://bitora.it" className="font-medium text-slate-800">
-          Bitora
-        </a>
-      </footer>
+      <LegalFooter />
     </>
   );
 }

@@ -20,6 +20,19 @@ export async function register() {
 
   if (process.env.WALLET_SCHEDULER === "off") return;
 
+  // Conservazione dei dati (GDPR): una volta all'ora.
+  const cleanup = async () => {
+    try {
+      const { runPrivacyCleanup } = await import("./lib/cleanup");
+      const result = await runPrivacyCleanup();
+      if (result.deletedBusinesses > 0) console.log("[privacy] pulizia", result);
+    } catch (error) {
+      console.error("[privacy] pulizia fallita", error);
+    }
+  };
+  setTimeout(cleanup, 60_000);
+  setInterval(cleanup, 60 * 60 * 1000).unref();
+
   const { runLoyaltyScheduler } = await import("./lib/loyalty");
   let running = false;
   const tick = async () => {

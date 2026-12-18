@@ -21,6 +21,7 @@ type Props = {
   initialHasLogo: boolean;
   published: boolean;
   publicUrl: string;
+  legalComplete: boolean;
 };
 
 const PRESETS: { name: string; colors: Pick<CardDesign, "backgroundColor" | "foregroundColor" | "labelColor" | "accentColor"> }[] = [
@@ -32,7 +33,7 @@ const PRESETS: { name: string; colors: Pick<CardDesign, "backgroundColor" | "for
   { name: "Corallo", colors: { backgroundColor: "#ef4444", foregroundColor: "#ffffff", labelColor: "#fee2e2", accentColor: "#7f1d1d" } },
 ];
 
-export function CardEditor({ businessId, initialName, initialDesign, initialHasLogo, published, publicUrl }: Props) {
+export function CardEditor({ businessId, initialName, initialDesign, initialHasLogo, published, publicUrl, legalComplete }: Props) {
   const router = useRouter();
   const [name, setName] = useState(initialName);
   const [design, setDesign] = useState(initialDesign);
@@ -84,7 +85,9 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
       body: JSON.stringify({ published: value }),
     });
     if (!res.ok) {
-      setNotice({ kind: "error", text: "Operazione non riuscita" });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setNotice({ kind: "error", text: data.error ?? "Operazione non riuscita" });
+      if (!legalComplete) document.getElementById("dati-legali")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
     if (value) router.push("/dashboard/qr");
@@ -350,10 +353,17 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => setPublished(true)} disabled={saving} className="btn btn-primary w-full">
-            <Rocket className="size-4" />
-            Ho finito: pubblica e crea il QR
-          </button>
+          <div className="space-y-2">
+            <button type="button" onClick={() => setPublished(true)} disabled={saving} className="btn btn-primary w-full">
+              <Rocket className="size-4" />
+              Ho finito: pubblica e crea il QR
+            </button>
+            {!legalComplete ? (
+              <p className="text-center text-xs text-amber-700">
+                Prima compila i <a href="#dati-legali" className="underline">dati legali</a> qui sotto.
+              </p>
+            ) : null}
+          </div>
         )}
       </aside>
     </div>

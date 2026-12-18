@@ -4,6 +4,8 @@ import { AccountLogin } from "@/components/account-login";
 import { BitoraBadge } from "@/components/bitora-badge";
 import { CardTile } from "@/components/card-tile";
 import { LogoutButton } from "@/components/logout-button";
+import { LegalFooter } from "@/components/legal-footer";
+import { PrivacyPanel } from "@/components/privacy-panel";
 import { ProfileForm } from "@/components/profile-form";
 import Link from "next/link";
 import { PublicHeader } from "@/components/public-header";
@@ -18,7 +20,8 @@ export const metadata: Metadata = { title: "Le mie tessere", robots: { index: fa
 export const dynamic = "force-dynamic";
 
 /** Tutte le tessere del cliente, di tutti i negozi in cui si è iscritto. */
-export default async function MyCardsPage() {
+export default async function MyCardsPage({ searchParams }: PageProps<"/tessere">) {
+  const { cancellato } = await searchParams;
   const customer = await currentCustomer();
 
   if (!customer) {
@@ -26,6 +29,11 @@ export default async function MyCardsPage() {
       <>
         <PublicHeader current="clienti" />
         <main className="mx-auto max-w-md space-y-6 px-4 py-12">
+          {cancellato ? (
+            <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+              Il tuo account e tutte le tue tessere sono stati cancellati.
+            </p>
+          ) : null}
           <div>
             <p className="text-sm font-medium uppercase tracking-widest text-cta">Area clienti</p>
             <h1 className="mt-2 text-3xl font-medium">Le mie tessere</h1>
@@ -39,6 +47,7 @@ export default async function MyCardsPage() {
             </Link>
           </p>
         </main>
+        <LegalFooter />
       </>
     );
   }
@@ -47,6 +56,7 @@ export default async function MyCardsPage() {
     .select({
       cardId: loyaltyCards.id,
       stamps: loyaltyCards.stamps,
+      marketing: loyaltyCards.marketingConsentAt,
       slug: businesses.slug,
       name: businesses.name,
       design: businesses.design,
@@ -93,10 +103,12 @@ export default async function MyCardsPage() {
             birthday: customer.birthday ?? "",
           }}
         />
+        <PrivacyPanel items={rows.map((row) => ({ slug: row.slug, name: row.name, marketing: Boolean(row.marketing) }))} />
         <div className="text-center">
           <BitoraBadge />
         </div>
       </main>
+      <LegalFooter />
     </>
   );
 }

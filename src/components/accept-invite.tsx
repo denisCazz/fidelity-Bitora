@@ -16,7 +16,7 @@ export function AcceptInvite({ token, email, hasAccount }: { token: string; emai
     const res = await fetch("/api/invites/accept", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, name: form.get("name") ?? "", password: form.get("password") }),
+      body: JSON.stringify({ token, name: form.get("name") ?? "", password: form.get("password"), acceptTerms: form.get("acceptTerms") === "on" }),
     });
     const data = (await res.json().catch(() => ({}))) as { error?: string };
     setBusy(false);
@@ -50,6 +50,15 @@ export function AcceptInvite({ token, email, hasAccount }: { token: string; emai
           className="input"
         />
       </label>
+      {!hasAccount ? (
+        <label className="flex items-start gap-3 text-sm text-muted">
+          <input type="checkbox" name="acceptTerms" required className="mt-1 size-4 shrink-0" />
+          <span>
+            Accetto i <a href="/termini" target="_blank" className="text-cta underline">Termini di servizio</a> e ho letto
+            l&apos;<a href="/privacy" target="_blank" className="text-cta underline">Informativa privacy</a>.
+          </span>
+        </label>
+      ) : null}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       <button type="submit" disabled={busy} className="btn btn-primary w-full">
         {busy ? "Attendi…" : "Accetta l'invito"}

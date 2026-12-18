@@ -55,8 +55,8 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
   ) : null;
   const buttons = isAndroid ? [googleButton, appleButton] : [appleButton, googleButton];
   const back = [
-    ...(card.nudgeText ? [{ label: "Per te", value: card.nudgeText }] : []),
-    ...(business.news ? [{ label: "Novità", value: business.news }] : []),
+    ...(card.marketingConsentAt && card.nudgeText ? [{ label: "Per te", value: card.nudgeText }] : []),
+    ...(card.marketingConsentAt && business.news ? [{ label: "Novità", value: business.news }] : []),
     { label: "Come funziona", value: rulesText(design) },
     { label: "Premi già ricevuti", value: String(card.rewardsRedeemed) },
     ...design.customFields.filter((field) => field.placement === "back"),
@@ -114,6 +114,10 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
       ) : null}
 
       <section className="panel space-y-3">
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          <a href={`/c/${slug}/privacy`} className="text-cta underline">Informativa privacy del negozio</a>
+          <a href="/tessere#privacy" className="text-cta underline">Gestisci consensi e dati</a>
+        </p>
         {back.map((item) => (
           <div key={item.label}>
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{item.label}</p>

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { jsonError, requireStaffApi } from "@/lib/api";
 import { isBusinessActive } from "@/lib/billing";
-import { getDb } from "@/lib/db";
-import { loyaltyCards } from "@/lib/db/schema";
+import { deleteCards } from "@/lib/privacy-ops";
 import { adjustStamps, countDevices, getCard, getCardForBusiness, redeemReward } from "@/lib/loyalty";
 
 const schema = z.object({ action: z.enum(["stamp", "unstamp", "redeem"]) });
@@ -54,8 +52,6 @@ export async function DELETE(_request: Request, context: RouteContext<"/api/dash
   if (denied) return denied;
   const { id } = await context.params;
   if (!(await getCardForBusiness(ctx.business.id, id))) return jsonError("Tessera non trovata", 404);
-  await getDb()
-    .delete(loyaltyCards)
-    .where(and(eq(loyaltyCards.id, id), eq(loyaltyCards.businessId, ctx.business.id)));
+  await deleteCards([id]);
   return NextResponse.json({ ok: true });
 }

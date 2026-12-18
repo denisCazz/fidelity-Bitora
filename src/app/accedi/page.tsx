@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Store, UserRound } from "lucide-react";
 import { AuthForm } from "@/components/auth-form";
+import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { currentUserId } from "@/lib/auth";
 
@@ -33,6 +34,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/accedi">) 
           </Link>
         </aside>
       </main>
+      <LegalFooter />
     </>
   );
 }

@@ -101,7 +101,12 @@ export function AccountLogin({
     });
     if (!created) return;
     if (join) {
-      const joined = await run(`/api/c/${join.slug}/join`, { phone, birthday, privacy: form.get("privacy") === "on" });
+      const joined = await run(`/api/c/${join.slug}/join`, {
+        phone,
+        birthday,
+        privacy: form.get("privacy") === "on",
+        marketing: form.get("marketing") === "on",
+      });
       if (!joined) {
         router.refresh();
         return;
@@ -181,14 +186,31 @@ export function AccountLogin({
             </label>
           ) : null}
           {join ? (
-            <label className="flex items-start gap-3 text-sm text-muted">
-              <input type="checkbox" name="privacy" required className="mt-1 size-4 shrink-0" />
-              <span>
-                Acconsento al trattamento dei miei dati da parte di {join.businessName} per la tessera fedeltà e a ricevere
-                notifiche sul Wallet.
-              </span>
-            </label>
+            <>
+              <label className="flex items-start gap-3 text-sm text-muted">
+                <input type="checkbox" name="privacy" required className="mt-1 size-4 shrink-0" />
+                <span>
+                  Ho letto l&apos;
+                  <a href={`/c/${join.slug}/privacy`} target="_blank" className="text-cta underline">
+                    informativa privacy di {join.businessName}
+                  </a>{" "}
+                  e accetto il regolamento della tessera.
+                </span>
+              </label>
+              <label className="flex items-start gap-3 text-sm text-muted">
+                <input type="checkbox" name="marketing" className="mt-1 size-4 shrink-0" />
+                <span>
+                  <strong className="font-medium text-slate-700">Facoltativo:</strong> voglio ricevere novità e promozioni di{" "}
+                  {join.businessName} sul telefono. Puoi cambiare idea quando vuoi.
+                </span>
+              </label>
+            </>
           ) : null}
+          <p className="text-xs text-muted">
+            Creando l&apos;account accetti le <a href="/termini" target="_blank" className="underline">condizioni d&apos;uso</a> e
+            confermi di aver letto l&apos;<a href="/privacy" target="_blank" className="underline">informativa privacy di Bitora</a>.
+            Riservato a chi ha almeno 14 anni.
+          </p>
           <button type="submit" disabled={busy} className="btn w-full text-white" style={button}>
             {busy ? "Attendi…" : join ? "Crea la mia tessera" : "Crea account"}
           </button>

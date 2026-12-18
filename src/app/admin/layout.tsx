@@ -3,7 +3,9 @@ import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { SiteHeader } from "@/components/site-header";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
+import { LEGAL_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -18,6 +20,7 @@ const links = [
 /** Pannello della piattaforma: solo per gli amministratori Bitora. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAdmin();
+  if (user.termsVersion !== LEGAL_VERSION) redirect("/accetta-termini?next=/admin");
   return (
     <>
       <SiteHeader>

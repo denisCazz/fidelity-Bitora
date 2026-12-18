@@ -12,7 +12,7 @@ import {
   type CardWithCustomer,
   type LoyaltyCard,
 } from "@/lib/db/schema";
-import { addClassMessage, getGoogleWalletConfig, googleCardIds, upsertClass, upsertObject } from "@/lib/google-wallet";
+import { addObjectMessage, getGoogleWalletConfig, googleCardIds, upsertClass, upsertObject } from "@/lib/google-wallet";
 import { addMinutes, toRomeParts } from "@/lib/time";
 import { isDeadToken, pushPassUpdates } from "@/lib/wallet/apns";
 import { getWalletConfig } from "@/lib/wallet/config";
@@ -197,21 +197,28 @@ export async function countDevices(cardId: string) {
   return rows.length;
 }
 
-/** Messaggio a tutte le tessere del negozio: arriva come notifica sul telefono. */
+/**
+ * Messaggio del negozio ai clienti: arriva come notifica solo a chi ha dato il
+ * consenso alle promozioni (GDPR). Restituisce anche quanti clienti lo ricevono.
+ */
 export async function broadcastMessage(businessId: string, message: string) {
-  await getDb()
-    .update(businesses)
-    .set({ news: message, newsAt: new Date(), updatedAt: new Date() })
-    .where(eq(businesses.id, businessId));
-  const result = await touchBusinessCards(businessId);
-  // Su Google un messaggio sulla classe arriva come notifica a tutti i possessori.
+  const db = getDb();
+  await db.update(businesses).set({ news: message, newsAt: new Date() }).where(eq(businesses.id, businessId));
+  const rows = await db
+    .select({ id: loyaltyCards.id })
+    .from(loyaltyCards)
+    .where(and(eq(loyaltyCards.businessId, businessId), isNotNull(loyaltyCards.marketingConsentAt)));
+  const ids = rows.map((row) => row.id);
+  const result = await touchCards(ids);
   if (getGoogleWalletConfig().configured) {
     const business = await getBusinessById(businessId);
-    await addClassMessage(businessId, business?.name ?? "Novità", message).catch((error) =>
-      console.error("[google-wallet] messaggio a tutti", error),
-    );
+    for (const id of await googleCardIds(ids)) {
+      await addObjectMessage(id, business?.name ?? "Novità", message).catch((error) =>
+        console.error("[google-wallet] messaggio", error),
+      );
+    }
   }
-  return result;
+  return { ...result, recipients: ids.length };
 }
 
 function isDaytime(now: Date) {
@@ -238,6 +245,8 @@ export async function runLoyaltyScheduler(now = new Date()) {
     const cards = await cardsWithCustomer(
       and(
         eq(loyaltyCards.businessId, id),
+        // L'invito a tornare è promozionale: solo con il consenso.
+        isNotNull(loyaltyCards.marketingConsentAt),
         isNotNull(loyaltyCards.lastVisitAt),
         lte(loyaltyCards.lastVisitAt, due),
         gte(loyaltyCards.lastVisitAt, tooOld),

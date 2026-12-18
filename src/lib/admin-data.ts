@@ -21,6 +21,7 @@ export async function adminBusinesses() {
         currentPeriodEnd: businesses.currentPeriodEnd,
         stripeCustomerId: businesses.stripeCustomerId,
         stripeSubscriptionId: businesses.stripeSubscriptionId,
+        cancelAtPeriodEnd: businesses.cancelAtPeriodEnd,
         createdAt: businesses.createdAt,
         publishedAt: businesses.publishedAt,
       })

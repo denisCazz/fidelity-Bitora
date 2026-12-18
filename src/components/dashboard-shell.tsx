@@ -111,6 +111,12 @@ export function DashboardShell({
         <LogOut className="size-5 text-slate-500" /> Esci
         <span className="ml-auto truncate text-xs text-muted">{userName}</span>
       </button>
+      <p className="flex flex-wrap gap-x-3 gap-y-1 px-3 pt-2 text-[11px] text-muted">
+        <a href="/termini" className="hover:underline">Termini</a>
+        <a href="/privacy" className="hover:underline">Privacy</a>
+        <a href="/dpa" className="hover:underline">DPA</a>
+        <a href="/cookie" className="hover:underline">Cookie</a>
+      </p>
     </div>
   );
 

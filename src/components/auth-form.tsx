@@ -38,6 +38,7 @@ export function AuthForm({
           name: form.get("name"),
           email: form.get("email"),
           password: form.get("password"),
+          acceptTerms: form.get("acceptTerms") === "on",
           website: form.get("website") ?? "",
           formToken,
           captchaToken: captchaToken ?? "",
@@ -99,6 +100,26 @@ export function AuthForm({
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </div>
+      ) : null}
+      {isRegister ? (
+        <label className="flex items-start gap-3 text-sm text-muted">
+          <input type="checkbox" name="acceptTerms" required className="mt-1 size-4 shrink-0" />
+          <span>
+            Accetto i{" "}
+            <a href="/termini" target="_blank" className="text-cta underline">
+              Termini di servizio
+            </a>{" "}
+            e l&apos;
+            <a href="/dpa" target="_blank" className="text-cta underline">
+              Accordo sul trattamento dei dati
+            </a>{" "}
+            e ho letto l&apos;
+            <a href="/privacy" target="_blank" className="text-cta underline">
+              Informativa privacy
+            </a>
+            . Agisco per la mia attività.
+          </span>
+        </label>
       ) : null}
       {isRegister && captchaSiteKey ? (
         <TurnstileWidget siteKey={captchaSiteKey} action="register" resetKey={captchaReset} onTokenChange={setCaptchaToken} />

@@ -22,6 +22,8 @@ const columns = {
   currentPeriodEnd: businesses.currentPeriodEnd,
   stripeCustomerId: businesses.stripeCustomerId,
   stripeSubscriptionId: businesses.stripeSubscriptionId,
+  cancelAtPeriodEnd: businesses.cancelAtPeriodEnd,
+  legal: businesses.legal,
   createdAt: businesses.createdAt,
   updatedAt: businesses.updatedAt,
 };
@@ -83,7 +85,7 @@ export type Membership = { businessId: string; name: string; slug: string; role:
 
 export async function getUser(userId: string) {
   const [user] = await getDb()
-    .select({ id: users.id, email: users.email, name: users.name })
+    .select({ id: users.id, email: users.email, name: users.name, termsVersion: users.termsVersion })
     .from(users)
     .where(eq(users.id, userId));
   return user ?? null;

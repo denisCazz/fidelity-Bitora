@@ -70,10 +70,12 @@ export async function buildPass({ business, card, logo }: PassContext) {
     pass.auxiliaryFields.push({ key: `custom-${field.id}`, label: field.label.toUpperCase(), value: field.value });
   }
 
-  if (card.nudgeText) {
+  // Novità e inviti a tornare solo a chi ha dato il consenso alle promozioni.
+  const marketing = Boolean(card.marketingConsentAt);
+  if (marketing && card.nudgeText) {
     pass.backFields.push({ key: "nudge", label: "Per te", value: card.nudgeText, changeMessage: "%@" });
   }
-  if (business.news) {
+  if (marketing && business.news) {
     pass.backFields.push({ key: "news", label: "Novità", value: business.news, changeMessage: "%@" });
   }
   pass.backFields.push(

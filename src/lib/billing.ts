@@ -7,7 +7,8 @@ export const PRICE_LABEL = "9,90 €";
 /** Giorni di tolleranza dopo un pagamento non riuscito (Stripe nel frattempo riprova). */
 const PAST_DUE_GRACE_DAYS = 7;
 
-type Billing = Pick<BusinessInfo, "subscriptionStatus" | "trialEndsAt" | "currentPeriodEnd" | "stripeSubscriptionId">;
+type Billing = Pick<BusinessInfo, "subscriptionStatus" | "trialEndsAt" | "currentPeriodEnd" | "stripeSubscriptionId"> &
+  Partial<Pick<BusinessInfo, "cancelAtPeriodEnd">>;
 
 export type BillingState = {
   /** Il negozio funziona: nuovi clienti, timbri, notifiche. */
@@ -20,6 +21,14 @@ export type BillingState = {
 const DAY = 24 * 60 * 60 * 1000;
 
 export function billingState(business: Billing, now = new Date()): BillingState {
+  // Disdetta programmata: attivo fino alla fine del periodo (o della prova), poi nessun addebito.
+  if (business.cancelAtPeriodEnd && (business.subscriptionStatus === "active" || business.subscriptionStatus === "trialing")) {
+    const end = business.subscriptionStatus === "trialing" ? business.trialEndsAt : business.currentPeriodEnd;
+    if (end && end > now) {
+      const date = end.toLocaleDateString("it-IT", { day: "numeric", month: "long", timeZone: "Europe/Rome" });
+      return { active: true, label: `Disdetto: attivo fino al ${date}`, tone: "warn", trialDaysLeft: null };
+    }
+  }
   switch (business.subscriptionStatus) {
     case "free":
       return { active: true, label: "Gratuito", tone: "ok", trialDaysLeft: null };
