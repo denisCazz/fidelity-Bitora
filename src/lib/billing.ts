@@ -4,6 +4,8 @@ import type { BusinessInfo } from "@/lib/business";
 export const TRIAL_DAYS = 14;
 export const PRICE_CENTS = 990;
 export const PRICE_LABEL = "9,90 €";
+/** Costo al giorno, per i testi (es. "33 centesimi al giorno"). */
+export const PRICE_PER_DAY_LABEL = `${Math.round(PRICE_CENTS / 30)} centesimi`;
 /** Il prezzo comprende l'IVA. */
 export const VAT_NOTE = "IVA inclusa";
 /** Giorni di tolleranza dopo un pagamento non riuscito (Stripe nel frattempo riprova). */

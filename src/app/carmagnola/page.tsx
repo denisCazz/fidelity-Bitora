@@ -4,7 +4,7 @@ import { Coffee, HeartHandshake, MapPin, Phone, Mail, Scissors, ShoppingBag, Spa
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
-import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
+import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 import { COMPANY } from "@/lib/legal";
 
@@ -44,7 +44,7 @@ const reasons = [
   { icon: MapPin, title: "Fatto a Carmagnola", text: "Bitora ha sede a Carmagnola: se hai bisogno, siamo qui vicino, non un call center." },
   { icon: HeartHandshake, title: "Ti aiutiamo a partire", text: "Configuriamo insieme la tessera con il tuo logo e il tuo premio, e ti spieghiamo come dare i timbri." },
   { icon: Sparkles, title: "Più clienti che tornano", text: "La tessera sta nel telefono, non si perde, e con una notifica richiami chi non passa da un po'." },
-  { icon: Store, title: "Il commercio del territorio", text: "Strumenti da grande catena, al prezzo di un caffè a settimana, per le attività della città." },
+  { icon: Store, title: "Il commercio del territorio", text: `Strumenti da grande catena, a ${PRICE_PER_DAY_LABEL} al giorno, per le attività della città.` },
 ];
 
 export default function CarmagnolaPage() {

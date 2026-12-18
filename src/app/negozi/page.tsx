@@ -4,7 +4,7 @@ import { BellRing, Check, Clock, CreditCard, MapPin, RefreshCcw, Smartphone, Use
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
-import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
+import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 
 export const metadata: Metadata = {
@@ -56,10 +56,10 @@ export default function ForBusinessesPage() {
           <div>
             <p className="text-sm font-medium uppercase tracking-widest text-cta">Per i negozi</p>
             <h1 className="mt-3 text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
-              Clienti che tornano, a meno di un caffè a settimana.
+              Clienti che tornano, a {PRICE_PER_DAY_LABEL} al giorno.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-600">
-              {PRICE_LABEL} al mese, IVA inclusa, sono circa 33 centesimi al giorno. Basta che un cliente in più al mese torni grazie
+              {PRICE_LABEL} al mese, IVA inclusa, sono circa {PRICE_PER_DAY_LABEL} al giorno. Basta che un cliente in più al mese torni grazie
               alla tessera o a una notifica, e l&apos;abbonamento si è già ripagato.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
