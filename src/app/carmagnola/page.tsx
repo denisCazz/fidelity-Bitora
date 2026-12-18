@@ -4,13 +4,13 @@ import { Coffee, HeartHandshake, MapPin, Phone, Mail, Scissors, ShoppingBag, Spa
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
-import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
+import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 import { COMPANY } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Tessera fedeltà digitale per i negozi di Carmagnola",
-  description: `Fidelity by Bitora, fatto a Carmagnola: la tessera fedeltà nel telefono dei tuoi clienti. ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese.`,
+  description: `Fidelity by Bitora, fatto a Carmagnola: la tessera fedeltà nel telefono dei tuoi clienti. ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese IVA inclusa.`,
   alternates: { canonical: "/carmagnola" },
 };
 
@@ -74,7 +74,7 @@ export default function CarmagnolaPage() {
               </a>
             </div>
             <p className="mt-3 text-sm text-muted">
-              Poi {PRICE_LABEL} al mese. Nessuna carta per la prova, nessun vincolo.
+              Poi {PRICE_LABEL} al mese, {VAT_NOTE}. Nessuna carta per la prova, nessun vincolo.
             </p>
           </div>
           <div className="relative mx-auto w-full max-w-[300px] pb-16 sm:max-w-[360px] sm:pb-20">
@@ -140,7 +140,7 @@ export default function CarmagnolaPage() {
               <span className="text-lg font-normal text-muted"> / mese</span>
             </p>
             <p className="mt-1 text-sm text-muted">
-              {TRIAL_DAYS} giorni gratis · clienti illimitati · disdici quando vuoi
+              {VAT_NOTE} · {TRIAL_DAYS} giorni gratis · clienti illimitati · disdici quando vuoi
             </p>
             <Link href="/registrati" className="btn btn-primary mt-6 w-full">
               Inizia la prova gratuita

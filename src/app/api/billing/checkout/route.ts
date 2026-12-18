@@ -36,6 +36,8 @@ export async function POST() {
           price_data: {
             currency: "eur",
             unit_amount: PRICE_CENTS,
+            // Prezzo IVA inclusa: l'importo è il totale addebitato.
+            tax_behavior: "inclusive",
             recurring: { interval: "month" },
             product_data: { name: `Fidelity by Bitora · ${business.name}` },
           },

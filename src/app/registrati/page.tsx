@@ -6,7 +6,7 @@ import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
 import { currentUserId } from "@/lib/auth";
-import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
+import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
 
 export const metadata: Metadata = { title: "Prova gratis" };
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function RegisterPage() {
         <aside className="h-fit space-y-3 rounded-2xl bg-brand p-5 text-sm text-white">
           <p className="text-lg font-medium">{TRIAL_DAYS} giorni gratis</p>
           <p className="text-slate-300">
-            Poi {PRICE_LABEL} al mese. Nessuna carta richiesta per la prova, disdici quando vuoi.
+            Poi {PRICE_LABEL} al mese, {VAT_NOTE}. Nessuna carta richiesta per la prova, disdici quando vuoi.
           </p>
           <ul className="space-y-2">
             {["Clienti illimitati", "Apple Wallet (Google Wallet in arrivo)", "Notifiche gratuite", "Staff e più sedi"].map((item) => (

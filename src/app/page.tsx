@@ -95,7 +95,7 @@ export default function Home() {
         </section>
 
         <section className="text-center">
-          <h2 className="text-2xl font-medium sm:text-3xl">14 giorni gratis, poi 9,90 € al mese</h2>
+          <h2 className="text-2xl font-medium sm:text-3xl">14 giorni gratis, poi 9,90 € al mese IVA inclusa</h2>
           <p className="mt-2 text-muted">Crea l&apos;account, personalizza la tessera e stampa il QR.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/registrati" className="btn btn-primary">

@@ -4,12 +4,12 @@ import { BellRing, Check, Clock, CreditCard, MapPin, RefreshCcw, Smartphone, Use
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
-import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
+import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 
 export const metadata: Metadata = {
   title: "Per i negozi: perché conviene",
-  description: `La tessera fedeltà digitale per la tua attività: ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese.`,
+  description: `La tessera fedeltà digitale per la tua attività: ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese IVA inclusa.`,
 };
 
 const design: CardDesign = {
@@ -44,7 +44,7 @@ const faq = [
   { q: "Cosa succede alle tessere se l'abbonamento scade?", a: "Restano nei telefoni dei clienti; le nuove iscrizioni e i timbri si sospendono e ripartono appena rinnovi, con tutti i timbri già raccolti." },
   { q: "Come si disdice?", a: "Dal pannello, in «Abbonamento e dati», con un clic. Resta attivo fino alla fine del mese pagato, poi niente più addebiti. Puoi cambiare idea fino a quella data." },
   { q: "Di chi sono i dati dei clienti?", a: "Tuoi: sei il titolare del trattamento e Bitora li tratta solo per tuo conto (accordo art. 28 GDPR incluso). Puoi esportarli in CSV e cancellarli quando vuoi; i messaggi promozionali arrivano solo a chi ha dato il consenso." },
-  { q: "Ho più negozi: quanto pago?", a: `${PRICE_LABEL} al mese per ogni negozio, gestiti tutti dallo stesso account.` },
+  { q: "Ho più negozi: quanto pago?", a: `${PRICE_LABEL} al mese IVA inclusa per ogni negozio, gestiti tutti dallo stesso account.` },
 ];
 
 export default function ForBusinessesPage() {
@@ -59,7 +59,7 @@ export default function ForBusinessesPage() {
               Clienti che tornano, a meno di un caffè a settimana.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-600">
-              {PRICE_LABEL} al mese sono circa 33 centesimi al giorno. Basta che un cliente in più al mese torni grazie
+              {PRICE_LABEL} al mese, IVA inclusa, sono circa 33 centesimi al giorno. Basta che un cliente in più al mese torni grazie
               alla tessera o a una notifica, e l&apos;abbonamento si è già ripagato.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -113,7 +113,7 @@ export default function ForBusinessesPage() {
             <div className="rounded-[1.25rem] bg-brand p-5 text-white">
               <p className="font-medium">Fidelity by Bitora</p>
               <ul className="mt-3 space-y-2 text-sm text-slate-200">
-                {["Sempre nel telefono del cliente", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese, tutto compreso`].map((point) => (
+                {["Sempre nel telefono del cliente", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese, IVA inclusa`].map((point) => (
                   <li key={point} className="flex gap-2">
                     <Check className="size-4 shrink-0 text-sky-300" />
                     {point}
@@ -132,7 +132,9 @@ export default function ForBusinessesPage() {
               {PRICE_LABEL}
               <span className="text-lg font-normal text-muted"> / mese</span>
             </p>
-            <p className="mt-1 text-sm text-muted">per negozio · {TRIAL_DAYS} giorni gratis</p>
+            <p className="mt-1 text-sm text-muted">
+              per negozio · {VAT_NOTE} · {TRIAL_DAYS} giorni gratis
+            </p>
             <ul className="mt-6 space-y-2 text-left text-sm">
               {[
                 "Clienti e tessere illimitati",

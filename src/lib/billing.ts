@@ -4,6 +4,8 @@ import type { BusinessInfo } from "@/lib/business";
 export const TRIAL_DAYS = 14;
 export const PRICE_CENTS = 990;
 export const PRICE_LABEL = "9,90 €";
+/** Il prezzo comprende l'IVA. */
+export const VAT_NOTE = "IVA inclusa";
 /** Giorni di tolleranza dopo un pagamento non riuscito (Stripe nel frattempo riprova). */
 const PAST_DUE_GRACE_DAYS = 7;
 

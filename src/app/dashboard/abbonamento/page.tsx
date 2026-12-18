@@ -4,7 +4,7 @@ import { Check, Download, FileText } from "lucide-react";
 import { BillingActions } from "@/components/billing-actions";
 import { DangerZone } from "@/components/danger-zone";
 import { SubscriptionActions } from "@/components/subscription-actions";
-import { PRICE_LABEL, TRIAL_DAYS, billingState } from "@/lib/billing";
+import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE, billingState } from "@/lib/billing";
 import { RETENTION } from "@/lib/legal";
 import { requireStaff } from "@/lib/session";
 import { stripeConfigured } from "@/lib/stripe";
@@ -36,7 +36,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
       <div>
         <h1 className="text-3xl font-medium">Abbonamento e dati</h1>
         <p className="mt-1 text-muted">
-          {TRIAL_DAYS} giorni di prova gratuita, poi {PRICE_LABEL} al mese per negozio. Nessun vincolo: disdici quando vuoi.
+          {TRIAL_DAYS} giorni di prova gratuita, poi {PRICE_LABEL} al mese per negozio ({VAT_NOTE}). Nessun vincolo: disdici quando vuoi.
         </p>
       </div>
       {ok ? (
@@ -105,7 +105,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
       <section className="panel">
         <p className="text-3xl font-medium">
           {PRICE_LABEL}
-          <span className="text-base font-normal text-muted"> / mese</span>
+          <span className="text-base font-normal text-muted"> / mese, {VAT_NOTE}</span>
         </p>
         <ul className="mt-4 space-y-2 text-sm">
           {included.map((item) => (
