@@ -45,9 +45,9 @@ function homeLd() {
       name: "Fidelity by Bitora: come funziona la tessera fedeltà digitale",
       description: "Il cliente inquadra il QR in negozio, riceve la tessera nel telefono e in cassa riceve il timbro. Esempio: Sartoria Kristina, Carmagnola.",
       thumbnailUrl: `${base}/demo/fidelity-demo-poster.jpg`,
-      contentUrl: `${base}/demo/fidelity-demo.mp4`,
+      contentUrl: `${base}/demo/fidelity-demo.mp4?v=2`,
       uploadDate: "2026-12-18",
-      duration: "PT35S",
+      duration: "PT36S",
       inLanguage: "it-IT",
     },
   );
