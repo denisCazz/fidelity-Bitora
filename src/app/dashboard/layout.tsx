@@ -1,20 +1,17 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BusinessSwitcher } from "@/components/business-switcher";
-import { DashboardNav } from "@/components/dashboard-nav";
-import { LogoutButton } from "@/components/logout-button";
-import { SiteHeader } from "@/components/site-header";
+import { DashboardShell, type ShellLink } from "@/components/dashboard-shell";
+import { isPlatformAdmin } from "@/lib/admin";
 import { billingState } from "@/lib/billing";
 import { resolveStaffContext } from "@/lib/business";
-import { isPlatformAdmin } from "@/lib/admin";
-import Link from "next/link";
 
-const links = [
-  { href: "/dashboard", label: "Panoramica", owner: false },
-  { href: "/dashboard/tessera", label: "Tessera", owner: true },
-  { href: "/dashboard/clienti", label: "Clienti", owner: false },
-  { href: "/dashboard/qr", label: "QR da stampare", owner: false },
-  { href: "/dashboard/team", label: "Staff", owner: true },
-  { href: "/dashboard/abbonamento", label: "Abbonamento", owner: false },
+const LINKS: (ShellLink & { owner: boolean })[] = [
+  { href: "/dashboard", label: "Home", icon: "home", hint: "Numeri e primi passi", owner: false },
+  { href: "/dashboard/clienti", label: "Clienti", icon: "customers", hint: "Timbri, premi, messaggi", owner: false },
+  { href: "/dashboard/qr", label: "QR", icon: "qr", hint: "Poster da appendere", owner: false },
+  { href: "/dashboard/tessera", label: "Tessera", icon: "card", hint: "Grafica, premio, campi", owner: true },
+  { href: "/dashboard/team", label: "Staff", icon: "team", hint: "Chi accede al pannello", owner: true },
+  { href: "/dashboard/abbonamento", label: "Abbonamento", icon: "billing", hint: "Prova e pagamenti", owner: false },
 ];
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -26,24 +23,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const showBanner = billing && (!billing.active || billing.tone !== "ok");
 
   return (
-    <>
-      <SiteHeader>
-        {ctx ? <BusinessSwitcher items={ctx.memberships} activeId={ctx.business.id} /> : null}
-        {user && isPlatformAdmin(user.email) ? (
-          <Link href="/admin" className="rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
-            Admin
-          </Link>
-        ) : null}
-        <span className="hidden text-muted lg:inline">{user?.name}</span>
-        <LogoutButton />
-      </SiteHeader>
-      {ctx ? (
-        <div className="no-print border-b border-line bg-white">
-          <DashboardNav links={links.filter((link) => !link.owner || ctx.role === "owner").map(({ href, label }) => ({ href, label }))} />
-        </div>
-      ) : null}
+    <DashboardShell
+      links={ctx ? LINKS.filter((link) => !link.owner || ctx.role === "owner").map((link) => ({ href: link.href, label: link.label, icon: link.icon, hint: link.hint })) : []}
+      shops={ctx?.memberships ?? result.memberships ?? []}
+      activeId={ctx?.business.id ?? null}
+      userName={user?.name ?? ""}
+      isAdmin={Boolean(user && isPlatformAdmin(user.email))}
+    >
       {showBanner && billing ? (
-        <div className={`no-print px-4 py-2.5 text-center text-sm ${billing.active ? "bg-amber-50 text-amber-900" : "bg-red-50 text-red-800"}`}>
+        <div className={`no-print mb-6 rounded-xl px-4 py-2.5 text-sm ${billing.active ? "bg-amber-50 text-amber-900" : "bg-red-50 text-red-800"}`}>
           {billing.label}
           {billing.active ? "" : ": il negozio è sospeso"} ·{" "}
           <Link href="/dashboard/abbonamento" className="font-medium underline">
@@ -51,7 +39,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </Link>
         </div>
       ) : null}
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-    </>
+      {children}
+    </DashboardShell>
   );
 }

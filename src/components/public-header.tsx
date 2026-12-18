@@ -1,30 +1,25 @@
 import Link from "next/link";
+import { Store, UserRound } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 
-/** Intestazione pubblica: due ingressi ben distinti, clienti e negozi. */
+/**
+ * Intestazione pubblica con due soli ingressi, ben distinti:
+ * «Area clienti» (le mie tessere) e «Area negozi» (pannello).
+ */
 export function PublicHeader({ current }: { current?: "clienti" | "negozi" }) {
-  const item = (active: boolean) =>
-    `hidden rounded-full px-3 py-2 sm:inline ${active ? "bg-slate-100 font-medium text-slate-900" : "text-muted hover:text-slate-900"}`;
+  const cls = (active: boolean, primary: boolean) =>
+    `btn px-3 py-2 text-sm sm:px-4 ${primary ? "btn-primary" : "btn-ghost"} ${active ? "ring-2 ring-cta/30" : ""}`;
   return (
     <SiteHeader>
-      <Link href="/tessere" className={item(current === "clienti")}>
-        Area clienti
+      <Link href="/tessere" className={cls(current === "clienti", false)}>
+        <UserRound className="size-4" />
+        <span className="sm:hidden">Clienti</span>
+        <span className="hidden sm:inline">Area clienti</span>
       </Link>
-      <Link href="/negozi" className={item(current === "negozi")}>
-        Per i negozi
-      </Link>
-      {/* Su mobile i due ingressi ben distinti: clienti e negozi. */}
-      <Link href="/tessere" className="btn btn-ghost px-3 py-2 text-sm sm:hidden">
-        Clienti
-      </Link>
-      <Link href="/accedi" className="btn btn-primary px-3 py-2 text-sm sm:hidden">
-        Negozi
-      </Link>
-      <Link href="/accedi" className="btn btn-ghost hidden px-4 py-2 text-sm sm:inline-flex">
-        Accesso negozi
-      </Link>
-      <Link href="/registrati" className="btn btn-primary hidden px-4 py-2 text-sm sm:inline-flex">
-        Prova gratis
+      <Link href="/negozi" className={cls(current === "negozi", true)}>
+        <Store className="size-4" />
+        <span className="sm:hidden">Negozi</span>
+        <span className="hidden sm:inline">Area negozi</span>
       </Link>
     </SiteHeader>
   );
