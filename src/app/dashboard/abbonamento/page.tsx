@@ -4,7 +4,7 @@ import { Check, Download, FileText } from "lucide-react";
 import { BillingActions } from "@/components/billing-actions";
 import { DangerZone } from "@/components/danger-zone";
 import { SubscriptionActions } from "@/components/subscription-actions";
-import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE, billingState } from "@/lib/billing";
+import { PRICE_CENTS, TRIAL_DAYS, VAT_NOTE, billingState, euro, plansFor } from "@/lib/billing";
 import { RETENTION } from "@/lib/legal";
 import { requireStaff } from "@/lib/session";
 import { stripeConfigured } from "@/lib/stripe";
@@ -30,13 +30,20 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
   const hasSubscription = Boolean(business.stripeSubscriptionId) && business.subscriptionStatus !== "canceled";
   const periodEnd = business.subscriptionStatus === "trialing" ? business.trialEndsAt : business.currentPeriodEnd;
   const months = Math.round(RETENTION.inactiveBusinessDays / 30);
+  const plans = plansFor(business);
+  const locked = Boolean(business.priceLockedCents && business.priceLockedCents < PRICE_CENTS);
+  const current = business.planAmount
+    ? `${euro(business.planAmount)} ${business.planInterval === "year" ? "all'anno" : "al mese"}`
+    : null;
+  const canSubscribe = isOwner && stripeConfigured() && business.subscriptionStatus !== "free" && (!hasSubscription || business.subscriptionStatus === "past_due");
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-3xl font-medium">Abbonamento e dati</h1>
         <p className="mt-1 text-muted">
-          {TRIAL_DAYS} giorni di prova gratuita, poi {PRICE_LABEL} al mese per negozio ({VAT_NOTE}). Nessun vincolo: disdici quando vuoi.
+          {TRIAL_DAYS} giorni di prova gratuita, poi {plans.monthly.label} al mese o {plans.yearly.label} all&apos;anno ({VAT_NOTE}).
+          Nessun vincolo: disdici quando vuoi.
         </p>
       </div>
       {ok ? (
@@ -56,10 +63,11 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
             {hasSubscription
               ? business.cancelAtPeriodEnd
                 ? "Hai disdetto: alla fine della prova non verrà addebitato nulla."
-                : `Alla fine della prova parte il primo addebito di ${PRICE_LABEL}.`
+                : `Alla fine della prova parte il primo addebito${current ? ` di ${current}` : ""}.`
               : "Se non attivi l'abbonamento, alla fine della prova il negozio si sospende: nessun addebito."}
           </p>
         ) : null}
+        {current && hasSubscription ? <p className="text-sm text-muted">Piano: {current} ({VAT_NOTE}).</p> : null}
         {business.currentPeriodEnd && business.subscriptionStatus === "active" ? (
           <p className="text-sm text-muted">
             {business.cancelAtPeriodEnd ? "Attivo fino al" : "Prossimo rinnovo il"} {date(business.currentPeriodEnd)}.
@@ -78,7 +86,6 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
           <p className="text-sm text-muted">I pagamenti online saranno attivi a breve: per attivare subito scrivi a Bitora.</p>
         ) : (
           <div className="flex flex-wrap items-start gap-3">
-            {!hasSubscription || business.subscriptionStatus === "past_due" ? <BillingActions mode="checkout" /> : null}
             {hasSubscription && business.subscriptionStatus !== "past_due" ? (
               <SubscriptionActions canceled={business.cancelAtPeriodEnd} endLabel={date(periodEnd)} />
             ) : null}
@@ -87,27 +94,43 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
         )}
       </section>
 
-      <section className="panel space-y-2 text-sm">
-        <h2 className="text-lg font-medium">Come funziona la disdetta</h2>
-        <ul className="list-disc space-y-1 pl-5 text-slate-700">
-          <li>Si disdice da qui, con un clic, in qualsiasi momento. Nessuna penale e nessun vincolo di durata.</li>
-          <li>Il negozio resta attivo fino alla fine del mese già pagato (o della prova); poi non ci sono altri addebiti.</li>
-          <li>Fino a quella data puoi cambiare idea con «Annulla la disdetta».</li>
-          <li>Dopo, il negozio è sospeso: le tessere restano nei telefoni e ripartono con tutti i timbri se ti riabboni.</li>
-          <li>I dati restano {months} mesi per una eventuale riattivazione, poi vengono cancellati. Puoi cancellarli prima qui sotto.</li>
-          <li>Fatture e ricevute sono in «Gestisci pagamento e fatture». Mesi già pagati non vengono rimborsati a frazioni.</li>
-        </ul>
-        <p className="text-muted">
-          Dettagli nei <Link href="/termini" className="text-cta underline">Termini di servizio</Link>.
-        </p>
-      </section>
 
-      <section className="panel">
-        <p className="text-3xl font-medium">
-          {PRICE_LABEL}
-          <span className="text-base font-normal text-muted"> / mese, {VAT_NOTE}</span>
-        </p>
-        <ul className="mt-4 space-y-2 text-sm">
+      <section className="space-y-3">
+        <h2 className="text-lg font-medium">{canSubscribe ? "Scegli il piano" : "Piani"}</h2>
+        {locked ? (
+          <p className="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+            Ti sei registrato prima dell&apos;aumento: per te il prezzo resta {plans.monthly.label} al mese, o{" "}
+            {plans.yearly.label} all&apos;anno.
+          </p>
+        ) : null}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[plans.monthly, plans.yearly].map((plan) => (
+            <div key={plan.id} className={`panel flex flex-col ${plan.id === "yearly" ? "ring-2 ring-cta" : ""}`}>
+              <p className="flex items-center justify-between text-sm font-medium">
+                {plan.id === "yearly" ? "Annuale" : "Mensile"}
+                {plan.id === "yearly" ? (
+                  <span className="rounded-full bg-cta px-2.5 py-0.5 text-xs text-white">
+                    2 mesi gratis · risparmi {euro(plans.monthly.cents * 12 - plan.cents)}
+                  </span>
+                ) : null}
+              </p>
+              <p className="mt-2 text-3xl font-medium">
+                {plan.label}
+                <span className="text-base font-normal text-muted"> {plan.per}</span>
+              </p>
+              <p className="text-xs text-muted">
+                {VAT_NOTE}
+                {plan.id === "yearly" ? ` · ${euro(Math.round(plan.cents / 12))} al mese` : " · rinnovo mensile"}
+              </p>
+              {canSubscribe ? (
+                <div className="mt-4">
+                  <BillingActions mode="checkout" plan={plan.id} label={plan.id === "yearly" ? "Scegli l'annuale" : "Scegli il mensile"} />
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <ul className="grid gap-2 pt-1 text-sm sm:grid-cols-2">
           {included.map((item) => (
             <li key={item} className="flex gap-2">
               <Check className="size-4 shrink-0 text-emerald-600" />
@@ -115,6 +138,24 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
             </li>
           ))}
         </ul>
+        {canSubscribe && business.subscriptionStatus === "trialing" ? (
+          <p className="text-xs text-muted">Se attivi durante la prova, il primo addebito parte alla fine dei {TRIAL_DAYS} giorni.</p>
+        ) : null}
+      </section>
+
+      <section className="panel space-y-2 text-sm">
+        <h2 className="text-lg font-medium">Come funziona la disdetta</h2>
+        <ul className="list-disc space-y-1 pl-5 text-slate-700">
+          <li>Si disdice da qui, con un clic, in qualsiasi momento. Nessuna penale e nessun vincolo di durata.</li>
+          <li>Il negozio resta attivo fino alla fine del periodo già pagato, mese o anno (o della prova); poi non ci sono altri addebiti.</li>
+          <li>Fino a quella data puoi cambiare idea con «Annulla la disdetta».</li>
+          <li>Dopo, il negozio è sospeso: le tessere restano nei telefoni e ripartono con tutti i timbri se ti riabboni.</li>
+          <li>I dati restano {months} mesi per una eventuale riattivazione, poi vengono cancellati. Puoi cancellarli prima qui sotto.</li>
+          <li>Fatture e ricevute sono in «Gestisci pagamento e fatture». I periodi già pagati non vengono rimborsati a frazioni.</li>
+        </ul>
+        <p className="text-muted">
+          Dettagli nei <Link href="/termini" className="text-cta underline">Termini di servizio</Link>.
+        </p>
       </section>
 
       {isOwner ? (

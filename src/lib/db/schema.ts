@@ -45,6 +45,11 @@ export const businesses = mysqlTable(
     stripeCustomerId: varchar("stripe_customer_id", { length: 64 }),
     stripeSubscriptionId: varchar("stripe_subscription_id", { length: 64 }),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    /** Prezzo mensile bloccato (negozi registrati prima di un aumento). */
+    priceLockedCents: int("price_locked_cents"),
+    /** Importo e periodicità dell'abbonamento Stripe attivo. */
+    planAmount: int("plan_amount"),
+    planInterval: varchar("plan_interval", { length: 8 }).$type<"month" | "year">(),
     legal: json("legal").$type<BusinessLegal>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

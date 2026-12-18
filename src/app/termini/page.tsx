@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
-import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
+import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
 import { COMPANY, RETENTION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Termini di servizio" };
@@ -18,10 +18,10 @@ export default function TermsPage() {
             il negozio si sospende: nessun addebito.
           </li>
           <li>
-            <strong>{PRICE_LABEL} al mese per negozio, {VAT_NOTE}</strong>, rinnovo automatico mensile.
+            <strong>{PRICE_LABEL} al mese o {YEARLY_LABEL} all&apos;anno per negozio, {VAT_NOTE}</strong>, con rinnovo automatico.
           </li>
           <li>
-            <strong>Disdici quando vuoi</strong> dal pannello, con un clic: resta attivo fino alla fine del mese già pagato,
+            <strong>Disdici quando vuoi</strong> dal pannello, con un clic: resta attivo fino alla fine del periodo già pagato,
             poi non paghi più nulla. Nessun vincolo, nessuna penale.
           </li>
           <li>
@@ -52,22 +52,22 @@ export default function TermsPage() {
       </p>
       <h3>2.3 Prezzo e pagamento</h3>
       <p>
-        L&apos;abbonamento costa {PRICE_LABEL} al mese per ciascun negozio, IVA inclusa: è l&apos;importo totale che paghi, senza costi aggiuntivi. Il pagamento avviene in anticipo, ogni mese, tramite
+        Per ciascun negozio puoi scegliere l&apos;abbonamento mensile a {PRICE_LABEL} al mese o quello annuale a {YEARLY_LABEL} all&apos;anno. I prezzi sono IVA inclusa: sono l&apos;importo totale che paghi, senza costi aggiuntivi. I negozi registrati prima di un aumento mantengono il prezzo indicato nel pannello. Il pagamento avviene in anticipo, per ogni periodo, tramite
         Stripe; ricevute e fatture sono disponibili nella sezione «Gestisci pagamento e fatture». Se attivi l&apos;abbonamento
         durante la prova, il primo addebito avviene alla fine della prova. Eventuali variazioni di prezzo sono comunicate con
         almeno 30 giorni di preavviso e valgono dal rinnovo successivo; puoi disdire prima che entrino in vigore.
       </p>
       <h3>2.4 Rinnovo e disdetta</h3>
       <ul>
-        <li>L&apos;abbonamento si rinnova automaticamente ogni mese.</li>
+        <li>L&apos;abbonamento si rinnova automaticamente alla fine di ogni periodo: ogni mese per il mensile, ogni anno per l&apos;annuale.</li>
         <li>
           Puoi disdirlo in qualsiasi momento dal pannello → «Abbonamento e dati» → «Disdici l&apos;abbonamento». La disdetta ha
-          effetto alla fine del periodo già pagato: fino ad allora il negozio funziona normalmente, poi viene sospeso e non
+          effetto alla fine del periodo già pagato (mese o anno): fino ad allora il negozio funziona normalmente, poi viene sospeso e non
           ci sono altri addebiti.
         </li>
         <li>Fino alla fine del periodo puoi annullare la disdetta con un clic.</li>
         <li>
-          Non sono previsti rimborsi per frazioni di mese già pagate, salvo i casi previsti dalla legge o un nostro
+          Non sono previsti rimborsi per frazioni di periodo già pagate, anche per l&apos;annuale, salvo i casi previsti dalla legge o un nostro
           disservizio grave e prolungato.
         </li>
       </ul>

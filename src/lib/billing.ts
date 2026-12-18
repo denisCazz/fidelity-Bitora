@@ -1,9 +1,45 @@
 import type { BusinessInfo } from "@/lib/business";
 
-/** Prezzo e prova: 14 giorni gratis, poi 9,90 €/mese. */
+/** Prova di 14 giorni, poi abbonamento mensile o annuale. */
 export const TRIAL_DAYS = 14;
-export const PRICE_CENTS = 990;
-export const PRICE_LABEL = "9,90 €";
+/** Prezzo di listino: mensile e annuale (due mesi gratis), IVA inclusa. */
+export const PRICE_CENTS = 1490;
+export const YEARLY_CENTS = 14900;
+
+export function euro(cents: number) {
+  return new Intl.NumberFormat("it-IT", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  }).format(cents / 100);
+}
+
+export const PRICE_LABEL = euro(PRICE_CENTS);
+export const YEARLY_LABEL = euro(YEARLY_CENTS);
+/** Risparmio dell'annuale rispetto a 12 mesi. */
+export const YEARLY_SAVING_LABEL = euro(PRICE_CENTS * 12 - YEARLY_CENTS);
+
+export type PlanId = "monthly" | "yearly";
+export type Plan = { id: PlanId; cents: number; label: string; interval: "month" | "year"; per: string };
+
+/**
+ * Piani per un negozio. Chi si è registrato prima di un aumento mantiene il suo prezzo
+ * mensile, e l'annuale vale 10 mensilità.
+ */
+export function plansFor(business?: { priceLockedCents?: number | null }): Record<PlanId, Plan> {
+  const monthly = business?.priceLockedCents ?? PRICE_CENTS;
+  const yearly = business?.priceLockedCents ? business.priceLockedCents * 10 : YEARLY_CENTS;
+  return {
+    monthly: { id: "monthly", cents: monthly, label: euro(monthly), interval: "month", per: "al mese" },
+    yearly: { id: "yearly", cents: yearly, label: euro(yearly), interval: "year", per: "all'anno" },
+  };
+}
+
+/** Ricavo mensile equivalente di un abbonamento. */
+export function monthlyValueCents(amount: number | null, interval: string | null) {
+  if (!amount) return 0;
+  return interval === "year" ? Math.round(amount / 12) : amount;
+}
 /** Costo al giorno, per i testi (es. "33 centesimi al giorno"). */
 export const PRICE_PER_DAY_LABEL = `${Math.round(PRICE_CENTS / 30)} centesimi`;
 /** Il prezzo comprende l'IVA. */

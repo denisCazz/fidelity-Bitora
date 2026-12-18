@@ -11,7 +11,7 @@ type Subscription = {
   trial_end: number | null;
   cancel_at_period_end?: boolean;
   current_period_end?: number;
-  items?: { data?: { current_period_end?: number }[] };
+  items?: { data?: { current_period_end?: number; price?: { unit_amount?: number | null; recurring?: { interval?: string } | null } }[] };
   metadata?: { business_id?: string };
 };
 
@@ -49,6 +49,12 @@ async function applySubscription(subscription: Subscription) {
       stripeSubscriptionId: subscription.id,
       currentPeriodEnd: toDate(periodEnd),
       cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end) && status !== "canceled",
+      ...(subscription.items?.data?.[0]?.price
+        ? {
+            planAmount: subscription.items.data[0].price.unit_amount ?? null,
+            planInterval: subscription.items.data[0].price.recurring?.interval === "year" ? ("year" as const) : ("month" as const),
+          }
+        : {}),
       ...(status === "trialing" && subscription.trial_end ? { trialEndsAt: toDate(subscription.trial_end) } : {}),
     })
     .where(eq(businesses.id, businessId));

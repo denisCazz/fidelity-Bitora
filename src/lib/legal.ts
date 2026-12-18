@@ -4,7 +4,7 @@ import { z } from "zod";
  * Dati legali della piattaforma e del singolo negozio.
  * Cambiando LEGAL_VERSION i titolari devono riaccettare Termini e DPA al prossimo accesso.
  */
-export const LEGAL_VERSION = "2026-12-18";
+export const LEGAL_VERSION = "2026-12-18.2";
 export const LEGAL_UPDATED = "18 dicembre 2026";
 
 export const COMPANY = {

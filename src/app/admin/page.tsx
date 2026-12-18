@@ -2,7 +2,7 @@ import Link from "next/link";
 import { count, gte } from "drizzle-orm";
 import { AdminStat, BillingBadge } from "@/components/admin-stat";
 import { adminBusinesses, adminCustomers, signupsByDay } from "@/lib/admin-data";
-import { PRICE_CENTS, billingState } from "@/lib/billing";
+import { billingState, monthlyValueCents } from "@/lib/billing";
 import { getDb } from "@/lib/db";
 import { customers, loyaltyCards, loyaltyStamps, users } from "@/lib/db/schema";
 import { stripeStatus } from "@/lib/stripe-setup";
@@ -67,7 +67,11 @@ export default async function AdminOverview() {
           <AdminStat label="Paganti" value={paying.length} hint={`${paying.filter((b) => b.subscriptionStatus === "past_due").length} con pagamento non riuscito`} />
           <AdminStat label="In prova" value={trialing.length} />
           <AdminStat label="Scaduti / sospesi" value={expired.length} hint={free.length ? `${free.length} gratuiti` : undefined} />
-          <AdminStat label="Ricavo mensile" value={euro(paying.length * PRICE_CENTS)} hint="abbonamenti attivi × 9,90 €" />
+          <AdminStat
+            label="Ricavo mensile"
+            value={euro(paying.reduce((sum, b) => sum + monthlyValueCents(b.planAmount, b.planInterval), 0))}
+            hint={`IVA inclusa · ${paying.filter((b) => b.planInterval === "year").length} annuali`}
+          />
         </div>
       </section>
 

@@ -51,6 +51,7 @@ export default async function AdminBusinessesPage() {
                   <p className="mt-1 text-xs text-muted">
                     {row.subscriptionStatus === "trialing" ? `Fine prova ${date(row.trialEndsAt)}` : null}
                     {row.currentPeriodEnd && row.subscriptionStatus !== "trialing" ? `Periodo fino al ${date(row.currentPeriodEnd)}` : null}
+                    {row.planAmount ? ` · ${(row.planAmount / 100).toFixed(2).replace(".", ",")} € ${row.planInterval === "year" ? "/anno" : "/mese"}` : null}
                   </p>
                   {row.stripeCustomerId ? (
                     <a href={`https://dashboard.stripe.com/customers/${row.stripeCustomerId}`} target="_blank" rel="noreferrer" className="text-xs text-cta underline">

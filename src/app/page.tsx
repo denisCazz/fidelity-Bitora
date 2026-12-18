@@ -3,6 +3,7 @@ import { BellRing, Layers, Paintbrush, Printer, Smartphone, Stamp, Users } from 
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
+import { PRICE_LABEL, YEARLY_LABEL } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 
 const steps = [
@@ -95,8 +96,10 @@ export default function Home() {
         </section>
 
         <section className="text-center">
-          <h2 className="text-2xl font-medium sm:text-3xl">14 giorni gratis, poi 9,90 € al mese IVA inclusa</h2>
-          <p className="mt-2 text-muted">Crea l&apos;account, personalizza la tessera e stampa il QR.</p>
+          <h2 className="text-2xl font-medium sm:text-3xl">14 giorni gratis, poi {PRICE_LABEL} al mese IVA inclusa</h2>
+          <p className="mt-2 text-muted">
+            Oppure {YEARLY_LABEL} all&apos;anno, con 2 mesi gratis. Crea l&apos;account, personalizza la tessera e stampa il QR.
+          </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/registrati" className="btn btn-primary">
               Prova gratis

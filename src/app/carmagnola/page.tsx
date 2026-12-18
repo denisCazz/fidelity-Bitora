@@ -4,7 +4,7 @@ import { Coffee, HeartHandshake, MapPin, Phone, Mail, Scissors, ShoppingBag, Spa
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
-import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
+import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 import { COMPANY } from "@/lib/legal";
 
@@ -134,13 +134,16 @@ export default function CarmagnolaPage() {
             </ol>
           </div>
           <div className="panel text-center">
-            <p className="text-sm font-medium uppercase tracking-widest text-muted">Un solo piano</p>
+            <p className="text-sm font-medium uppercase tracking-widest text-muted">Tutto incluso</p>
             <p className="mt-2 text-5xl font-medium">
               {PRICE_LABEL}
               <span className="text-lg font-normal text-muted"> / mese</span>
             </p>
             <p className="mt-1 text-sm text-muted">
               {VAT_NOTE} · {TRIAL_DAYS} giorni gratis · clienti illimitati · disdici quando vuoi
+            </p>
+            <p className="mt-2 text-sm">
+              Oppure <strong>{YEARLY_LABEL} all&apos;anno</strong>, con 2 mesi gratis.
             </p>
             <Link href="/registrati" className="btn btn-primary mt-6 w-full">
               Inizia la prova gratuita

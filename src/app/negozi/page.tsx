@@ -4,7 +4,7 @@ import { BellRing, Check, Clock, CreditCard, MapPin, RefreshCcw, Smartphone, Use
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
-import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE } from "@/lib/billing";
+import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL, YEARLY_SAVING_LABEL } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 
 export const metadata: Metadata = {
@@ -42,9 +42,9 @@ const faq = [
   { q: "Funziona su iPhone e Android?", a: "Sì: su iPhone la tessera va in Apple Wallet; su Android si apre dal sito e si mostra il QR in cassa. Google Wallet arriva prossimamente." },
   { q: "Posso disdire quando voglio?", a: "Sì, dal pannello, senza vincoli. Resta attivo fino alla fine del mese già pagato." },
   { q: "Cosa succede alle tessere se l'abbonamento scade?", a: "Restano nei telefoni dei clienti; le nuove iscrizioni e i timbri si sospendono e ripartono appena rinnovi, con tutti i timbri già raccolti." },
-  { q: "Come si disdice?", a: "Dal pannello, in «Abbonamento e dati», con un clic. Resta attivo fino alla fine del mese pagato, poi niente più addebiti. Puoi cambiare idea fino a quella data." },
+  { q: "Come si disdice?", a: "Dal pannello, in «Abbonamento e dati», con un clic. Resta attivo fino alla fine del periodo pagato (mese o anno), poi niente più addebiti. Puoi cambiare idea fino a quella data." },
   { q: "Di chi sono i dati dei clienti?", a: "Tuoi: sei il titolare del trattamento e Bitora li tratta solo per tuo conto (accordo art. 28 GDPR incluso). Puoi esportarli in CSV e cancellarli quando vuoi; i messaggi promozionali arrivano solo a chi ha dato il consenso." },
-  { q: "Ho più negozi: quanto pago?", a: `${PRICE_LABEL} al mese IVA inclusa per ogni negozio, gestiti tutti dallo stesso account.` },
+  { q: "Ho più negozi: quanto pago?", a: `${PRICE_LABEL} al mese o ${YEARLY_LABEL} all'anno, IVA inclusa, per ogni negozio, gestiti tutti dallo stesso account.` },
 ];
 
 export default function ForBusinessesPage() {
@@ -113,7 +113,7 @@ export default function ForBusinessesPage() {
             <div className="rounded-[1.25rem] bg-brand p-5 text-white">
               <p className="font-medium">Fidelity by Bitora</p>
               <ul className="mt-3 space-y-2 text-sm text-slate-200">
-                {["Sempre nel telefono del cliente", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese, IVA inclusa`].map((point) => (
+                {["Sempre nel telefono del cliente", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese IVA inclusa, o ${YEARLY_LABEL} all'anno`].map((point) => (
                   <li key={point} className="flex gap-2">
                     <Check className="size-4 shrink-0 text-sky-300" />
                     {point}
@@ -127,13 +127,16 @@ export default function ForBusinessesPage() {
         <section className="mx-auto max-w-md">
           <div className="panel text-center">
             <CreditCard className="mx-auto size-7 text-cta" />
-            <p className="mt-3 text-sm font-medium uppercase tracking-widest text-muted">Un solo piano</p>
+            <p className="mt-3 text-sm font-medium uppercase tracking-widest text-muted">Tutto incluso</p>
             <p className="mt-2 text-5xl font-medium">
               {PRICE_LABEL}
               <span className="text-lg font-normal text-muted"> / mese</span>
             </p>
             <p className="mt-1 text-sm text-muted">
               per negozio · {VAT_NOTE} · {TRIAL_DAYS} giorni gratis
+            </p>
+            <p className="mt-3 rounded-xl bg-cta-soft px-3 py-2 text-sm text-slate-800">
+              Oppure <strong>{YEARLY_LABEL} all&apos;anno</strong>: 2 mesi gratis, risparmi {YEARLY_SAVING_LABEL}.
             </p>
             <ul className="mt-6 space-y-2 text-left text-sm">
               {[
