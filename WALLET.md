@@ -50,7 +50,7 @@ ogni tessera è un "oggetto" con cliente, timbri, QR e la fascia con i timbri.
 Aggiornamenti e notifiche su Android:
 
 - **Timbri e premi**: la tessera si aggiorna e Google mostra una notifica (aggiornamento con
-  `notifyPreference: NOTIFY`; Google la invia solo per i campi che ammette).
+  `notifyPreference: NOTIFY_ON_UPDATE`; Google la invia solo per i campi che ammette).
 - **Messaggio a tutti** dal pannello: un messaggio `TEXT_AND_NOTIFY` sulla classe del negozio, che
   arriva come notifica a chi ha la tessera.
 - **Invito a tornare**: aggiornamento con notifica, come i timbri.

@@ -14,7 +14,7 @@ import { cardNumber, staffCardUrl } from "@/lib/wallet/pass";
  * - Un LoyaltyObject per tessera (cliente, timbri, QR, immagine con i timbri).
  * - Il pulsante "Aggiungi a Google Wallet" crea/aggiorna l'oggetto e porta a un
  *   link firmato (JWT "savetowallet") che lo referenzia per id.
- * - Timbri: PATCH dell'oggetto con notifyPreference NOTIFY (notifica Android).
+ * - Timbri: PATCH dell'oggetto con notifyPreference NOTIFY_ON_UPDATE (notifica Android).
  * - Messaggi a tutti: un messaggio TEXT_AND_NOTIFY sulla classe del negozio.
  *
  * Configurazione: GOOGLE_WALLET_ISSUER_ID e GOOGLE_WALLET_SERVICE_ACCOUNT
@@ -197,7 +197,8 @@ export async function upsertClass(business: BusinessInfo) {
 export async function upsertObject(business: BusinessInfo, card: CardWithCustomer, notify = false) {
   const body = buildObject(business, card);
   const path = `/loyaltyObject/${encodeURIComponent(body.id)}`;
-  const updated = await call("PATCH", path, { ...body, notifyPreference: notify ? "NOTIFY" : "DO_NOT_NOTIFY" });
+  // NOTIFY_ON_UPDATE: Android mostra una notifica (solo per i campi ammessi da Google).
+  const updated = await call("PATCH", path, notify ? { ...body, notifyPreference: "NOTIFY_ON_UPDATE" } : body);
   if (updated.ok) return "updated" as const;
   if (updated.status !== 404) failed("aggiornamento tessera", updated);
   const created = await call("POST", "/loyaltyObject", body);
