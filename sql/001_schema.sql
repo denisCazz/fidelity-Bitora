@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS loyalty_stamps (
   CONSTRAINT fk_stamps_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
   CONSTRAINT fk_stamps_card FOREIGN KEY (card_id) REFERENCES loyalty_cards(id) ON DELETE CASCADE,
   CONSTRAINT fk_stamps_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-  CONSTRAINT chk_stamps_reason CHECK (reason IN ('visit', 'manual', 'redeem')),
+  CONSTRAINT chk_stamps_reason CHECK (reason IN ('visit', 'manual', 'redeem', 'birthday')),
   INDEX idx_stamps_card (card_id, created_at),
   INDEX idx_stamps_business (business_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

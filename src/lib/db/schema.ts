@@ -122,6 +122,8 @@ export const loyaltyCards = mysqlTable(
     lastVisitAt: datetime("last_visit_at", { mode: "date", fsp: 3 }),
     nudgeText: varchar("nudge_text", { length: 255 }).notNull().default(""),
     nudgeVisitAt: datetime("nudge_visit_at", { mode: "date", fsp: 3 }),
+    /** Anno dell'ultimo augurio di compleanno inviato (uno all'anno). */
+    birthdayYear: int("birthday_year"),
     consentAt: datetime("consent_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
     /** Consenso facoltativo a novità e promozioni del negozio (messaggi a tutti, inviti a tornare). */
     marketingConsentAt: datetime("marketing_consent_at", { mode: "date", fsp: 3 }),
@@ -148,7 +150,7 @@ export const loyaltyStamps = mysqlTable(
       .notNull()
       .references(() => loyaltyCards.id, { onDelete: "cascade" }),
     delta: int("delta").notNull(),
-    reason: varchar("reason", { length: 32 }).$type<"visit" | "manual" | "redeem">().notNull(),
+    reason: varchar("reason", { length: 32 }).$type<"visit" | "manual" | "redeem" | "birthday">().notNull(),
     userId: varchar("user_id", { length: 64 }).references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },

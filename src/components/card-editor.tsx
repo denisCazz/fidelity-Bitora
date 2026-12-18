@@ -300,6 +300,13 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
           <p className="text-xs text-muted">
             Con le coordinate la tessera compare sul blocco schermo quando il cliente è vicino al negozio.
           </p>
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={design.listed} onChange={(e) => update("listed", e.target.checked)} />
+            <span>
+              Mostra il negozio nell&apos;<Link href="/attivita" className="underline" target="_blank">elenco pubblico delle attività</Link>{" "}
+              (nome, logo, indirizzo e premio), così ti trova anche chi non ti conosce ancora.
+            </span>
+          </label>
         </Section>
 
         <Section title="Invito a tornare">
@@ -312,6 +319,49 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
             </Field>
           </div>
           <p className="text-xs text-muted">Notifica automatica sul telefono, una volta dopo ogni visita, tra le 9 e le 20.</p>
+        </Section>
+
+        <Section title="Auguri di compleanno">
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0"
+              checked={design.birthdayEnabled}
+              onChange={(e) => {
+                const on = e.target.checked;
+                setDesign((current) => ({
+                  ...current,
+                  birthdayEnabled: on,
+                  // Per fare gli auguri serve la data di nascita: la chiediamo (facoltativa).
+                  signupFields:
+                    on && current.signupFields.birthday === "off"
+                      ? { ...current.signupFields, birthday: "optional" }
+                      : current.signupFields,
+                }));
+                setDirty(true);
+              }}
+            />
+            <span>Manda gli auguri ai clienti il giorno del loro compleanno</span>
+          </label>
+          {design.birthdayEnabled ? (
+            <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
+              <Field label="Messaggio ({nome} = nome del cliente)">
+                <input className="input" value={design.birthdayMessage} maxLength={200} onChange={(e) => update("birthdayMessage", e.target.value)} />
+              </Field>
+              <Field label="Timbri in regalo">
+                <select className="input" value={design.birthdayStamps} onChange={(e) => update("birthdayStamps", Number(e.target.value))}>
+                  <option value={0}>Nessuno</option>
+                  <option value={1}>1 timbro</option>
+                  <option value={2}>2 timbri</option>
+                  <option value={3}>3 timbri</option>
+                </select>
+              </Field>
+            </div>
+          ) : null}
+          <p className="text-xs text-muted">
+            Notifica sul telefono la mattina del compleanno, una volta all&apos;anno, solo ai clienti che hanno lasciato la data di
+            nascita e accettato di ricevere le novità del negozio.
+          </p>
         </Section>
       </div>
 

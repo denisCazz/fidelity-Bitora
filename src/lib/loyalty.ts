@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { isBusinessActive } from "@/lib/billing";
 import { getBusinessById, getBusinessLogo, type BusinessInfo } from "@/lib/business";
 import { fillTemplate } from "@/lib/card-design";
@@ -157,7 +157,7 @@ export async function touchCustomerCards(customerId: string) {
 export async function adjustStamps(
   card: LoyaltyCard,
   delta: number,
-  reason: "visit" | "manual" | "redeem",
+  reason: "visit" | "manual" | "redeem" | "birthday",
   userId: string | null,
 ) {
   const db = getDb();
@@ -231,7 +231,8 @@ function isDaytime(now: Date) {
  * N giorni dopo l'ultima visita (una volta per visita, solo di giorno).
  */
 export async function runLoyaltyScheduler(now = new Date()) {
-  if (!isDaytime(now)) return { nudges: 0 };
+  if (!isDaytime(now)) return { nudges: 0, birthdays: 0 };
+  const birthdays = await sendBirthdayGreetings(now);
   const db = getDb();
   const published = await db.select({ id: businesses.id }).from(businesses).where(eq(businesses.status, "published"));
 
@@ -269,5 +270,71 @@ export async function runLoyaltyScheduler(now = new Date()) {
       nudges += touched.length;
     }
   }
-  return { nudges };
+  return { nudges, birthdays };
+}
+
+/** Il compleanno è oggi? Chi è nato il 29 febbraio lo festeggia il 28 negli anni non bisestili. */
+export function isBirthdayToday(birthday: string | null, today: { year: string; month: string; day: string }) {
+  if (!birthday || !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return false;
+  const monthDay = birthday.slice(5);
+  const year = Number(today.year);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const target = monthDay === "02-29" && !leap ? "02-28" : monthDay;
+  return target === `${today.month}-${today.day}`;
+}
+
+/**
+ * Auguri di compleanno: una volta all'anno, di giorno, ai clienti che hanno dato il
+ * consenso alle promozioni, per i negozi che li hanno attivati. Può regalare timbri.
+ */
+export async function sendBirthdayGreetings(now = new Date()) {
+  const db = getDb();
+  const today = toRomeParts(now);
+  const year = Number(today.year);
+  const published = await db.select({ id: businesses.id }).from(businesses).where(eq(businesses.status, "published"));
+  let sent = 0;
+  for (const { id } of published) {
+    const business = await getBusinessById(id);
+    if (!business || !business.design.birthdayEnabled || !isBusinessActive(business)) continue;
+    const cards = await cardsWithCustomer(
+      and(
+        eq(loyaltyCards.businessId, id),
+        isNotNull(loyaltyCards.marketingConsentAt),
+        isNotNull(customers.birthday),
+        or(isNull(loyaltyCards.birthdayYear), lt(loyaltyCards.birthdayYear, year)),
+      ),
+    );
+    const touched: string[] = [];
+    for (const card of cards) {
+      if (!isBirthdayToday(card.customer.birthday, today)) continue;
+      const gift = business.design.birthdayStamps;
+      await db.transaction(async (tx) => {
+        if (gift > 0) {
+          await tx.insert(loyaltyStamps).values({
+            id: crypto.randomUUID(),
+            businessId: id,
+            cardId: card.id,
+            delta: gift,
+            reason: "birthday",
+            userId: null,
+          });
+        }
+        await tx
+          .update(loyaltyCards)
+          .set({
+            birthdayYear: year,
+            nudgeText: fillTemplate(business.design.birthdayMessage, card.customer.firstName).slice(0, 255),
+            ...(gift > 0 ? { stamps: sql`${loyaltyCards.stamps} + ${gift}` } : {}),
+          })
+          .where(eq(loyaltyCards.id, card.id));
+      });
+      touched.push(card.id);
+    }
+    if (touched.length > 0) {
+      await touchCards(touched, { notify: true });
+      sent += touched.length;
+    }
+  }
+  if (sent > 0) console.log(`[compleanni] auguri inviati: ${sent}`);
+  return sent;
 }

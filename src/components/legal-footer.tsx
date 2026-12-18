@@ -2,6 +2,7 @@ import Link from "next/link";
 import { COMPANY } from "@/lib/legal";
 
 const links = [
+  { href: "/attivita", label: "Attività aderenti" },
   { href: "/privacy", label: "Privacy" },
   { href: "/cookie", label: "Cookie" },
   { href: "/termini", label: "Termini di servizio" },

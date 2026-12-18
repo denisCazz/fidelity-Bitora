@@ -11,6 +11,10 @@ import { PublicHeader } from "@/components/public-header";
 import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 import { COMPANY } from "@/lib/legal";
+import { DirectoryCard } from "@/components/directory-list";
+import { inTown, listedBusinesses } from "@/lib/directory";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tessera fedeltà digitale per i negozi di Carmagnola",
@@ -53,7 +57,8 @@ const reasons = [
   { icon: Store, title: "Il commercio del territorio", text: `Strumenti da grande catena, a ${PRICE_PER_DAY_LABEL} al giorno, per le attività della città.` },
 ];
 
-export default function CarmagnolaPage() {
+export default async function CarmagnolaPage() {
+  const local = inTown(await listedBusinesses(), "carmagnola");
   const tel = COMPANY.phone.replace(/\s/g, "");
   return (
     <>
@@ -116,6 +121,21 @@ export default function CarmagnolaPage() {
 
       <main className="mx-auto max-w-6xl space-y-20 px-4 py-16">
         <DemoVideo text="L'esempio è una sartoria di Carmagnola: il cliente inquadra il QR, riceve la tessera, in cassa si dà il timbro." />
+
+        {local.length > 0 ? (
+          <section>
+            <h2 className="text-2xl font-medium sm:text-3xl">Già con Fidelity a Carmagnola</h2>
+            <p className="mt-1 text-muted">Le attività della città dove si raccolgono già timbri e premi nel telefono.</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {local.map((entry) => (
+                <DirectoryCard key={entry.id} entry={entry} />
+              ))}
+            </div>
+            <Link href="/attivita" className="mt-4 inline-block text-sm text-cta underline">
+              Tutte le attività aderenti
+            </Link>
+          </section>
+        ) : null}
 
         <section>
           <h2 className="text-2xl font-medium sm:text-3xl">Per le attività della città</h2>

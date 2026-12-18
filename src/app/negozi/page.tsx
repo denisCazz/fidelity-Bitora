@@ -29,7 +29,7 @@ const design: CardDesign = {
 };
 
 const reasons = [
-  { icon: RefreshCcw, title: "I clienti tornano", text: "Ogni timbro avvicina al premio, e dopo qualche settimana senza visite la tessera invita da sola a tornare." },
+  { icon: RefreshCcw, title: "I clienti tornano", text: "Ogni timbro avvicina al premio; dopo qualche settimana senza visite la tessera invita da sola a tornare e il giorno del compleanno fa i tuoi auguri." },
   { icon: BellRing, title: "Notifiche incluse", text: "Avvisi a ogni timbro e messaggi a tutti i clienti (posti liberi, promozioni, auguri) senza pagare ogni messaggio come con gli SMS." },
   { icon: Smartphone, title: "Nessuna app da scaricare", text: "Su iPhone la tessera va in Apple Wallet, sempre a portata di mano; su ogni telefono si apre anche dal sito. Niente cartoncini da perdere." },
   { icon: Users, title: "Conosci i tuoi clienti", text: "Nome, email e telefono di chi si iscrive, quante volte torna e chi ha un premio da ritirare." },
@@ -170,6 +170,8 @@ export default function ForBusinessesPage() {
                 "Clienti e tessere illimitati",
                 "Apple Wallet e tessera sul sito (Google Wallet in arrivo)",
                 "Notifiche e messaggi a tutti i clienti",
+                "Inviti a tornare e auguri di compleanno automatici",
+                "Visibilità nell'elenco delle attività aderenti",
                 "Poster con QR da stampare",
                 "Staff con permessi e più sedi",
                 "Disdici quando vuoi",

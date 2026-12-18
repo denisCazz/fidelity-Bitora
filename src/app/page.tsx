@@ -43,7 +43,7 @@ const growth = [
   {
     icon: RefreshCcw,
     title: "Il marketing che lavora da solo",
-    text: "Se un cliente non passa da un po', dopo i giorni che decidi tu riceve un invito a tornare, con il suo nome.",
+    text: "Chi non passa da un po' riceve un invito a tornare, e il giorno del compleanno i tuoi auguri, anche con un timbro in regalo.",
   },
   {
     icon: BarChart3,
@@ -57,8 +57,8 @@ const growth = [
   },
   {
     icon: Layers,
-    title: "Tutte le tessere in un posto",
-    text: "Con un solo account i clienti ritrovano le tessere di tutti i negozi Bitora, e la tua è sempre a portata di mano.",
+    title: "Fatti scoprire",
+    text: "La tua attività compare nell'elenco pubblico dei negozi aderenti, e con un solo account i clienti ritrovano tutte le loro tessere.",
   },
 ];
 

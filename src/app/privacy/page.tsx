@@ -101,7 +101,7 @@ export default function PrivacyPage() {
           sito, art. 6.1.f GDPR.
         </li>
         <li>
-          <strong>Novità e promozioni dei negozi</strong> (messaggi a tutti i clienti, inviti a tornare): solo con il tuo
+          <strong>Novità e promozioni dei negozi</strong> (messaggi a tutti i clienti, inviti a tornare, auguri di compleanno): solo con il tuo
           consenso facoltativo, dato separatamente a ogni negozio e revocabile quando vuoi (art. 6.1.a GDPR). Senza consenso
           ricevi solo le notifiche di servizio, come i timbri.
         </li>

@@ -34,6 +34,8 @@ export function GET() {
 - Clienti illimitati, timbri e premi, storico delle visite
 - Notifiche a ogni timbro e messaggi ai clienti (solo con consenso)
 - Invito automatico a tornare dopo N giorni senza visite
+- Auguri di compleanno automatici, con timbri in regalo facoltativi
+- Elenco pubblico delle attività aderenti
 - Staff con ruoli (titolare e cassa) e gestione di più negozi
 - Poster QR da stampare, esportazione dei clienti in CSV
 
@@ -47,6 +49,7 @@ export function GET() {
 
 - [Home](${base}/): panoramica e video dimostrativo
 - [Per i negozi](${base}/negozi): vantaggi, calcolo di quando si ripaga, prezzi, domande frequenti
+- [Attività aderenti](${base}/attivita): elenco delle attività con la tessera
 - [Carmagnola](${base}/carmagnola): presentazione per le attività di ${GEO.locality}
 - [Prova gratis](${base}/registrati)
 - [Le mie tessere](${base}/tessere): area clienti

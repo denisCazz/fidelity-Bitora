@@ -59,7 +59,7 @@ export default async function BusinessPrivacyPage({ params }: PageProps<"/c/[slu
           ricevi un timbro). Base: esecuzione del regolamento della tessera che accetti iscrivendoti (art. 6.1.b GDPR).
         </li>
         <li>
-          <strong>Novità e promozioni del negozio</strong> (messaggi a tutti i clienti, inviti a tornare): solo se dai il
+          <strong>Novità e promozioni del negozio</strong> (messaggi a tutti i clienti, inviti a tornare, auguri di compleanno): solo se dai il
           consenso facoltativo, revocabile in qualsiasi momento da «Le mie tessere» (art. 6.1.a GDPR). Se non lo dai, la tessera
           funziona comunque.
         </li>

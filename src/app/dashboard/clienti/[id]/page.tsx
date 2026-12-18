@@ -13,7 +13,7 @@ import { cardNumber } from "@/lib/wallet/pass";
 export const metadata: Metadata = { title: "Cliente" };
 export const dynamic = "force-dynamic";
 
-const REASONS = { visit: "Timbro", manual: "Correzione", redeem: "Premio consegnato" } as const;
+const REASONS = { visit: "Timbro", manual: "Correzione", redeem: "Premio consegnato", birthday: "Regalo di compleanno" } as const;
 
 export default async function CustomerPage({ params }: PageProps<"/dashboard/clienti/[id]">) {
   const { id } = await params;
