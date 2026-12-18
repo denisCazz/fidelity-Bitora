@@ -41,6 +41,10 @@ const comparison = [
   { label: "Cartoncini stampati", bad: ["Si perdono o si dimenticano", "Nessun contatto con il cliente", "Ristampe continue"] },
   { label: "App su misura", bad: ["Costi di sviluppo alti", "Pochi clienti la scaricano", "Da aggiornare ogni anno"] },
   { label: "Campagne SMS", bad: ["Si paga ogni messaggio", "Nessuna tessera né premio", "Spesso ignorate"] },
+  {
+    label: "Programmi legati al POS",
+    bad: ["Il cliente deve scaricare un'altra app", "Funzionano solo con quel sistema di pagamento", "Il marchio in primo piano è il loro, non il tuo"],
+  },
 ];
 
 const faq = [
@@ -119,7 +123,7 @@ export default function ForBusinessesPage() {
 
         <section>
           <h2 className="text-2xl font-medium sm:text-3xl">Rispetto alle alternative</h2>
-          <div className="mt-6 grid gap-4 lg:grid-cols-4">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {comparison.map((item) => (
               <div key={item.label} className="panel">
                 <p className="font-medium">{item.label}</p>
@@ -136,7 +140,7 @@ export default function ForBusinessesPage() {
             <div className="rounded-[1.25rem] bg-brand p-5 text-white">
               <p className="font-medium">Fidelity by Bitora</p>
               <ul className="mt-3 space-y-2 text-sm text-slate-200">
-                {["Sempre nel telefono del cliente", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese IVA inclusa, o ${YEARLY_LABEL} all'anno`].map((point) => (
+                {["Sempre nel telefono del cliente, senza app", "Funziona con qualsiasi cassa e POS", "Il tuo nome e il tuo logo sulla tessera", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese IVA inclusa, o ${YEARLY_LABEL} all'anno`].map((point) => (
                   <li key={point} className="flex gap-2">
                     <Check className="size-4 shrink-0 text-sky-300" />
                     {point}
