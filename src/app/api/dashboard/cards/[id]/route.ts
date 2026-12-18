@@ -4,7 +4,7 @@ import { z } from "zod";
 import { jsonError, requireStaffApi } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { loyaltyCards } from "@/lib/db/schema";
-import { adjustStamps, getCard, getCardForBusiness, redeemReward } from "@/lib/loyalty";
+import { adjustStamps, countDevices, getCard, getCardForBusiness, redeemReward } from "@/lib/loyalty";
 
 const schema = z.object({ action: z.enum(["stamp", "unstamp", "redeem"]) });
 
@@ -23,16 +23,24 @@ export async function PATCH(request: Request, context: RouteContext<"/api/dashbo
   if (!parsed.success) return jsonError("Azione non valida");
 
   const action = parsed.data.action;
-  if (action === "stamp") await adjustStamps(card, 1, "visit", ctx.user.id);
+  let result: { pushed: number } | null = null;
+  if (action === "stamp") result = await adjustStamps(card, 1, "visit", ctx.user.id);
   if (action === "unstamp") {
     if (card.stamps === 0) return jsonError("Nessun timbro da togliere");
-    await adjustStamps(card, -1, "manual", ctx.user.id);
+    result = await adjustStamps(card, -1, "manual", ctx.user.id);
   }
-  if (action === "redeem" && !(await redeemReward(card, ctx.business.design.goal, ctx.user.id))) {
-    return jsonError("Timbri insufficienti per il premio");
+  if (action === "redeem") {
+    result = await redeemReward(card, ctx.business.design.goal, ctx.user.id);
+    if (!result) return jsonError("Timbri insufficienti per il premio");
   }
   const updated = await getCardForBusiness(ctx.business.id, id);
-  return NextResponse.json({ ok: true, card: { stamps: updated?.stamps ?? 0, rewardsRedeemed: updated?.rewardsRedeemed ?? 0 } });
+  return NextResponse.json({
+    ok: true,
+    card: { stamps: updated?.stamps ?? 0, rewardsRedeemed: updated?.rewardsRedeemed ?? 0 },
+    // Telefoni con la tessera nel Wallet e quanti hanno ricevuto la notifica.
+    devices: await countDevices(id),
+    pushed: result?.pushed ?? 0,
+  });
 }
 
 /** Elimina la tessera dal negozio (solo titolari). L'account del cliente resta. */

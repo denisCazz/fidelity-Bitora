@@ -27,13 +27,18 @@ export function useCardActions(goal: number) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action }),
     });
-    const data = (await res.json().catch(() => ({}))) as { card?: { stamps: number; rewardsRedeemed: number }; error?: string };
+    const data = (await res.json().catch(() => ({}))) as {
+      card?: { stamps: number; rewardsRedeemed: number };
+      devices?: number;
+      pushed?: number;
+      error?: string;
+    };
     setBusy(false);
     if (!res.ok || !data.card) {
       setError(data.error ?? "Operazione non riuscita");
       return null;
     }
-    return data.card;
+    return { ...data.card, devices: data.devices ?? 0, pushed: data.pushed ?? 0 };
   }
   return { busy, error, act, goal };
 }

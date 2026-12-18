@@ -97,7 +97,11 @@ export async function touchCards(cardIds: string[]) {
   if (dead.length > 0) await db.delete(walletRegistrations).where(inArray(walletRegistrations.pushToken, dead));
   const failed = results.filter((result) => !result.ok && !isDeadToken(result));
   if (failed.length > 0) console.warn("[wallet] push non consegnati", failed);
-  return { pushed: results.filter((result) => result.ok).length };
+  const pushed = results.filter((result) => result.ok).length;
+  if (results.length > 0) {
+    console.log(`[wallet] notifiche: ${pushed} inviate, ${dead.length} telefoni rimossi, ${failed.length} errori (${ids.length} tessere)`);
+  }
+  return { pushed };
 }
 
 async function cardIdsWhere(column: typeof loyaltyCards.businessId | typeof loyaltyCards.customerId, value: string) {
@@ -141,13 +145,21 @@ export async function adjustStamps(
       })
       .where(and(eq(loyaltyCards.id, card.id), eq(loyaltyCards.businessId, card.businessId)));
   });
-  await touchCards([card.id]);
+  return touchCards([card.id]);
 }
 
 export async function redeemReward(card: LoyaltyCard, goal: number, userId: string | null) {
-  if (card.stamps < goal) return false;
-  await adjustStamps(card, -goal, "redeem", userId);
-  return true;
+  if (card.stamps < goal) return null;
+  return adjustStamps(card, -goal, "redeem", userId);
+}
+
+/** Telefoni con la tessera nel Wallet (ricevono aggiornamenti e notifiche). */
+export async function countDevices(cardId: string) {
+  const rows = await getDb()
+    .select({ serial: walletRegistrations.serial })
+    .from(walletRegistrations)
+    .where(eq(walletRegistrations.serial, cardId));
+  return rows.length;
 }
 
 /** Messaggio a tutte le tessere del negozio: arriva come notifica sul telefono. */

@@ -31,6 +31,7 @@ export async function POST(request: Request, context: Context) {
     }
     return new Response(null, { status: 200 });
   }
+  console.log(`[wallet] tessera ${serial.slice(0, 8)} aggiunta a un telefono`);
   await db.insert(walletRegistrations).values({
     deviceLibraryId: deviceId,
     serial,
@@ -45,6 +46,7 @@ export async function DELETE(request: Request, context: Context) {
   if (!(await authorizedCard(request, passTypeId, serial))) {
     return new Response(null, { status: 401 });
   }
+  console.log(`[wallet] tessera ${serial.slice(0, 8)} rimossa da un telefono`);
   await getDb()
     .delete(walletRegistrations)
     .where(and(eq(walletRegistrations.deviceLibraryId, deviceId), eq(walletRegistrations.serial, serial)));

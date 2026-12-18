@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AccountLogin } from "@/components/account-login";
 import { BitoraBadge } from "@/components/bitora-badge";
+import { BrandShell } from "@/components/brand-shell";
 import { CardPreview } from "@/components/card-preview";
 import { JoinCard } from "@/components/join-card";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
@@ -45,33 +46,37 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
   };
 
   return (
-    <div className="min-h-dvh" style={{ background: `linear-gradient(180deg, ${design.backgroundColor} 0 260px, #f8fafc 260px)` }}>
-      <main className="mx-auto max-w-md space-y-6 px-4 pt-10 pb-12 text-center">
-        <header style={{ color: design.foregroundColor }}>
+    <BrandShell
+      design={design}
+      header={
+        <header className="pb-4 text-center">
           <h1 className="text-3xl font-medium">{business.name}</h1>
           {design.tagline ? <p className="mt-2 opacity-85">{design.tagline}</p> : null}
         </header>
-        <CardPreview
-          design={design}
-          logoUrl={business.hasLogo ? `/api/logo/${business.id}` : null}
-          stamps={0}
-          customerName={customer ? `${customer.firstName} ${customer.lastName}` : "Il tuo nome"}
-        />
-        <p className="text-sm text-muted">
-          Al {design.goal}° timbro ricevi <strong className="text-slate-900">{design.reward}</strong>.
-        </p>
+      }
+    >
+      <CardPreview
+        design={design}
+        logoUrl={business.hasLogo ? `/api/logo/${business.id}` : null}
+        stamps={0}
+        customerName={customer ? `${customer.firstName} ${customer.lastName}` : "Il tuo nome"}
+      />
+      <p className="text-center text-sm text-slate-500">
+        Al {design.goal}° timbro ricevi <strong className="text-slate-900">{design.reward}</strong>.
+      </p>
+      {customer ? (
+        <JoinCard join={join} firstName={customer.firstName} ask={ask} accent={design.accentColor} />
+      ) : (
+        <AccountLogin formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} join={join} accent={design.accentColor} />
+      )}
+      <div className="flex flex-col items-center gap-3 text-center">
         {customer ? (
-          <JoinCard join={join} firstName={customer.firstName} ask={ask} accent={design.accentColor} />
-        ) : (
-          <AccountLogin formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} join={join} accent={design.accentColor} />
-        )}
-        {customer ? (
-          <Link href="/tessere" className="block text-sm text-cta underline">
+          <Link href="/tessere" className="text-sm text-cta underline">
             Le mie tessere
           </Link>
         ) : null}
         <BitoraBadge />
-      </main>
-    </div>
+      </div>
+    </BrandShell>
   );
 }

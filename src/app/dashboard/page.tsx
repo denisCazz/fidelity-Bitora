@@ -62,7 +62,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Tessere" value={Number(cards.n)} />
         <Stat label="Nel Wallet" value={Number(inWallet.n)} />
         <Stat label="Premi da consegnare" value={Number(ready.n)} />
@@ -93,8 +93,8 @@ export default async function DashboardPage() {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="panel">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-3xl font-medium">{value}</p>
+      <p className="text-sm leading-tight text-muted">{label}</p>
+      <p className="mt-1 text-3xl font-medium tabular-nums">{value}</p>
     </div>
   );
 }

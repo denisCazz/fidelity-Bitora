@@ -6,7 +6,7 @@ import { StampPanel } from "@/components/stamp-panel";
 import { getDb } from "@/lib/db";
 import { loyaltyStamps } from "@/lib/db/schema";
 import { resolveStaffContext } from "@/lib/business";
-import { getCard } from "@/lib/loyalty";
+import { countDevices, getCard } from "@/lib/loyalty";
 import { formatRomeDate } from "@/lib/time";
 import { cardNumber } from "@/lib/wallet/pass";
 
@@ -46,7 +46,7 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cli
           {card.customer.phone ? ` · ${card.customer.phone}` : ""} · n. {cardNumber(card.id)}
         </p>
       </div>
-      <StampPanel cardId={card.id} initialStamps={card.stamps} goal={business.design.goal} />
+      <StampPanel cardId={card.id} initialStamps={card.stamps} goal={business.design.goal} initialDevices={await countDevices(card.id)} />
       <section className="panel">
         <h2 className="font-medium">Ultimi movimenti</h2>
         {history.length === 0 ? (

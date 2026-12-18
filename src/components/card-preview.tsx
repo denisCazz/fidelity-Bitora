@@ -1,4 +1,5 @@
 import { BY_BITORA, stampsValue, type CardDesign } from "@/lib/card-design";
+import { QrCode } from "@/components/qr-code";
 import { StampGrid } from "@/components/stamp-grid";
 
 /**
@@ -10,22 +11,26 @@ export function CardPreview({
   logoUrl,
   stamps = 3,
   customerName = "Mario Rossi",
-  qrSvg,
+  qrValue = "https://fidelity.bitora.it",
   cardNumber,
+  large = false,
 }: {
   design: CardDesign;
   logoUrl: string | null;
   stamps?: number;
   customerName?: string;
-  qrSvg?: string;
+  /** Contenuto del QR (per il cliente: la sua scheda nel pannello del negozio). */
+  qrValue?: string;
   cardNumber?: string;
+  /** QR più grande, da mostrare in cassa. */
+  large?: boolean;
 }) {
   const front = design.customFields.filter((field) => field.placement === "front");
   const label = { color: design.labelColor };
 
   return (
     <div
-      className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[18px] shadow-xl ring-1 ring-black/5"
+      className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[20px] shadow-[0_20px_50px_-12px_rgba(15,23,42,0.45)] ring-1 ring-black/10"
       style={{ background: design.backgroundColor, color: design.foregroundColor }}
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
@@ -83,16 +88,8 @@ export function CardPreview({
       ) : null}
 
       <div className="flex flex-col items-center gap-1 px-4 pt-4 pb-4">
-        <div className="rounded-lg bg-white p-2">
-          {qrSvg ? (
-            <div className="size-28 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qrSvg }} />
-          ) : (
-            <div className="grid size-28 grid-cols-6 gap-0.5 p-1 opacity-80" aria-hidden="true">
-              {Array.from({ length: 36 }, (_, index) => (
-                <span key={index} className={(index * 7) % 3 === 0 || index % 5 === 0 ? "bg-black" : "bg-white"} />
-              ))}
-            </div>
-          )}
+        <div className="rounded-xl bg-white p-2.5 shadow-sm">
+          <QrCode value={qrValue} className={large ? "size-44" : "size-28"} />
         </div>
         {cardNumber ? <p className="text-[11px] opacity-80">{cardNumber}</p> : null}
       </div>

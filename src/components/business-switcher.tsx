@@ -11,7 +11,7 @@ export function BusinessSwitcher({ items, activeId }: { items: Item[]; activeId:
     <select
       aria-label="Negozio"
       value={activeId}
-      className="max-w-[12rem] truncate rounded-full border border-line bg-white px-3 py-1.5 text-sm sm:max-w-xs"
+      className="min-w-0 max-w-[11rem] truncate rounded-full border border-line bg-white px-3 py-1.5 text-sm sm:max-w-xs"
       onChange={async (event) => {
         const value = event.target.value;
         if (value === "__new") {

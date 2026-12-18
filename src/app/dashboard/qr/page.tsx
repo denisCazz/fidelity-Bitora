@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { Download } from "lucide-react";
 import { BitoraBadge } from "@/components/bitora-badge";
 import { PrintButton } from "@/components/print-button";
+import { QrCode } from "@/components/qr-code";
 import { publicCardUrl } from "@/lib/business";
 import { appUrl } from "@/lib/config";
 import { requireStaff } from "@/lib/session";
@@ -32,7 +32,6 @@ export default async function QrPosterPage() {
   }
 
   const url = publicCardUrl(appUrl(), business.slug);
-  const qrSvg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
   const { design } = business;
 
   return (
@@ -78,7 +77,7 @@ export default async function QrPosterPage() {
             <br />e ottieni la tua tessera
           </h2>
           <div className="w-[58%] rounded-2xl bg-white p-[3%] shadow-lg">
-            <div className="[&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+            <QrCode value={url} className="h-auto w-full" />
           </div>
           <p className="text-[clamp(0.95rem,2.6vw,1.35rem)]">
             Al {design.goal}° timbro ricevi <strong>{design.reward}</strong>

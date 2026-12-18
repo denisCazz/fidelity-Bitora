@@ -12,7 +12,8 @@ export function LogoutButton({ endpoint = "/api/auth/logout", redirectTo = "/", 
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-slate-900"
+      aria-label={label}
+      className="inline-flex shrink-0 items-center gap-1.5 p-1 text-sm text-muted hover:text-slate-900"
       onClick={async () => {
         await fetch(endpoint, { method: "POST" });
         router.push(redirectTo);
@@ -20,7 +21,7 @@ export function LogoutButton({ endpoint = "/api/auth/logout", redirectTo = "/", 
       }}
     >
       <LogOut className="size-4" />
-      {label}
+      <span className="hidden sm:inline">{label}</span>
     </button>
   );
 }

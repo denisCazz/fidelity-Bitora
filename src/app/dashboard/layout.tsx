@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BusinessSwitcher } from "@/components/business-switcher";
+import { DashboardNav } from "@/components/dashboard-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { SiteHeader } from "@/components/site-header";
 import { resolveStaffContext } from "@/lib/business";
@@ -23,20 +23,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <>
       <SiteHeader>
         {ctx ? <BusinessSwitcher items={ctx.memberships} activeId={ctx.business.id} /> : null}
-        <span className="hidden text-muted md:inline">{user?.name}</span>
+        <span className="hidden text-muted lg:inline">{user?.name}</span>
         <LogoutButton />
       </SiteHeader>
       {ctx ? (
         <div className="no-print border-b border-line bg-white">
-          <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 text-sm">
-            {links
-              .filter((link) => !link.owner || ctx.role === "owner")
-              .map((link) => (
-                <Link key={link.href} href={link.href} className="shrink-0 px-3 py-3 text-muted hover:text-slate-900">
-                  {link.label}
-                </Link>
-              ))}
-          </nav>
+          <DashboardNav links={links.filter((link) => !link.owner || ctx.role === "owner").map(({ href, label }) => ({ href, label }))} />
         </div>
       ) : null}
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
