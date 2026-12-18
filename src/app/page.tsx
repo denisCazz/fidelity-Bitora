@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BellRing, Layers, Paintbrush, Printer, Smartphone, Stamp, Users } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
+import { DemoVideo } from "@/components/demo-video";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { PRICE_LABEL, YEARLY_LABEL } from "@/lib/billing";
@@ -67,6 +68,8 @@ export default function Home() {
       </section>
 
       <main className="mx-auto max-w-6xl space-y-20 px-4 py-16">
+        <DemoVideo />
+
         <section>
           <h2 className="text-2xl font-medium sm:text-3xl">Come funziona</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

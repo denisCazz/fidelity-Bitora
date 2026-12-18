@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Coffee, HeartHandshake, MapPin, Phone, Mail, Scissors, ShoppingBag, Sparkles, Store, UtensilsCrossed } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
+import { DemoVideo } from "@/components/demo-video";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
@@ -89,6 +90,8 @@ export default function CarmagnolaPage() {
       </section>
 
       <main className="mx-auto max-w-6xl space-y-20 px-4 py-16">
+        <DemoVideo text="L'esempio è una sartoria di Carmagnola: il cliente inquadra il QR, riceve la tessera, in cassa si dà il timbro." />
+
         <section>
           <h2 className="text-2xl font-medium sm:text-3xl">Per le attività della città</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
