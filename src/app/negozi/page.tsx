@@ -3,8 +3,9 @@ import Link from "next/link";
 import { BellRing, Check, Clock, CreditCard, MapPin, RefreshCcw, Smartphone, Users, X } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
 import { LegalFooter } from "@/components/legal-footer";
+import { PaybackCalculator } from "@/components/payback-calculator";
 import { PublicHeader } from "@/components/public-header";
-import { PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL, YEARLY_SAVING_LABEL } from "@/lib/billing";
+import { PRICE_CENTS, PRICE_LABEL, PRICE_PER_DAY_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL, YEARLY_SAVING_LABEL } from "@/lib/billing";
 import { defaultDesign, type CardDesign } from "@/lib/card-design";
 
 export const metadata: Metadata = {
@@ -59,8 +60,9 @@ export default function ForBusinessesPage() {
               Clienti che tornano, a {PRICE_PER_DAY_LABEL} al giorno.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-600">
-              {PRICE_LABEL} al mese, IVA inclusa, sono circa {PRICE_PER_DAY_LABEL} al giorno. Basta che un cliente in più al mese torni grazie
-              alla tessera o a una notifica, e l&apos;abbonamento si è già ripagato.
+              {PRICE_LABEL} al mese, IVA inclusa. Quando si ripaga dipende dalla tua
+              attività: a un parrucchiere basta un appuntamento in più al mese, a un bar servono qualche colazione in più
+              ogni settimana. Fai il conto qui sotto.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/registrati" className="btn btn-primary">
@@ -79,8 +81,16 @@ export default function ForBusinessesPage() {
       </section>
 
       <main className="mx-auto max-w-6xl space-y-20 px-4 py-16">
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-2xl font-medium sm:text-3xl">Quando si ripaga</h2>
+            <p className="mt-1 text-muted">Quante visite in più al mese servono per coprire l&apos;abbonamento mensile.</p>
+          </div>
+          <PaybackCalculator priceCents={PRICE_CENTS} priceLabel={PRICE_LABEL} />
+        </section>
+
         <section>
-          <h2 className="text-2xl font-medium sm:text-3xl">Perché è un affare</h2>
+          <h2 className="text-2xl font-medium sm:text-3xl">Perché conviene</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {reasons.map((reason) => (
               <div key={reason.title} className="panel">
