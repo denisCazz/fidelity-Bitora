@@ -62,7 +62,7 @@ export function slugify(value: string) {
   );
 }
 
-const RESERVED = new Set(["admin", "api", "dashboard", "accedi", "registrati", "bitora", "tessere", "invito", "negozi"]);
+const RESERVED = new Set(["admin", "api", "dashboard", "accedi", "registrati", "bitora", "tessere", "invito", "negozi", "carmagnola", "privacy", "termini", "cookie", "dpa"]);
 
 /** Slug libero partendo dal nome: "bar-roma", "bar-roma-2", … */
 export async function uniqueSlug(name: string) {
