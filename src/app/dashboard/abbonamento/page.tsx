@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 const included = [
   "Tessera personalizzata con il tuo logo e i tuoi colori",
-  "Clienti illimitati, su Apple Wallet e Google Wallet",
+  "Clienti illimitati, su Apple Wallet e dal sito (Google Wallet in arrivo)",
   "Notifiche gratuite a ogni timbro e messaggi a tutti i clienti",
   "QR da stampare, staff e più sedi",
 ];

@@ -3,6 +3,7 @@ import { jsonError, requireStaffApi } from "@/lib/api";
 import { PRICE_CENTS } from "@/lib/billing";
 import { appUrl } from "@/lib/config";
 import { stripe, stripeConfigured } from "@/lib/stripe";
+import { ensureStripeSetup } from "@/lib/stripe-setup";
 
 /**
  * Attiva l'abbonamento (solo titolari): Stripe Checkout a 9,90 €/mese.
@@ -23,6 +24,7 @@ export async function POST() {
     ? Math.floor(business.trialEndsAt.getTime() / 1000)
     : undefined;
   try {
+    await ensureStripeSetup();
     const session = await stripe<{ url: string }>("POST", "/checkout/sessions", {
       mode: "subscription",
       locale: "it",

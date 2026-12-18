@@ -176,6 +176,12 @@ export const walletRegistrations = mysqlTable(
   ],
 );
 
+export const platformSettings = mysqlTable("platform_settings", {
+  name: varchar("name", { length: 64 }).primaryKey(),
+  value: varchar("value", { length: 4000 }).notNull(),
+  updatedAt: datetime("updated_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+});
+
 export type Business = typeof businesses.$inferSelect;
 export type Customer = typeof customers.$inferSelect;
 export type LoyaltyCard = typeof loyaltyCards.$inferSelect;

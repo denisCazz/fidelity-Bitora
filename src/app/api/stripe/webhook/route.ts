@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { businesses, type SubscriptionStatus } from "@/lib/db/schema";
 import { stripe, verifyStripeSignature } from "@/lib/stripe";
+import { webhookSecret } from "@/lib/stripe-setup";
 
 type Subscription = {
   id: string;
@@ -54,7 +55,7 @@ async function applySubscription(subscription: Subscription) {
 
 /** Eventi Stripe: aggiornano lo stato dell'abbonamento del negozio. */
 export async function POST(request: Request) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
+  const secret = await webhookSecret();
   const payload = await request.text();
   if (!secret || !verifyStripeSignature(payload, request.headers.get("stripe-signature"), secret)) {
     return new Response("firma non valida", { status: 400 });

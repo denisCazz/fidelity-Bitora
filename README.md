@@ -65,6 +65,14 @@ negozio quando il cliente ne aggiunge la tessera.
 Le migrazioni in `sql/` si applicano da sole all'avvio del container (`[migrazioni]` nei log);
 in locale `npm run db:apply`. Per modificare il database aggiungere un nuovo file numerato.
 
+## Abbonamenti (Stripe)
+
+14 giorni di prova gratuita, poi 9,90 €/mese per negozio. Il titolare attiva l'abbonamento da
+**Pannello → Abbonamento** (Stripe Checkout) e gestisce carta, fatture e disdetta dal portale
+clienti di Stripe. Su Coolify basta `STRIPE_SECRET_KEY`: all'avvio l'app crea il webhook e configura
+il portale (vedi `src/lib/stripe-setup.ts`); lo stato è visibile nel pannello `/admin`.
+A prova scaduta il negozio è sospeso (niente iscrizioni, timbri e messaggi) finché non rinnova.
+
 ## Sviluppo
 
 ```bash

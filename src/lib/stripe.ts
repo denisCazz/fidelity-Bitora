@@ -5,7 +5,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * gestirlo e webhook firmati per aggiornare lo stato. Si attiva con
  * STRIPE_SECRET_KEY e STRIPE_WEBHOOK_SECRET.
  */
-const API = "https://api.stripe.com/v1";
+/** STRIPE_API_URL serve solo ai test (server finto). */
+const API = process.env.STRIPE_API_URL || "https://api.stripe.com/v1";
 
 export function stripeConfigured() {
   return Boolean(process.env.STRIPE_SECRET_KEY?.trim());

@@ -24,7 +24,7 @@ const design: CardDesign = {
 const reasons = [
   { icon: RefreshCcw, title: "I clienti tornano", text: "Ogni timbro avvicina al premio, e dopo qualche settimana senza visite la tessera invita da sola a tornare." },
   { icon: BellRing, title: "Notifiche incluse", text: "Avvisi a ogni timbro e messaggi a tutti i clienti (posti liberi, promozioni, auguri) senza pagare ogni messaggio come con gli SMS." },
-  { icon: Smartphone, title: "Nessuna app da scaricare", text: "La tessera va nel Wallet che il cliente ha già sul telefono, su iPhone e su Android. Niente cartoncini da perdere." },
+  { icon: Smartphone, title: "Nessuna app da scaricare", text: "Su iPhone la tessera va in Apple Wallet, sempre a portata di mano; su ogni telefono si apre anche dal sito. Niente cartoncini da perdere." },
   { icon: Users, title: "Conosci i tuoi clienti", text: "Nome, email e telefono di chi si iscrive, quante volte torna e chi ha un premio da ritirare." },
   { icon: Clock, title: "Pronta in pochi minuti", text: "Logo, colori, premio e campi personalizzati con anteprima dal vivo. Poi stampi il QR e lo appendi." },
   { icon: MapPin, title: "Staff e più sedi", text: "Chi è in cassa dà i timbri dal telefono, senza accesso alle impostazioni. Una persona può gestire più negozi." },
@@ -38,7 +38,7 @@ const comparison = [
 
 const faq = [
   { q: "Serve una carta di credito per provare?", a: `No. I ${TRIAL_DAYS} giorni di prova partono alla registrazione; l'abbonamento lo attivi tu dal pannello quando vuoi.` },
-  { q: "Funziona su iPhone e Android?", a: "Sì: su iPhone la tessera va in Apple Wallet, su Android in Google Wallet. Chi preferisce può anche aprirla dal browser e mostrare il QR in cassa." },
+  { q: "Funziona su iPhone e Android?", a: "Sì: su iPhone la tessera va in Apple Wallet; su Android si apre dal sito e si mostra il QR in cassa. Google Wallet arriva prossimamente." },
   { q: "Posso disdire quando voglio?", a: "Sì, dal pannello, senza vincoli. Resta attivo fino alla fine del mese già pagato." },
   { q: "Cosa succede alle tessere se l'abbonamento scade?", a: "Restano nei telefoni dei clienti; le nuove iscrizioni e i timbri si sospendono e ripartono appena rinnovi, con tutti i timbri già raccolti." },
   { q: "Ho più negozi: quanto pago?", a: `${PRICE_LABEL} al mese per ogni negozio, gestiti tutti dallo stesso account.` },
@@ -133,7 +133,7 @@ export default function ForBusinessesPage() {
             <ul className="mt-6 space-y-2 text-left text-sm">
               {[
                 "Clienti e tessere illimitati",
-                "Apple Wallet e Google Wallet",
+                "Apple Wallet e tessera sul sito (Google Wallet in arrivo)",
                 "Notifiche e messaggi a tutti i clienti",
                 "Poster con QR da stampare",
                 "Staff con permessi e più sedi",

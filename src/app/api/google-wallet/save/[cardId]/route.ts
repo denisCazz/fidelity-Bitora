@@ -13,7 +13,8 @@ export async function GET(request: Request, context: RouteContext<"/api/google-w
   const token = new URL(request.url).searchParams.get("t") ?? "";
   const card = await getCard(cardId);
   if (!card || !safeEqual(token, card.authToken)) return new Response("Tessera non trovata", { status: 404 });
-  if (!getGoogleWalletConfig().configured) return new Response("Google Wallet non ancora attivo", { status: 503 });
+  const google = getGoogleWalletConfig();
+  if (!google.configured || !google.public) return new Response("Google Wallet in arrivo prossimamente", { status: 503 });
   const business = await getBusinessById(card.businessId);
   if (!business) return new Response("Tessera non trovata", { status: 404 });
 

@@ -43,7 +43,13 @@ function readServiceAccount(): ServiceAccount | null {
 export function getGoogleWalletConfig() {
   const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID?.trim() ?? "";
   const account = readServiceAccount();
-  return { issuerId, account, configured: Boolean(issuerId && account) };
+  return {
+    issuerId,
+    account,
+    configured: Boolean(issuerId && account),
+    // Pulsante visibile ai clienti solo con GOOGLE_WALLET_PUBLIC=true (dopo l'approvazione di Google).
+    public: process.env.GOOGLE_WALLET_PUBLIC === "true",
+  };
 }
 
 // --- Autenticazione ----------------------------------------------------------

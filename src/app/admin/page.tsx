@@ -5,6 +5,7 @@ import { adminBusinesses, adminCustomers, signupsByDay } from "@/lib/admin-data"
 import { PRICE_CENTS, billingState } from "@/lib/billing";
 import { getDb } from "@/lib/db";
 import { customers, loyaltyCards, loyaltyStamps, users } from "@/lib/db/schema";
+import { stripeStatus } from "@/lib/stripe-setup";
 import { addMinutes, formatRomeDate } from "@/lib/time";
 
 const euro = (cents: number) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(cents / 100);
@@ -14,7 +15,8 @@ export default async function AdminOverview() {
   const db = getDb();
   const week = addMinutes(new Date(), -7 * 24 * 60);
   const month = addMinutes(new Date(), -30 * 24 * 60);
-  const [all, latestCustomers, days, [cust], [cust7], [cust30], [cards], [stamps30], [staff]] = await Promise.all([
+  const [stripeInfo, all, latestCustomers, days, [cust], [cust7], [cust30], [cards], [stamps30], [staff]] = await Promise.all([
+    stripeStatus(),
     adminBusinesses(),
     adminCustomers(""),
     signupsByDay(14),
@@ -37,6 +39,26 @@ export default async function AdminOverview() {
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-medium">Panoramica piattaforma</h1>
+
+      <section className="panel flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <span className="font-medium">Stripe</span>
+        {!stripeInfo.configured ? (
+          <span className="text-amber-700">Non collegato: manca STRIPE_SECRET_KEY su Coolify</span>
+        ) : "error" in stripeInfo && stripeInfo.error ? (
+          <span className="text-red-700">Errore: {stripeInfo.error}</span>
+        ) : "account" in stripeInfo ? (
+          <>
+            <span>Account: {stripeInfo.account}</span>
+            <span className={stripeInfo.mode === "live" ? "text-emerald-700" : "text-amber-700"}>
+              {stripeInfo.mode === "live" ? "Pagamenti reali" : "Modalità test"}
+            </span>
+            <span className={stripeInfo.webhook ? "text-emerald-700" : "text-red-700"}>
+              Webhook {stripeInfo.webhook ? "attivo" : "non configurato"}
+            </span>
+            {stripeInfo.chargesEnabled === false ? <span className="text-red-700">Incassi non ancora abilitati su Stripe</span> : null}
+          </>
+        ) : null}
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium uppercase tracking-wide text-muted">Negozi e pagamenti</h2>
