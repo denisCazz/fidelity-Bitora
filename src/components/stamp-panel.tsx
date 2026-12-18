@@ -10,15 +10,18 @@ export function StampPanel({
   initialStamps,
   goal,
   initialDevices,
+  initialGoogle,
 }: {
   cardId: string;
   initialStamps: number;
   goal: number;
   initialDevices: number;
+  initialGoogle: boolean;
 }) {
   const [stamps, setStamps] = useState(initialStamps);
   const [devices, setDevices] = useState(initialDevices);
   const [pushed, setPushed] = useState<number | null>(null);
+  const [google, setGoogle] = useState(initialGoogle);
   const [done, setDone] = useState("");
   const { busy, error, act } = useCardActions(goal);
 
@@ -28,6 +31,7 @@ export function StampPanel({
     setStamps(card.stamps);
     setDevices(card.devices);
     setPushed(card.pushed);
+    setGoogle(card.google);
     setDone(action === "stamp" ? "Timbro aggiunto ✓" : action === "redeem" ? "Premio consegnato ✓" : "Timbro tolto");
   }
 
@@ -60,16 +64,21 @@ export function StampPanel({
         </p>
       ) : null}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      <p className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs ${devices > 0 ? "bg-sky-50 text-sky-800" : "bg-slate-100 text-slate-600"}`}>
-        {devices > 0 ? <BellRing className="size-4" /> : <BellOff className="size-4" />}
-        {devices === 0
-          ? "La tessera non è nel Wallet del cliente: niente notifica sul telefono."
-          : pushed === null
-            ? "Tessera nel Wallet: il cliente riceve una notifica a ogni timbro."
-            : pushed > 0
-              ? "Notifica inviata al telefono del cliente."
-              : "Tessera nel Wallet, ma la notifica non è partita: riprova tra poco."}
+      <p className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs ${devices > 0 || google ? "bg-sky-50 text-sky-800" : "bg-slate-100 text-slate-600"}`}>
+        {devices > 0 || google ? <BellRing className="size-4 shrink-0" /> : <BellOff className="size-4 shrink-0" />}
+        {walletStatus(devices, google, pushed)}
       </p>
     </div>
   );
+}
+
+function walletStatus(devices: number, google: boolean, pushed: number | null) {
+  if (devices === 0 && !google) return "La tessera non è nel Wallet del cliente: niente notifica sul telefono.";
+  const parts: string[] = [];
+  if (devices > 0) {
+    if (pushed === null) parts.push("iPhone: notifica a ogni timbro");
+    else parts.push(pushed > 0 ? "iPhone: notifica inviata" : "iPhone: notifica non partita, riprova tra poco");
+  }
+  if (google) parts.push(pushed === null ? "Android: tessera su Google Wallet" : "Android: tessera aggiornata su Google Wallet");
+  return parts.join(" · ");
 }

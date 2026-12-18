@@ -11,6 +11,7 @@ import {
   type CardWithCustomer,
   type LoyaltyCard,
 } from "@/lib/db/schema";
+import { addClassMessage, getGoogleWalletConfig, googleCardIds, upsertClass, upsertObject } from "@/lib/google-wallet";
 import { addMinutes, toRomeParts } from "@/lib/time";
 import { isDeadToken, pushPassUpdates } from "@/lib/wallet/apns";
 import { getWalletConfig } from "@/lib/wallet/config";
@@ -78,16 +79,43 @@ export function passLastModified(card: LoyaltyCard, business: Pick<BusinessInfo,
 }
 
 /**
- * Segna le tessere come modificate e avvisa i telefoni registrati.
- * Il telefono riscarica il pass e mostra le notifiche dei campi cambiati.
+ * Aggiorna le tessere nel Google Wallet di chi le ha salvate lì. Con `notify`
+ * Android mostra una notifica (timbri, invito a tornare).
  */
-export async function touchCards(cardIds: string[]) {
+async function syncGoogle(cardIds: string[], notify: boolean) {
+  if (!getGoogleWalletConfig().configured) return 0;
+  const ids = await googleCardIds(cardIds);
+  const businesses = new Map<string, BusinessInfo | null>();
+  let updated = 0;
+  for (const id of ids) {
+    try {
+      const card = await getCard(id);
+      if (!card) continue;
+      if (!businesses.has(card.businessId)) businesses.set(card.businessId, await getBusinessById(card.businessId));
+      const business = businesses.get(card.businessId);
+      if (!business) continue;
+      await upsertObject(business, card, notify);
+      updated += 1;
+    } catch (error) {
+      console.error("[google-wallet] aggiornamento tessera fallito", error);
+    }
+  }
+  if (ids.length > 0) console.log(`[google-wallet] tessere aggiornate: ${updated}/${ids.length}${notify ? " con notifica" : ""}`);
+  return updated;
+}
+
+/**
+ * Segna le tessere come modificate e avvisa i telefoni: Apple Wallet (push, poi il
+ * telefono riscarica il pass) e Google Wallet (aggiornamento diretto della tessera).
+ */
+export async function touchCards(cardIds: string[], options: { notify?: boolean } = {}) {
   const ids = [...new Set(cardIds)].filter(Boolean);
-  if (ids.length === 0) return { pushed: 0 };
+  if (ids.length === 0) return { pushed: 0, google: 0 };
   const db = getDb();
   await db.update(loyaltyCards).set({ updatedAt: new Date() }).where(inArray(loyaltyCards.id, ids));
+  const google = await syncGoogle(ids, options.notify ?? false);
 
-  if (!getWalletConfig().configured) return { pushed: 0 };
+  if (!getWalletConfig().configured) return { pushed: 0, google };
   const registrations = await db.select().from(walletRegistrations).where(inArray(walletRegistrations.serial, ids));
   const results = await pushPassUpdates(registrations.map((row) => row.pushToken)).catch((error) => {
     console.error("[wallet] push fallito", error);
@@ -101,7 +129,7 @@ export async function touchCards(cardIds: string[]) {
   if (results.length > 0) {
     console.log(`[wallet] notifiche: ${pushed} inviate, ${dead.length} telefoni rimossi, ${failed.length} errori (${ids.length} tessere)`);
   }
-  return { pushed };
+  return { pushed, google };
 }
 
 async function cardIdsWhere(column: typeof loyaltyCards.businessId | typeof loyaltyCards.customerId, value: string) {
@@ -111,7 +139,13 @@ async function cardIdsWhere(column: typeof loyaltyCards.businessId | typeof loya
 
 /** Tutte le tessere di un negozio (cambio di grafica, messaggio a tutti). */
 export async function touchBusinessCards(businessId: string) {
-  return touchCards(await cardIdsWhere(loyaltyCards.businessId, businessId));
+  const ids = await cardIdsWhere(loyaltyCards.businessId, businessId);
+  // Su Google la grafica e le regole stanno nella classe del negozio.
+  if (getGoogleWalletConfig().configured && (await googleCardIds(ids)).length > 0) {
+    const business = await getBusinessById(businessId);
+    if (business) await upsertClass(business).catch((error) => console.error("[google-wallet] classe", error));
+  }
+  return touchCards(ids);
 }
 
 /** Tutte le tessere di un cliente (ha cambiato nome nel profilo). */
@@ -145,7 +179,7 @@ export async function adjustStamps(
       })
       .where(and(eq(loyaltyCards.id, card.id), eq(loyaltyCards.businessId, card.businessId)));
   });
-  return touchCards([card.id]);
+  return touchCards([card.id], { notify: true });
 }
 
 export async function redeemReward(card: LoyaltyCard, goal: number, userId: string | null) {
@@ -168,7 +202,15 @@ export async function broadcastMessage(businessId: string, message: string) {
     .update(businesses)
     .set({ news: message, newsAt: new Date(), updatedAt: new Date() })
     .where(eq(businesses.id, businessId));
-  return touchBusinessCards(businessId);
+  const result = await touchBusinessCards(businessId);
+  // Su Google un messaggio sulla classe arriva come notifica a tutti i possessori.
+  if (getGoogleWalletConfig().configured) {
+    const business = await getBusinessById(businessId);
+    await addClassMessage(businessId, business?.name ?? "Novità", message).catch((error) =>
+      console.error("[google-wallet] messaggio a tutti", error),
+    );
+  }
+  return result;
 }
 
 function isDaytime(now: Date) {
@@ -213,7 +255,7 @@ export async function runLoyaltyScheduler(now = new Date()) {
       touched.push(card.id);
     }
     if (touched.length > 0) {
-      await touchCards(touched);
+      await touchCards(touched, { notify: true });
       nudges += touched.length;
     }
   }

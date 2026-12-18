@@ -113,3 +113,13 @@ export async function renderPassImages(design: CardDesign, stamps: number, logo:
   }
   return Object.fromEntries(await Promise.all(jobs)) as Record<string, Buffer>;
 }
+
+/** Icona quadrata (logo del negozio o iniziali) di dimensione libera, PNG. */
+export function renderIconPng(design: CardDesign, size: number, logo: string | null) {
+  return toPng(<IconArt design={design} size={size} logo={logo} />, size, size);
+}
+
+/** Fascia con i timbri e "by Bitora" di dimensione libera, PNG. */
+export function renderStripPng(design: CardDesign, stamps: number, width: number, height: number) {
+  return toPng(<StripArt design={design} stamps={stamps} scale={height / 144} />, width, height);
+}

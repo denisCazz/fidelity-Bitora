@@ -107,6 +107,8 @@ export const loyaltyCards = mysqlTable(
     nudgeText: varchar("nudge_text", { length: 255 }).notNull().default(""),
     nudgeVisitAt: datetime("nudge_visit_at", { mode: "date", fsp: 3 }),
     consentAt: datetime("consent_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+    /** Tessera creata su Google Wallet (va aggiornata anche lì). */
+    googleWalletAt: datetime("google_wallet_at", { mode: "date", fsp: 3 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

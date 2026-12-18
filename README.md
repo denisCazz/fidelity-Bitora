@@ -80,9 +80,9 @@ scritti nei log del server. Senza certificati Apple la tessera funziona da brows
 ## Deploy (Coolify)
 
 Dockerfile pronto (Next.js standalone, Node 22). Variabili in `.env.example`; certificati Apple
-in `WALLET.md`. `APP_URL` deve essere l'URL https pubblico: è quello stampato nei QR.
+in `WALLET.md` (Apple e Google). `APP_URL` deve essere l'URL https pubblico: è quello stampato nei QR.
 
 ## Stack
 
-Next.js 16 (App Router), React 19, Tailwind 4, Drizzle ORM + MySQL, passkit-generator,
-Resend, Cloudflare Turnstile.
+Next.js 16 (App Router), React 19, Tailwind 4, Drizzle ORM + MySQL, passkit-generator (Apple
+Wallet), Google Wallet REST API, Resend, Cloudflare Turnstile.

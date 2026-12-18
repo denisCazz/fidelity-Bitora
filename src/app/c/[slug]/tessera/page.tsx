@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { BellRing, Wallet } from "lucide-react";
 import { BitoraBadge } from "@/components/bitora-badge";
@@ -9,6 +10,7 @@ import { getBusinessBySlug } from "@/lib/business";
 import { rulesText } from "@/lib/card-design";
 import { currentCustomer, walletDownloadUrl } from "@/lib/customer";
 import { getCustomerCard } from "@/lib/loyalty";
+import { getGoogleWalletConfig } from "@/lib/google-wallet";
 import { getWalletConfig } from "@/lib/wallet/config";
 import { cardNumber, staffCardUrl } from "@/lib/wallet/pass";
 
@@ -26,7 +28,31 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
   if (!card) redirect(`/c/${slug}`);
 
   const { design } = business;
-  const walletReady = getWalletConfig().configured;
+  const appleReady = getWalletConfig().configured;
+  const googleReady = getGoogleWalletConfig().configured;
+  // Su Android il pulsante Google viene prima.
+  const isAndroid = /android/i.test((await headers()).get("user-agent") ?? "");
+  const appleButton = appleReady ? (
+    <a
+      key="apple"
+      href={walletDownloadUrl(card.id, card.authToken)}
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-black px-6 font-medium text-white"
+    >
+      <Wallet className="size-5" />
+      Aggiungi a Apple Wallet
+    </a>
+  ) : null;
+  const googleButton = googleReady ? (
+    <a
+      key="google"
+      href={`/api/google-wallet/save/${card.id}?t=${encodeURIComponent(card.authToken)}`}
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 font-medium text-slate-900"
+    >
+      <GoogleWalletIcon />
+      Aggiungi a Google Wallet
+    </a>
+  ) : null;
+  const buttons = isAndroid ? [googleButton, appleButton] : [appleButton, googleButton];
   const back = [
     ...(card.nudgeText ? [{ label: "Per te", value: card.nudgeText }] : []),
     ...(business.news ? [{ label: "Novità", value: business.news }] : []),
@@ -69,19 +95,13 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
       />
       <p className="text-center text-sm text-slate-500">Mostra il QR in cassa per ricevere il timbro.</p>
 
-      {walletReady ? (
+      {appleReady || googleReady ? (
         <section className="panel space-y-3 text-center">
-          <a
-            href={walletDownloadUrl(card.id, card.authToken)}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-black px-6 font-medium text-white"
-          >
-            <Wallet className="size-5" />
-            Aggiungi a Apple Wallet
-          </a>
+          {buttons}
           <p className="flex items-start gap-2 text-left text-xs text-slate-500">
             <BellRing className="mt-0.5 size-4 shrink-0" />
-            Nel Wallet la tessera si aggiorna da sola e ti avvisa a ogni timbro e quando il negozio ha una novità. Se le
-            notifiche non arrivano: apri la tessera nel Wallet, tocca «…» e attiva «Consenti notifiche».
+            Nel Wallet la tessera si aggiorna da sola e ti avvisa a ogni timbro e quando il negozio ha una novità. Su iPhone,
+            se le notifiche non arrivano: apri la tessera nel Wallet, tocca «…» e attiva «Consenti notifiche».
           </p>
         </section>
       ) : null}
@@ -98,5 +118,16 @@ export default async function CustomerCardPage({ params, searchParams }: PagePro
         <BitoraBadge />
       </div>
     </BrandShell>
+  );
+}
+
+function GoogleWalletIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" fill="#4285F4" />
+      <rect x="3" y="8" width="18" height="3" fill="#34A853" />
+      <rect x="3" y="11" width="18" height="3" fill="#FBBC04" />
+      <rect x="3" y="14" width="18" height="2.5" fill="#EA4335" />
+    </svg>
   );
 }

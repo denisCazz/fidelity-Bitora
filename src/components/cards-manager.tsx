@@ -31,6 +31,7 @@ export function useCardActions(goal: number) {
       card?: { stamps: number; rewardsRedeemed: number };
       devices?: number;
       pushed?: number;
+      google?: boolean;
       error?: string;
     };
     setBusy(false);
@@ -38,7 +39,7 @@ export function useCardActions(goal: number) {
       setError(data.error ?? "Operazione non riuscita");
       return null;
     }
-    return { ...data.card, devices: data.devices ?? 0, pushed: data.pushed ?? 0 };
+    return { ...data.card, devices: data.devices ?? 0, pushed: data.pushed ?? 0, google: data.google ?? false };
   }
   return { busy, error, act, goal };
 }

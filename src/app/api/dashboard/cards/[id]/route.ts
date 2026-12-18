@@ -23,7 +23,7 @@ export async function PATCH(request: Request, context: RouteContext<"/api/dashbo
   if (!parsed.success) return jsonError("Azione non valida");
 
   const action = parsed.data.action;
-  let result: { pushed: number } | null = null;
+  let result: { pushed: number; google: number } | null = null;
   if (action === "stamp") result = await adjustStamps(card, 1, "visit", ctx.user.id);
   if (action === "unstamp") {
     if (card.stamps === 0) return jsonError("Nessun timbro da togliere");
@@ -40,6 +40,7 @@ export async function PATCH(request: Request, context: RouteContext<"/api/dashbo
     // Telefoni con la tessera nel Wallet e quanti hanno ricevuto la notifica.
     devices: await countDevices(id),
     pushed: result?.pushed ?? 0,
+    google: Boolean(updated?.googleWalletAt),
   });
 }
 
