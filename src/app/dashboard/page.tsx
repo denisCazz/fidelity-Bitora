@@ -47,7 +47,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-medium">{business.name}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{business.name}</h1>
         <p className="mt-1 text-muted">
           {published ? (
             <>
@@ -70,7 +70,7 @@ export default async function DashboardPage() {
       </div>
 
       <section className="panel">
-        <h2 className="text-xl font-medium">Per partire</h2>
+        <h2 className="text-xl font-semibold">Per partire</h2>
         <ul className="mt-4 space-y-3">
           {checklist.map((item) => (
             <li key={item.label} className="flex items-center gap-3">

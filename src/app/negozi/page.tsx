@@ -67,27 +67,26 @@ export default function ForBusinessesPage() {
         })}
       />
       <PublicHeader current="negozi" />
-      <section className="bg-[radial-gradient(80%_60%_at_80%_10%,#bbf7d0_0%,transparent_60%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">
+      <section className="bg-[#a8ecc0] text-[#0b3b20]">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="text-sm font-medium uppercase tracking-widest text-cta">Per i negozi</p>
-            <h1 className="mt-3 text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+            <h1 className="title-hero">
               Clienti che tornano, a {PRICE_PER_DAY_LABEL} al giorno.
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-600">
+            <p className="mt-5 max-w-xl text-lg">
               {PRICE_LABEL} al mese, IVA inclusa. Quando si ripaga dipende dalla tua
               attività: a un parrucchiere basta un appuntamento in più al mese, a un bar servono qualche colazione in più
               ogni settimana. Fai il conto qui sotto.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/registrati" className="btn btn-primary">
+              <Link href="/registrati" className="btn btn-lg bg-[#0b3b20] text-white">
                 Prova {TRIAL_DAYS} giorni gratis
               </Link>
-              <Link href="/accedi" className="btn btn-ghost">
+              <Link href="/accedi" className="btn btn-lg underline underline-offset-4">
                 Ho già un account
               </Link>
             </div>
-            <p className="mt-3 text-sm text-muted">Nessuna carta richiesta per la prova. Disdici quando vuoi.</p>
+            <p className="mt-3 text-sm">Nessuna carta richiesta per la prova. Disdici quando vuoi.</p>
           </div>
           <div className="mx-auto w-full max-w-[320px] -rotate-2">
             <CardPreview design={design} logoUrl={null} stamps={7} customerName="Giulia Neri" />
@@ -100,62 +99,62 @@ export default function ForBusinessesPage() {
 
         <section className="space-y-4">
           <div>
-            <h2 className="text-2xl font-medium sm:text-3xl">Quando si ripaga</h2>
+            <h2 className="title-section">Quando si ripaga</h2>
             <p className="mt-1 text-muted">Quante visite in più al mese servono per coprire l&apos;abbonamento mensile.</p>
           </div>
           <PaybackCalculator priceCents={PRICE_CENTS} priceLabel={PRICE_LABEL} />
         </section>
 
         <section>
-          <h2 className="text-2xl font-medium sm:text-3xl">Perché conviene</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="title-section">Perché conviene</h2>
+          <div className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2">
             {reasons.map((reason) => (
-              <div key={reason.title} className="panel">
-                <span className="grid size-10 place-items-center rounded-full bg-cta-soft text-cta">
-                  <reason.icon className="size-5" />
-                </span>
-                <p className="mt-3 font-medium">{reason.title}</p>
-                <p className="mt-1 text-sm text-muted">{reason.text}</p>
+              <div key={reason.title} className="flex gap-4">
+                <reason.icon className="mt-0.5 size-7 shrink-0 text-cta" />
+                <div>
+                  <h3 className="text-xl font-bold">{reason.title}</h3>
+                  <p className="mt-1 text-slate-600">{reason.text}</p>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
         <section>
-          <h2 className="text-2xl font-medium sm:text-3xl">Rispetto alle alternative</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <h2 className="title-section">Rispetto alle alternative</h2>
+          <div className="mt-8 overflow-hidden rounded-3xl border border-line bg-white">
+            <div className="grid gap-4 bg-brand p-6 text-white md:grid-cols-[14rem_1fr] sm:p-8">
+              <h3 className="text-xl font-bold">Fidelity by Bitora</h3>
+              <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+                {["Sempre nel telefono del cliente, senza app", "Funziona con qualsiasi cassa e POS", "Il tuo nome e il tuo logo sulla tessera", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese IVA inclusa, o ${YEARLY_LABEL} all'anno`].map((point) => (
+                  <li key={point} className="flex gap-2">
+                    <Check className="mt-1 size-4 shrink-0 text-emerald-300" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
             {comparison.map((item) => (
-              <div key={item.label} className="panel">
-                <p className="font-medium">{item.label}</p>
-                <ul className="mt-3 space-y-2 text-sm text-muted">
+              <div key={item.label} className="grid gap-3 border-t border-line p-6 md:grid-cols-[14rem_1fr] sm:px-8">
+                <h3 className="font-bold">{item.label}</h3>
+                <ul className="grid gap-x-8 gap-y-2 text-slate-600 sm:grid-cols-3">
                   {item.bad.map((point) => (
                     <li key={point} className="flex gap-2">
-                      <X className="size-4 shrink-0 text-red-500" />
+                      <X className="mt-1 size-4 shrink-0 text-red-600" />
                       {point}
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
-            <div className="rounded-[1.25rem] bg-brand p-5 text-white">
-              <p className="font-medium">Fidelity by Bitora</p>
-              <ul className="mt-3 space-y-2 text-sm text-slate-200">
-                {["Sempre nel telefono del cliente, senza app", "Funziona con qualsiasi cassa e POS", "Il tuo nome e il tuo logo sulla tessera", "Notifiche incluse nel prezzo", `${PRICE_LABEL} al mese IVA inclusa, o ${YEARLY_LABEL} all'anno`].map((point) => (
-                  <li key={point} className="flex gap-2">
-                    <Check className="size-4 shrink-0 text-sky-300" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </section>
 
         <section className="mx-auto max-w-md">
           <div className="panel text-center">
             <CreditCard className="mx-auto size-7 text-cta" />
-            <p className="mt-3 text-sm font-medium uppercase tracking-widest text-muted">Tutto incluso</p>
-            <p className="mt-2 text-5xl font-medium">
+            <h2 className="mt-3 text-xl font-bold">Un solo prezzo, tutto incluso</h2>
+            <p className="mt-2 text-5xl font-bold tracking-tight">
               {PRICE_LABEL}
               <span className="text-lg font-normal text-muted"> / mese</span>
             </p>
@@ -189,7 +188,7 @@ export default function ForBusinessesPage() {
         </section>
 
         <section className="mx-auto max-w-3xl">
-          <h2 className="text-2xl font-medium sm:text-3xl">Domande frequenti</h2>
+          <h2 className="title-section">Domande frequenti</h2>
           <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-white">
             {faq.map((item) => (
               <details key={item.q} className="group p-5">

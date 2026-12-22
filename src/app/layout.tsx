@@ -7,10 +7,8 @@ import "./globals.css";
 
 const outfit = localFont({
   variable: "--font-outfit",
-  src: [
-    { path: "../../public/fonts/Outfit-Regular.ttf", weight: "400" },
-    { path: "../../public/fonts/Outfit-Medium.ttf", weight: "500" },
-  ],
+  src: "../../public/fonts/Outfit-Variable.woff2",
+  weight: "100 900",
 });
 
 export const viewport: Viewport = { themeColor: "#0f172a" };

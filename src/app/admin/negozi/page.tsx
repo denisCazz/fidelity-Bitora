@@ -11,7 +11,7 @@ export default async function AdminBusinessesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-medium">Negozi e pagamenti</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Negozi e pagamenti</h1>
         <p className="mt-1 text-muted">{rows.length} negozi. Gli abbonamenti pagati si gestiscono anche dalla dashboard di Stripe.</p>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-line bg-white">

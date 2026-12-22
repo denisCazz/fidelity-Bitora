@@ -46,7 +46,7 @@ export default async function DirectoryPage() {
       <main className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:py-16">
         <div className="max-w-2xl">
           <p className="text-sm font-medium uppercase tracking-widest text-cta">Attività aderenti</p>
-          <h1 className="mt-3 text-3xl font-medium tracking-tight sm:text-5xl">Dove raccogliere timbri e premi</h1>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight tracking-tight sm:text-5xl">Dove raccogliere timbri e premi</h1>
           <p className="mt-4 text-lg text-slate-600">
             Le attività che usano la tessera fedeltà Fidelity by Bitora. Apri la scheda, inquadra il QR in negozio e con un solo
             account ritrovi tutte le tue tessere in «Le mie tessere».
@@ -60,7 +60,7 @@ export default async function DirectoryPage() {
         )}
 
         <section className="rounded-3xl bg-brand p-6 text-white sm:p-10">
-          <h2 className="text-2xl font-medium">Hai un&apos;attività?</h2>
+          <h2 className="text-2xl font-semibold">Hai un&apos;attività?</h2>
           <p className="mt-2 max-w-xl text-slate-300">
             Crea la tua tessera fedeltà digitale in pochi minuti e fatti trovare qui. {TRIAL_DAYS} giorni gratis, senza carta.
           </p>

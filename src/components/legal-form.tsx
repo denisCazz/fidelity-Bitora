@@ -31,7 +31,7 @@ export function LegalForm({ initial, slug }: { initial: BusinessLegal | null; sl
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 size-6 shrink-0 text-cta" />
         <div>
-          <h2 className="text-lg font-medium">Dati legali (obbligatori per pubblicare)</h2>
+          <h2 className="text-lg font-semibold">Dati legali (obbligatori per pubblicare)</h2>
           <p className="text-sm text-muted">
             Per la legge sulla privacy sei tu il titolare dei dati dei tuoi clienti: questi dati compaiono nella{" "}
             <a href={`/c/${slug}/privacy`} target="_blank" rel="noreferrer" className="text-cta underline">

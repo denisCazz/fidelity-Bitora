@@ -83,7 +83,7 @@ export function CardsManager({
       {isOwner ? <BroadcastForm news={news} newsAt={newsAt} /> : null}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-medium">Clienti ({rows.length})</h2>
+          <h2 className="text-xl font-semibold">Clienti ({rows.length})</h2>
           <label className="relative w-full sm:w-72">
             <Search className="absolute top-3 left-3 size-4 text-muted" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cerca nome, email, telefono" className="input pl-9" />
@@ -178,7 +178,7 @@ function BroadcastForm({ news, newsAt }: { news: string; newsAt: string | null }
 
   return (
     <section className="panel">
-      <h2 className="text-xl font-medium">Notifica a tutti i clienti</h2>
+      <h2 className="text-xl font-semibold">Notifica a tutti i clienti</h2>
       <p className="mt-1 text-sm text-muted">
         Arriva come notifica e resta sul retro della tessera, solo ai clienti che hanno accettato di ricevere novità e
         promozioni (lo prevede la legge sulla privacy). Usala con parsimonia.

@@ -43,7 +43,7 @@ export function JoinCard({
   return (
     <form onSubmit={submit} className="panel space-y-4 text-left">
       <div>
-        <h2 className="text-xl font-medium">Ciao {firstName}!</h2>
+        <h2 className="text-xl font-semibold">Ciao {firstName}!</h2>
         <p className="text-sm text-muted">Aggiungi la tessera di {join.businessName} al tuo account: i tuoi dati ci sono già.</p>
       </div>
       {ask.phone ? (

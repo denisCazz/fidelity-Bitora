@@ -83,28 +83,25 @@ export default async function CarmagnolaPage() {
         })}
       />
       <PublicHeader current="negozi" />
-      <section className="bg-[radial-gradient(80%_60%_at_85%_10%,#fecaca_0%,transparent_55%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">
+      <section className="overflow-hidden bg-[#ff9a7a] text-[#4b1006]">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-cta">
-              <MapPin className="size-4" /> Carmagnola
-            </p>
-            <h1 className="mt-3 text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+            <h1 className="title-hero">
               La tessera fedeltà digitale per i negozi di Carmagnola.
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-600">
+            <p className="mt-5 max-w-xl text-lg">
               Basta cartoncini che si perdono. I tuoi clienti inquadrano il QR alla cassa e hanno la tessera sempre nel
               telefono: timbri, premi e novità del tuo negozio. Creata da Bitora, qui a Carmagnola.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/registrati" className="btn btn-primary">
+              <Link href="/registrati" className="btn btn-lg bg-[#4b1006] text-white">
                 Prova {TRIAL_DAYS} giorni gratis
               </Link>
-              <a href={`tel:${tel}`} className="btn btn-ghost">
+              <a href={`tel:${tel}`} className="btn btn-lg underline underline-offset-4">
                 <Phone className="size-4" /> Chiamaci
               </a>
             </div>
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-sm">
               Poi {PRICE_LABEL} al mese, {VAT_NOTE}. Nessuna carta per la prova, nessun vincolo.
             </p>
           </div>
@@ -124,7 +121,7 @@ export default async function CarmagnolaPage() {
 
         {local.length > 0 ? (
           <section>
-            <h2 className="text-2xl font-medium sm:text-3xl">Già con Fidelity a Carmagnola</h2>
+            <h2 className="title-section">Già con Fidelity a Carmagnola</h2>
             <p className="mt-1 text-muted">Le attività della città dove si raccolgono già timbri e premi nel telefono.</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {local.map((entry) => (
@@ -138,7 +135,7 @@ export default async function CarmagnolaPage() {
         ) : null}
 
         <section>
-          <h2 className="text-2xl font-medium sm:text-3xl">Per le attività della città</h2>
+          <h2 className="title-section">Per le attività della città</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {businesses.map((item) => (
               <div key={item.title} className="panel">
@@ -164,7 +161,7 @@ export default async function CarmagnolaPage() {
 
         <section className="grid items-start gap-6 lg:grid-cols-2">
           <div className="panel">
-            <h2 className="text-2xl font-medium">Come si parte</h2>
+            <h2 className="text-2xl font-semibold">Come si parte</h2>
             <ol className="mt-4 space-y-3 text-sm">
               {[
                 "Crei l'account e configuri la tessera: logo, colori, premio. Pochi minuti, o la facciamo insieme.",
@@ -182,8 +179,8 @@ export default async function CarmagnolaPage() {
             </ol>
           </div>
           <div className="panel text-center">
-            <p className="text-sm font-medium uppercase tracking-widest text-muted">Tutto incluso</p>
-            <p className="mt-2 text-5xl font-medium">
+            <h2 className="text-xl font-bold">Un solo prezzo, tutto incluso</h2>
+            <p className="mt-2 text-5xl font-bold tracking-tight">
               {PRICE_LABEL}
               <span className="text-lg font-normal text-muted"> / mese</span>
             </p>
@@ -205,7 +202,7 @@ export default async function CarmagnolaPage() {
         <section className="rounded-3xl border border-line bg-white p-6 sm:p-10">
           <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
             <div>
-              <h2 className="text-2xl font-medium sm:text-3xl">Parliamone di persona</h2>
+              <h2 className="title-section">Parliamone di persona</h2>
               <p className="mt-2 text-muted">
                 Hai un&apos;attività a Carmagnola o nei dintorni? Chiamaci o scrivici: ti mostriamo come funziona e la
                 prepariamo insieme.

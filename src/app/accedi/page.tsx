@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/accedi">) 
           <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-cta">
             <Store className="size-4" /> Area negozi
           </p>
-          <h1 className="mt-2 mb-6 text-3xl font-medium">Accedi al pannello del tuo negozio</h1>
+          <h1 className="mt-2 mb-6 text-3xl font-bold tracking-tight">Accedi al pannello del tuo negozio</h1>
           <AuthForm mode="login" redirectTo={target} />
         </div>
         <aside className="h-fit rounded-2xl border border-dashed border-line p-5 text-sm">

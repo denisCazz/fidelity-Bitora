@@ -424,7 +424,7 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="panel space-y-4">
-      <h2 className="text-lg font-medium">{title}</h2>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
   );

@@ -24,7 +24,7 @@ export default async function CustomersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-medium">Clienti</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Clienti</h1>
         <p className="mt-1 text-muted">
           Per timbrare in cassa inquadra il QR sulla tessera del cliente con la fotocamera del telefono (dopo aver fatto
           l&apos;accesso qui).
