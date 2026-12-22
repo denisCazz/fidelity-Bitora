@@ -66,6 +66,11 @@ export default function CookiePage() {
           <strong>Protezione anti-bot</strong>: se attiva, la verifica Cloudflare Turnstile sui moduli usa dati tecnici solo per
           distinguere le persone dai programmi automatici.
         </li>
+        <li>
+          <strong>Mappa nel pannello del negozio</strong>: quando il titolare cerca la posizione del negozio, l&apos;indirizzo
+          del negozio viene inviato a OpenStreetMap; aprendo la mappa, il suo browser ne scarica le immagini da OpenStreetMap,
+          che riceve l&apos;indirizzo IP. I clienti e i loro dati non sono coinvolti.
+        </li>
       </ul>
 
       <h2>Come gestirli</h2>

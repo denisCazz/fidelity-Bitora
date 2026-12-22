@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ImageUp, Plus, Rocket, Save, Trash2 } from "lucide-react";
 import { CardPreview } from "@/components/card-preview";
+import { LocationPicker } from "@/components/location-picker";
 import {
   MAX_CUSTOM_FIELDS,
   MAX_FRONT_FIELDS,
@@ -279,7 +280,7 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
         <Section title="Contatti e posizione">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Indirizzo">
-              <input className="input" value={design.address} maxLength={160} onChange={(e) => update("address", e.target.value)} />
+              <input className="input" value={design.address} maxLength={160} placeholder="Via, numero civico, comune" onChange={(e) => update("address", e.target.value)} />
             </Field>
             <Field label="Telefono">
               <input className="input" value={design.phone} maxLength={40} onChange={(e) => update("phone", e.target.value)} />
@@ -290,16 +291,16 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
             <Field label="Instagram">
               <input className="input" value={design.instagram} maxLength={60} placeholder="@nomeprofilo" onChange={(e) => update("instagram", e.target.value)} />
             </Field>
-            <Field label="Latitudine (facoltativa)">
-              <input className="input" inputMode="decimal" value={design.latitude ?? ""} onChange={(e) => update("latitude", parseCoord(e.target.value))} />
-            </Field>
-            <Field label="Longitudine (facoltativa)">
-              <input className="input" inputMode="decimal" value={design.longitude ?? ""} onChange={(e) => update("longitude", parseCoord(e.target.value))} />
-            </Field>
           </div>
-          <p className="text-xs text-muted">
-            Con le coordinate la tessera compare sul blocco schermo quando il cliente è vicino al negozio.
-          </p>
+          <LocationPicker
+            address={design.address}
+            latitude={design.latitude}
+            longitude={design.longitude}
+            onChange={(latitude, longitude) => {
+              setDesign((current) => ({ ...current, latitude, longitude }));
+              setDirty(true);
+            }}
+          />
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={design.listed} onChange={(e) => update("listed", e.target.checked)} />
             <span>
@@ -418,13 +419,6 @@ export function CardEditor({ businessId, initialName, initialDesign, initialHasL
       </aside>
     </div>
   );
-}
-
-function parseCoord(value: string) {
-  const trimmed = value.trim().replace(",", ".");
-  if (!trimmed) return null;
-  const n = Number(trimmed);
-  return Number.isFinite(n) ? n : null;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
