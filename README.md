@@ -93,4 +93,5 @@ in `WALLET.md` (Apple e Google). `APP_URL` deve essere l'URL https pubblico: è 
 ## Stack
 
 Next.js 16 (App Router), React 19, Tailwind 4, Drizzle ORM + MySQL, passkit-generator (Apple
-Wallet), Google Wallet REST API, Resend, Cloudflare Turnstile.
+Wallet), Google Wallet REST API, Resend, Cloudflare Turnstile, Leaflet con OpenStreetMap e Nominatim
+(posizione del negozio dall'indirizzo, `src/lib/geocode.ts`; nessuna chiave).
