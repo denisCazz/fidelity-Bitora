@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Wordmark } from "@/components/wordmark";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -125,9 +126,7 @@ export function DashboardShell({
       {/* Computer: barra laterale */}
       <aside className="no-print sticky top-0 hidden h-dvh flex-col gap-5 border-r border-line bg-white p-4 lg:flex">
         <Link href="/dashboard" className="flex items-center gap-2 px-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/bitora-mark.png" alt="Bitora" className="h-7 w-auto" />
-          <span className="text-lg font-medium">Fidelity</span>
+          <Wordmark />
         </Link>
         {shops.length > 0 ? shopPicker : null}
         <nav className="flex-1 space-y-1">
@@ -155,8 +154,7 @@ export function DashboardShell({
 
       {/* Telefono: barra in alto con il negozio */}
       <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur lg:hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/bitora-mark.png" alt="Bitora" className="h-6 w-auto" />
+        <Wordmark className="text-xl" />
         <button type="button" onClick={() => setMoreOpen(true)} className="flex min-w-0 flex-1 items-center gap-1.5 text-left">
           <Store className="size-4 shrink-0 text-muted" />
           <span className="truncate text-sm font-medium">{active?.name ?? "Fidelity"}</span>

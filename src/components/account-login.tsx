@@ -31,11 +31,14 @@ export function AccountLogin({
   captchaSiteKey,
   join,
   accent = "#0369a1",
+  intent = "login",
 }: {
   formToken: string;
   captchaSiteKey: string;
   join?: JoinTarget;
   accent?: string;
+  /** «signup» cambia solo i testi: il percorso è lo stesso. */
+  intent?: "login" | "signup";
 }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("email");
@@ -124,9 +127,9 @@ export function AccountLogin({
       {step === "email" ? (
         <form onSubmit={sendCode} className="space-y-4">
           <div>
-            <h2 className="text-xl font-semibold">{join ? "Ottieni o apri la tua tessera" : "Accedi alle tue tessere"}</h2>
+            <h2 className="text-xl font-semibold">{join ? "Ottieni o apri la tua tessera" : intent === "signup" ? "Parti dalla tua email" : "Accedi alle tue tessere"}</h2>
             <p className="text-sm text-muted">
-              Inserisci la tua email: ti mandiamo un codice per accedere, niente password. Con la stessa email ritrovi le
+              Inserisci la tua email: ti mandiamo un codice, niente password. Con la stessa email ritrovi le
               tessere di tutti i negozi Bitora.
             </p>
           </div>

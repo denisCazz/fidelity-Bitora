@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Store, UserRound } from "lucide-react";
+import { AccessSwitch } from "@/components/access-switch";
 import { AuthForm } from "@/components/auth-form";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { currentUserId } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Accesso negozi",
+  title: "Accesso aziende",
   description: "Accedi al pannello del tuo negozio per dare timbri, vedere i clienti e configurare la tessera fedeltà.",
   alternates: { canonical: "/accedi" },
 };
@@ -20,23 +19,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/accedi">) 
   if (await currentUserId()) redirect(target);
   return (
     <>
-      <PublicHeader current="negozi" />
-      <main className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-[1fr_18rem]">
+      <PublicHeader />
+      <main className="mx-auto max-w-md space-y-6 px-4 py-10 sm:py-14">
+        <AccessSwitch mode="login" active="azienda" />
         <div>
-          <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-cta">
-            <Store className="size-4" /> Area negozi
-          </p>
-          <h1 className="mt-2 mb-6 text-3xl font-bold tracking-tight">Accedi al pannello del tuo negozio</h1>
-          <AuthForm mode="login" redirectTo={target} />
+          <h1 className="title-section">Entra nel pannello</h1>
+          <p className="mt-2 text-muted">Per titolari e staff: timbri, clienti e tessera del tuo negozio.</p>
         </div>
-        <aside className="h-fit rounded-2xl border border-dashed border-line p-5 text-sm">
-          <UserRound className="size-6 text-muted" />
-          <p className="mt-2 font-medium">Sei un cliente?</p>
-          <p className="mt-1 text-muted">Le tue tessere sono nell&apos;area clienti: si entra con un codice via email, senza password.</p>
-          <Link href="/tessere" className="mt-3 inline-block text-cta underline">
-            Vai all&apos;area clienti
-          </Link>
-        </aside>
+        <AuthForm mode="login" redirectTo={target} />
       </main>
       <LegalFooter />
     </>
