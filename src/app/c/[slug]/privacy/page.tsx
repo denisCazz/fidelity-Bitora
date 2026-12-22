@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LegalPage } from "@/components/legal-page";
+import { taxIdLabel } from "@/lib/tax-id";
 import { getBusinessBySlug } from "@/lib/business";
 import { COMPANY, isLegalComplete } from "@/lib/legal";
 
@@ -35,7 +36,7 @@ export default async function BusinessPrivacyPage({ params }: PageProps<"/c/[slu
       <h2>1. Titolare del trattamento</h2>
       {legal ? (
         <p>
-          {legal.legalName}, P.IVA {legal.vatNumber}, {legal.address}. Contatto: <a href={`mailto:${legal.email}`}>{legal.email}</a>.
+          {legal.legalName}, {taxIdLabel(legal.vatNumber)} {legal.vatNumber}, {legal.address}. Contatto: <a href={`mailto:${legal.email}`}>{legal.email}</a>.
         </p>
       ) : (
         <p>{business.name}. I dati legali completi sono in aggiornamento: per richieste scrivi a {COMPANY.privacyEmail}, che le inoltra al negozio.</p>

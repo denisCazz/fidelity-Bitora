@@ -5,6 +5,7 @@ import { TRIAL_DAYS } from "@/lib/billing";
 import { defaultDesign } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
 import { businesses, businessMembers } from "@/lib/db/schema";
+import type { BusinessLegal } from "@/lib/legal";
 
 export async function withUserSession(response: NextResponse, userId: string, activeBusinessId?: string) {
   response.cookies.set(USER_COOKIE, await createUserToken(userId), cookieOptions(30));
@@ -18,7 +19,7 @@ export function setActiveBusiness(response: NextResponse, businessId: string) {
 }
 
 /** Nuovo negozio in bozza con l'utente come titolare. */
-export async function createBusinessFor(userId: string, name: string) {
+export async function createBusinessFor(userId: string, name: string, legal: BusinessLegal | null = null) {
   const id = crypto.randomUUID();
   const db = getDb();
   await db.transaction(async (tx) => {
@@ -27,6 +28,7 @@ export async function createBusinessFor(userId: string, name: string) {
       slug: await uniqueSlug(name),
       name,
       design: defaultDesign(name),
+      legal,
       subscriptionStatus: "trialing",
       trialEndsAt: new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000),
     });

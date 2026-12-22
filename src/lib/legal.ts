@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TaxCheck } from "@/lib/tax-check";
 
 /**
  * Dati legali della piattaforma e del singolo negozio.
@@ -45,7 +46,10 @@ export const businessLegalSchema = z.object({
   address: text(200).min(5),
   email: text(160).pipe(z.email()),
 });
-export type BusinessLegal = z.infer<typeof businessLegalSchema>;
+export type BusinessLegal = z.infer<typeof businessLegalSchema> & {
+  /** Esito della verifica del numero, scritto solo dal server. */
+  taxCheck?: TaxCheck;
+};
 
 export function isLegalComplete(legal: BusinessLegal | null | undefined): legal is BusinessLegal {
   return businessLegalSchema.safeParse(legal ?? {}).success;
