@@ -4,26 +4,26 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { PhoneFrame, SCENES } from "@/components/phone-scenes";
-import { TRADES } from "@/lib/trades";
+import { useTrade } from "@/components/trade-context";
+import { TRADES, type Trade } from "@/lib/trades";
 
 const SCENE_MS = 3_600;
 
 /** Apertura della home: «Se avessi un…» con il telefono che mostra il percorso del cliente. */
 export function TradeHero({ trialDays }: { trialDays: number }) {
-  const [tradeIndex, setTradeIndex] = useState(0);
+  const { trade, setTrade } = useTrade();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const trade = TRADES[tradeIndex];
   const { Scene } = SCENES[step];
 
   useEffect(() => {
     if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setTimeout(() => setStep((step + 1) % SCENES.length), SCENE_MS);
     return () => clearTimeout(timer);
-  }, [playing, step, tradeIndex]);
+  }, [playing, step, trade]);
 
-  function pickTrade(index: number) {
-    setTradeIndex(index);
+  function pickTrade(next: Trade) {
+    setTrade(next);
     setStep(0);
   }
 
@@ -33,14 +33,14 @@ export function TradeHero({ trialDays }: { trialDays: number }) {
         <div>
           <h1 className="title-hero min-h-[3em]">Se avessi {trade.phrase}, i clienti li farei tornare così.</h1>
           <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Scegli la tua attività">
-            {TRADES.map((item, index) => (
+            {TRADES.map((item) => (
               <button
                 key={item.key}
                 type="button"
-                aria-pressed={index === tradeIndex}
-                onClick={() => pickTrade(index)}
+                aria-pressed={item.key === trade.key}
+                onClick={() => pickTrade(item)}
                 className="rounded-full border-2 border-current px-4 py-2 text-sm font-semibold"
-                style={index === tradeIndex ? { background: trade.ink, borderColor: trade.ink, color: "#fff" } : undefined}
+                style={item.key === trade.key ? { background: trade.ink, borderColor: trade.ink, color: "#fff" } : undefined}
               >
                 {item.label}
               </button>
