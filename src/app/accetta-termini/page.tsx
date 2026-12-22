@@ -22,7 +22,7 @@ export default async function AcceptTermsPage({ searchParams }: PageProps<"/acce
       <SiteHeader />
       <main className="mx-auto max-w-lg space-y-6 px-4 py-14">
         <div>
-          <h1 className="text-3xl font-medium">Prima di continuare</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Prima di continuare</h1>
           <p className="mt-2 text-muted">
             Abbiamo pubblicato i Termini di servizio, l&apos;Accordo sul trattamento dei dati dei tuoi clienti e
             l&apos;Informativa privacy. In sintesi: prova gratuita, abbonamento mensile disdicibile quando vuoi, i dati dei

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { OgCard } from "@/components/og-card";
 import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
-import { defaultDesign } from "@/lib/card-design";
+import { TRADES } from "@/lib/trades";
 import { loadFonts } from "@/lib/wallet/images";
 
 export const alt = "Fidelity by Bitora: la tessera fedeltà digitale per il tuo negozio";
@@ -10,16 +10,7 @@ export const contentType = "image/png";
 
 /** Anteprima social del sito (Open Graph e Twitter). */
 export default async function Image() {
-  const design = {
-    ...defaultDesign("Sartoria Kristina"),
-    backgroundColor: "#fafaf9",
-    foregroundColor: "#1c1917",
-    labelColor: "#4a646c",
-    accentColor: "#4a646c",
-    stampIcon: "scissors" as const,
-    goal: 8,
-    reward: "un orlo in omaggio",
-  };
+  const { design, ground, ink } = TRADES[0];
   return new ImageResponse(
     (
       <div
@@ -30,23 +21,22 @@ export default async function Image() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "0 80px",
-          background: "radial-gradient(circle at 85% 15%, #0c4a6e 0%, #0f172a 55%)",
-          color: "white",
+          background: ground,
+          color: ink,
           fontFamily: "Outfit",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 600 }}>
-          <div style={{ display: "flex", fontSize: 26, color: "#7dd3fc", letterSpacing: 4 }}>FIDELITY BY BITORA</div>
-          <div style={{ display: "flex", fontSize: 64, fontWeight: 500, lineHeight: 1.08, marginTop: 18 }}>
-            La tessera fedeltà nel telefono dei tuoi clienti
+          <div style={{ display: "flex", fontSize: 68, fontWeight: 500, lineHeight: 1.04, letterSpacing: -2 }}>
+            Se avessi un negozio, i clienti li farei tornare così.
           </div>
-          <div style={{ display: "flex", fontSize: 30, color: "#cbd5e1", marginTop: 26 }}>
-            {`${TRIAL_DAYS} giorni gratis · poi ${PRICE_LABEL} al mese`}
+          <div style={{ display: "flex", fontSize: 30, marginTop: 28 }}>
+            {`La tessera fedeltà nel telefono. ${TRIAL_DAYS} giorni gratis, poi ${PRICE_LABEL} al mese.`}
           </div>
-          <div style={{ display: "flex", fontSize: 26, color: "#7dd3fc", marginTop: 34 }}>fidelity.bitora.it</div>
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 500, marginTop: 30 }}>fidelity.bitora.it</div>
         </div>
         <div style={{ display: "flex", transform: "rotate(-4deg)" }}>
-          <OgCard design={design} logo={null} stamps={5} name="Giulia" width={420} />
+          <OgCard design={design} logo={null} stamps={5} name="Giulia Neri" width={420} />
         </div>
       </div>
     ),

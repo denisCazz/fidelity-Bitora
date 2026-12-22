@@ -10,7 +10,7 @@ export default async function AdminCustomersPage({ searchParams }: PageProps<"/a
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-medium">Clienti</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Clienti</h1>
           <p className="mt-1 text-muted">{rows.length}{rows.length === 500 ? "+" : ""} account cliente{query ? ` per «${query}»` : ""}.</p>
         </div>
         <form className="relative w-full sm:w-80">

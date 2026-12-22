@@ -81,7 +81,7 @@ export default async function BusinessLandingPage({ params }: PageProps<"/c/[slu
       design={design}
       header={
         <header className="pb-4 text-center">
-          <h1 className="text-3xl font-medium">{business.name}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{business.name}</h1>
           {design.tagline ? <p className="mt-2 opacity-85">{design.tagline}</p> : null}
         </header>
       }

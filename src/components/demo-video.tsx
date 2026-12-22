@@ -6,7 +6,7 @@ export function DemoVideo({ title = "Guarda come funziona", text }: { title?: st
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-2xl font-medium sm:text-3xl">{title}</h2>
+        <h2 className="title-section">{title}</h2>
         <p className="mt-1 text-muted">
           {text ?? "36 secondi, con audio: il cliente inquadra il QR, riceve la tessera, in cassa si dà il timbro."}
         </p>

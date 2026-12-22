@@ -47,7 +47,7 @@ export function TeamManager({ members, invites }: { members: Member[]; invites: 
   return (
     <div className="space-y-6">
       <section className="panel">
-        <h2 className="text-xl font-medium">Persone</h2>
+        <h2 className="text-xl font-semibold">Persone</h2>
         <ul className="mt-3 divide-y divide-line">
           {members.map((member) => (
             <li key={member.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -99,7 +99,7 @@ export function TeamManager({ members, invites }: { members: Member[]; invites: 
       </section>
 
       <section className="panel">
-        <h2 className="text-xl font-medium">Aggiungi una persona</h2>
+        <h2 className="text-xl font-semibold">Aggiungi una persona</h2>
         <p className="mt-1 text-sm text-muted">
           <strong>Titolare</strong>: configura la tessera, il QR, i messaggi e lo staff. <strong>Cassa</strong>: vede i clienti, dà
           timbri e premi.

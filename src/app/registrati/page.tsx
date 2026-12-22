@@ -23,7 +23,7 @@ export default async function RegisterPage() {
       <main className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-[1fr_18rem]">
         <div>
           <p className="text-sm font-medium uppercase tracking-widest text-cta">Area negozi</p>
-          <h1 className="mt-2 text-3xl font-medium">Crea la tessera della tua attività</h1>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight">Crea la tessera della tua attività</h1>
           <p className="mt-2 mb-6 text-muted">Dopo la registrazione configuri grafica e regole, poi stampi il QR.</p>
           <AuthForm mode="register" formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} />
         </div>

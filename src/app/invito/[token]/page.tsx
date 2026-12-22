@@ -20,7 +20,7 @@ export default async function InvitePage({ params }: PageProps<"/invito/[token]"
       <main className="mx-auto max-w-md px-4 py-14">
         {invite ? (
           <>
-            <h1 className="text-3xl font-medium">{invite.businessName}</h1>
+            <h1 className="text-3xl font-bold tracking-tight">{invite.businessName}</h1>
             <p className="mt-2 mb-6 text-muted">
               Sei stato invitato {invite.role === "owner" ? "come titolare" : "come staff di cassa"}.
             </p>

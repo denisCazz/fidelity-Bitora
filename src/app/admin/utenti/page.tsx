@@ -6,7 +6,7 @@ export default async function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-medium">Utenti dei negozi</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Utenti dei negozi</h1>
         <p className="mt-1 text-muted">Titolari e staff che accedono ai pannelli ({rows.length}).</p>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-line bg-white">

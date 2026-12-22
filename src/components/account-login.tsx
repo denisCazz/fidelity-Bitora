@@ -124,7 +124,7 @@ export function AccountLogin({
       {step === "email" ? (
         <form onSubmit={sendCode} className="space-y-4">
           <div>
-            <h2 className="text-xl font-medium">{join ? "Ottieni o apri la tua tessera" : "Accedi alle tue tessere"}</h2>
+            <h2 className="text-xl font-semibold">{join ? "Ottieni o apri la tua tessera" : "Accedi alle tue tessere"}</h2>
             <p className="text-sm text-muted">
               Inserisci la tua email: ti mandiamo un codice per accedere, niente password. Con la stessa email ritrovi le
               tessere di tutti i negozi Bitora.
@@ -143,7 +143,7 @@ export function AccountLogin({
       {step === "code" ? (
         <form onSubmit={verify} className="space-y-4">
           <div>
-            <h2 className="text-xl font-medium">Inserisci il codice</h2>
+            <h2 className="text-xl font-semibold">Inserisci il codice</h2>
             <p className="text-sm text-muted">L&apos;abbiamo mandato a {email}. Controlla anche lo spam.</p>
           </div>
           <input
@@ -169,7 +169,7 @@ export function AccountLogin({
       {step === "profile" ? (
         <form onSubmit={register} className="space-y-4">
           <div>
-            <h2 className="text-xl font-medium">Crea il tuo account</h2>
+            <h2 className="text-xl font-semibold">Crea il tuo account</h2>
             <p className="text-sm text-muted">Lo usi per tutte le tessere: i dati non vanno reinseriti nei prossimi negozi.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

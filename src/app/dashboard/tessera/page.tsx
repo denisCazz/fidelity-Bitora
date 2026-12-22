@@ -14,7 +14,7 @@ export default async function CardDesignPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-medium">La tua tessera</h1>
+        <h1 className="text-3xl font-bold tracking-tight">La tua tessera</h1>
         <p className="mt-1 text-muted">Personalizza grafica, regole e campi. A destra vedi l&apos;anteprima in tempo reale.</p>
       </div>
       <CardEditor

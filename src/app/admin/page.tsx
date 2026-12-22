@@ -38,7 +38,7 @@ export default async function AdminOverview() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-medium">Panoramica piattaforma</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Panoramica piattaforma</h1>
 
       <section className="panel flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <span className="font-medium">Stripe</span>

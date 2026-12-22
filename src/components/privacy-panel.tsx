@@ -54,7 +54,7 @@ export function PrivacyPanel({ items }: { items: Item[] }) {
       <div className="flex items-start gap-3">
         <ShieldCheck className="mt-0.5 size-6 shrink-0 text-cta" />
         <div>
-          <h2 className="text-lg font-medium">Privacy e dati</h2>
+          <h2 className="text-lg font-semibold">Privacy e dati</h2>
           <p className="text-sm text-muted">
             Decidi tu: novità per ogni negozio, uscita da un negozio, copia dei tuoi dati e cancellazione dell&apos;account.
           </p>

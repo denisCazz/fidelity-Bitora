@@ -33,7 +33,7 @@ export default async function TeamPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-3xl font-medium">Staff di {business.name}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Staff di {business.name}</h1>
         <p className="mt-1 text-muted">Chi può accedere al pannello di questo negozio. Ognuno usa il proprio account.</p>
       </div>
       <TeamManager

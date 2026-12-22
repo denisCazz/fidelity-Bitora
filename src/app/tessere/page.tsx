@@ -40,7 +40,7 @@ export default async function MyCardsPage({ searchParams }: PageProps<"/tessere"
           ) : null}
           <div>
             <p className="text-sm font-medium uppercase tracking-widest text-cta">Area clienti</p>
-            <h1 className="mt-2 text-3xl font-medium">Le mie tessere</h1>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">Le mie tessere</h1>
             <p className="mt-1 text-muted">Tutte le tue tessere fedeltà dei negozi Bitora, in un posto solo.</p>
           </div>
           <AccountLogin formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} />
@@ -79,7 +79,7 @@ export default async function MyCardsPage({ searchParams }: PageProps<"/tessere"
       </SiteHeader>
       <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
         <div>
-          <h1 className="text-3xl font-medium">Ciao {customer.firstName}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Ciao {customer.firstName}</h1>
           <p className="mt-1 text-muted">
             {rows.length === 0
               ? "Non hai ancora tessere: inquadra il QR in un negozio Bitora per aggiungerne una."

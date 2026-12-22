@@ -40,7 +40,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-3xl font-medium">Abbonamento e dati</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Abbonamento e dati</h1>
         <p className="mt-1 text-muted">
           {TRIAL_DAYS} giorni di prova gratuita, poi {plans.monthly.label} al mese o {plans.yearly.label} all&apos;anno ({VAT_NOTE}).
           Nessun vincolo: disdici quando vuoi.
@@ -96,7 +96,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
 
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">{canSubscribe ? "Scegli il piano" : "Piani"}</h2>
+        <h2 className="text-lg font-semibold">{canSubscribe ? "Scegli il piano" : "Piani"}</h2>
         {locked ? (
           <p className="rounded-xl bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
             Ti sei registrato prima dell&apos;aumento: per te il prezzo resta {plans.monthly.label} al mese, o{" "}
@@ -144,7 +144,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
       </section>
 
       <section className="panel space-y-2 text-sm">
-        <h2 className="text-lg font-medium">Come funziona la disdetta</h2>
+        <h2 className="text-lg font-semibold">Come funziona la disdetta</h2>
         <ul className="list-disc space-y-1 pl-5 text-slate-700">
           <li>Si disdice da qui, con un clic, in qualsiasi momento. Nessuna penale e nessun vincolo di durata.</li>
           <li>Il negozio resta attivo fino alla fine del periodo già pagato, mese o anno (o della prova); poi non ci sono altri addebiti.</li>
@@ -160,7 +160,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
 
       {isOwner ? (
         <section className="panel space-y-3">
-          <h2 className="text-lg font-medium">I dati dei tuoi clienti</h2>
+          <h2 className="text-lg font-semibold">I dati dei tuoi clienti</h2>
           <p className="text-sm text-muted">
             Sei il titolare del trattamento dei dati dei tuoi clienti; Bitora li tratta per tuo conto come responsabile.
             Ai clienti mostriamo la <Link href={`/c/${business.slug}/privacy`} className="text-cta underline">tua informativa</Link>,
@@ -181,7 +181,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
       ) : null}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium">Cancellazione</h2>
+        <h2 className="text-lg font-semibold">Cancellazione</h2>
         <DangerZone businessName={business.name} isOwner={isOwner} />
       </section>
     </div>

@@ -1,77 +1,28 @@
 import Link from "next/link";
-import { BarChart3, BellRing, Check, Gift, Layers, Megaphone, RefreshCcw, Smartphone, Store, UserRound } from "lucide-react";
-import { CardPreview } from "@/components/card-preview";
+import { ClientStory } from "@/components/client-story";
 import { DemoVideo } from "@/components/demo-video";
 import { JsonLd } from "@/components/json-ld";
-import { appUrl } from "@/lib/config";
-import { SITE_DESCRIPTION, SITE_NAME, graph, organizationLd, softwareLd } from "@/lib/seo";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
+import { QrCode } from "@/components/qr-code";
+import { TradeHero } from "@/components/trade-hero";
 import { PRICE_LABEL, TRIAL_DAYS, YEARLY_LABEL } from "@/lib/billing";
-import { defaultDesign, type CardDesign } from "@/lib/card-design";
+import { appUrl } from "@/lib/config";
+import { SITE_DESCRIPTION, SITE_NAME, graph, organizationLd, softwareLd } from "@/lib/seo";
+import { TRADES } from "@/lib/trades";
 
-const benefits = [
-  {
-    icon: Gift,
-    title: "Premi pensati per la tua attività",
-    text: "Scegli tu quanti timbri servono e cosa regalare: un caffè, una piega, uno sconto. Con il tuo nome, il tuo logo e i tuoi colori.",
-  },
-  {
-    icon: BellRing,
-    title: "Clienti coinvolti in automatico",
-    text: "A ogni timbro la tessera si aggiorna nel telefono e arriva una notifica. Quando il premio è pronto, il cliente lo sa subito.",
-  },
-  {
-    icon: Megaphone,
-    title: "Promozioni in pochi clic",
-    text: "Un posto libero oggi, la novità del mese, un'offerta per il weekend: scrivi il messaggio e arriva a chi ha scelto di riceverlo.",
-  },
+const steps = [
+  { title: "Crei la tessera", text: "Logo, colori, premio e numero di timbri, con l'anteprima davanti. Bastano pochi minuti." },
+  { title: "Appendi il QR", text: "Stampi il poster già pronto e lo metti alla cassa o in vetrina." },
+  { title: "Dai i timbri", text: "Inquadri la tessera del cliente con il tuo telefono. Funziona con la cassa e il POS che hai già." },
 ];
 
-const forShop = [
-  "Crei la tessera dal pannello in pochi minuti, con anteprima dal vivo",
-  "Stampi il poster con il QR e lo appendi vicino alla cassa",
-  "Dai i timbri dal telefono e vedi crescere i clienti che tornano",
+const included = [
+  "Clienti e tessere illimitati",
+  "Notifiche incluse, senza costi per messaggio",
+  "I dati dei clienti restano tuoi",
+  "Accesso per lo staff, senza toccare le impostazioni",
 ];
-const forCustomers = [
-  "Inquadrano il QR con la fotocamera, senza scaricare app",
-  "Lasciano la loro email e hanno subito la tessera, anche in Apple Wallet",
-  "A ogni visita mostrano la tessera e raccolgono i timbri fino al premio",
-];
-
-const growth = [
-  {
-    icon: RefreshCcw,
-    title: "Il marketing che lavora da solo",
-    text: "Chi non passa da un po' riceve un invito a tornare, e il giorno del compleanno i tuoi auguri, anche con un timbro in regalo.",
-  },
-  {
-    icon: BarChart3,
-    title: "Conosci i tuoi clienti",
-    text: "Iscritti, visite degli ultimi 30 giorni e premi da ritirare a colpo d'occhio. Esporti tutto in CSV quando vuoi.",
-  },
-  {
-    icon: Smartphone,
-    title: "Nessuna app, nessun dispositivo",
-    text: "Funziona con la cassa e il POS che hai già: basta un telefono per dare i timbri. Ai clienti non serve scaricare nulla.",
-  },
-  {
-    icon: Layers,
-    title: "Fatti scoprire",
-    text: "La tua attività compare nell'elenco pubblico dei negozi aderenti, e con un solo account i clienti ritrovano tutte le loro tessere.",
-  },
-];
-
-const bar: CardDesign = {
-  ...defaultDesign("Bar Centrale"),
-  backgroundColor: "#3b2a20",
-  foregroundColor: "#fdf6ec",
-  labelColor: "#e8c39e",
-  accentColor: "#c08552",
-  stampIcon: "coffee",
-  reward: "un caffè omaggio",
-};
-const salon: CardDesign = { ...defaultDesign("Studio Luca"), reward: "una piega omaggio", stampIcon: "scissors" };
 
 function homeLd() {
   const base = appUrl();
@@ -98,139 +49,67 @@ export const metadata = {
 };
 
 export default function Home() {
+  const poster = TRADES[0];
   return (
     <>
       <JsonLd data={homeLd()} />
       <PublicHeader />
+      <TradeHero trialDays={TRIAL_DAYS} />
 
-      <section className="relative overflow-hidden bg-[radial-gradient(80%_60%_at_80%_10%,#bae6fd_0%,transparent_60%),radial-gradient(60%_50%_at_0%_100%,#e0f2fe_0%,transparent_70%)]">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+      <main className="mx-auto max-w-6xl space-y-24 px-4 py-20">
+        <ClientStory />
+
+        <section className="grid items-center gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+          <div className="mx-auto flex w-full max-w-[300px] -rotate-2 flex-col items-center gap-5 rounded-lg px-7 py-9 text-center shadow-2xl" style={{ background: poster.ground, color: poster.ink }}>
+            <p className="text-xl font-bold">{poster.design.title}</p>
+            <p className="text-2xl leading-tight font-bold">Inquadra il QR e ottieni la tua tessera</p>
+            <div className="rounded-xl bg-white p-4">
+              <QrCode value={appUrl()} className="size-40" />
+            </div>
+            <p className="font-medium">Con {poster.design.goal} timbri ricevi {poster.design.reward}</p>
+          </div>
           <div>
-            <p className="text-sm font-medium uppercase tracking-widest text-cta">Fidelity by Bitora</p>
-            <h1 className="mt-3 text-4xl leading-[1.1] font-medium tracking-tight sm:text-6xl">
-              Fai tornare chi entra per la prima volta.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-600">
-              La tessera fedeltà digitale con il nome e il logo della tua attività: timbri, premi e notifiche direttamente nel
-              telefono dei clienti. Pronta in pochi minuti, senza app da scaricare e senza dispositivi da comprare.
+            <h2 className="title-section">A te restano tre cose da fare.</h2>
+            <ol className="mt-8 space-y-6">
+              {steps.map((step, index) => (
+                <li key={step.title} className="grid grid-cols-[3rem_1fr] items-start">
+                  <span className="text-4xl leading-none font-bold text-cta">{index + 1}</span>
+                  <div>
+                    <h3 className="text-xl font-bold">{step.title}</h3>
+                    <p className="mt-1 max-w-md text-slate-600">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <DemoVideo title="Dal QR al timbro, passo per passo" text="36 secondi, con audio. L'esempio è la Sartoria Kristina di Carmagnola." />
+      </main>
+
+      <section className="bg-brand text-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+          <div>
+            <h2 className="title-section">Provala {TRIAL_DAYS} giorni. Poi costa {PRICE_LABEL} al mese.</h2>
+            <p className="mt-4 max-w-lg text-lg text-slate-300">
+              IVA inclusa, per negozio. Oppure {YEARLY_LABEL} all&apos;anno, con 2 mesi gratis. Disdici quando vuoi dal pannello.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/registrati" className="btn btn-primary">
-                Prova {TRIAL_DAYS} giorni gratis
+              <Link href="/registrati" className="btn btn-lg bg-white text-brand">
+                Crea la tua tessera
               </Link>
-              <Link href="/tessere" className="btn btn-ghost">
-                Sono un cliente
+              <Link href="/negozi" className="btn btn-lg underline underline-offset-4">
+                Fai il conto per la tua attività
               </Link>
             </div>
-            <p className="mt-3 text-sm text-muted">Nessuna carta richiesta per la prova · Disdici quando vuoi</p>
           </div>
-          <div className="relative mx-auto w-full max-w-[300px] pb-16 sm:max-w-[380px] sm:pb-24">
-            <div className="absolute top-14 right-0 w-[88%] rotate-6 opacity-95 sm:-right-10">
-              <CardPreview design={salon} logoUrl={null} stamps={8} customerName="Giulia Neri" />
-            </div>
-            <div className="relative w-[92%] -rotate-2 sm:-rotate-3">
-              <CardPreview design={bar} logoUrl={null} stamps={6} customerName="Mario Rossi" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <main className="mx-auto max-w-6xl space-y-20 px-4 py-16">
-        <section>
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-medium sm:text-3xl">Una tessera che lavora per te</h2>
-            <p className="mt-2 text-muted">
-              Il cartoncino finisce in un cassetto. La tessera nel telefono si fa vedere, ricorda il premio e riporta i clienti
-              in negozio.
-            </p>
-          </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {benefits.map((item) => (
-              <div key={item.title} className="panel">
-                <span className="grid size-10 place-items-center rounded-full bg-cta-soft text-cta">
-                  <item.icon className="size-5" />
-                </span>
-                <p className="mt-3 text-lg font-medium">{item.title}</p>
-                <p className="mt-1 text-sm text-muted">{item.text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6">
-            <Link href="/registrati" className="btn btn-primary">
-              Inizia gratis
-            </Link>
-          </div>
-        </section>
-
-        <DemoVideo />
-
-        <section>
-          <h2 className="text-2xl font-medium sm:text-3xl">Facile per te. Facile per i tuoi clienti.</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {[
-              { icon: Store, title: "Per il negozio", items: forShop },
-              { icon: UserRound, title: "Per i clienti", items: forCustomers },
-            ].map((col) => (
-              <div key={col.title} className="panel">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-full bg-cta-soft text-cta">
-                    <col.icon className="size-5" />
-                  </span>
-                  <p className="text-lg font-medium">{col.title}</p>
-                </div>
-                <ol className="mt-4 space-y-3">
-                  {col.items.map((item, index) => (
-                    <li key={item} className="flex gap-3 text-sm">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-xs text-white">
-                        {index + 1}
-                      </span>
-                      <span className="pt-0.5 text-slate-700">{item}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-3xl bg-brand p-6 text-white sm:p-10">
-          <h2 className="text-2xl font-medium sm:text-3xl">Fai crescere la tua attività</h2>
-          <div className="mt-8 grid gap-8 sm:grid-cols-2">
-            {growth.map((item) => (
-              <div key={item.title}>
-                <item.icon className="size-6 text-sky-300" />
-                <p className="mt-3 text-lg font-medium">{item.title}</p>
-                <p className="mt-1 text-sm text-slate-300">{item.text}</p>
-              </div>
-            ))}
-          </div>
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-200">
-            {["Clienti e tessere illimitati", "Notifiche incluse, senza costi per messaggio", "Dati dei clienti tuoi, GDPR incluso"].map((point) => (
-              <li key={point} className="flex items-center gap-2">
-                <Check className="size-4 text-sky-300" />
-                {point}
-              </li>
+          <ul className="divide-y divide-white/20 border-y border-white/20">
+            {included.map((item) => (
+              <li key={item} className="py-3">{item}</li>
             ))}
           </ul>
-        </section>
-
-        <section className="text-center">
-          <h2 className="text-2xl font-medium sm:text-3xl">
-            {TRIAL_DAYS} giorni gratis, poi {PRICE_LABEL} al mese IVA inclusa
-          </h2>
-          <p className="mt-2 text-muted">
-            Oppure {YEARLY_LABEL} all&apos;anno, con 2 mesi gratis. Crea l&apos;account, personalizza la tessera e stampa il QR.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/registrati" className="btn btn-primary">
-              Inizia gratis
-            </Link>
-            <Link href="/negozi" className="btn btn-ghost">
-              Perché conviene
-            </Link>
-          </div>
-        </section>
-      </main>
+        </div>
+      </section>
       <LegalFooter />
     </>
   );

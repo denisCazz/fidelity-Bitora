@@ -40,7 +40,7 @@ export default async function QrPosterPage() {
       <style>{`@page { size: A4 portrait; margin: 0; } @media print { main { padding: 0 !important; max-width: none !important; } }`}</style>
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-medium">QR da appendere in negozio</h1>
+          <h1 className="text-3xl font-bold tracking-tight">QR da appendere in negozio</h1>
           <p className="mt-1 text-muted">Stampa il poster in A4, oppure scarica solo il QR per i tuoi materiali.</p>
         </div>
         <div className="flex flex-wrap gap-2">
