@@ -42,7 +42,7 @@ export default async function DirectoryPage() {
           })),
         }}
       />
-      <PublicHeader current="clienti" />
+      <PublicHeader />
       <main className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:py-16">
         <div className="max-w-2xl">
           <p className="text-sm font-medium uppercase tracking-widest text-cta">Attività aderenti</p>

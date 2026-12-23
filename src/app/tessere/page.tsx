@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { desc, eq } from "drizzle-orm";
+import { AccessSwitch } from "@/components/access-switch";
 import { AccountLogin } from "@/components/account-login";
 import { BitoraBadge } from "@/components/bitora-badge";
 import { CardTile } from "@/components/card-tile";
@@ -31,23 +32,23 @@ export default async function MyCardsPage({ searchParams }: PageProps<"/tessere"
   if (!customer) {
     return (
       <>
-        <PublicHeader current="clienti" />
-        <main className="mx-auto max-w-md space-y-6 px-4 py-12">
+        <PublicHeader />
+        <main className="mx-auto max-w-md space-y-6 px-4 py-10 sm:py-14">
           {cancellato ? (
             <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
               Il tuo account e tutte le tue tessere sono stati cancellati.
             </p>
           ) : null}
+          <AccessSwitch mode="login" active="cliente" />
           <div>
-            <p className="text-sm font-medium uppercase tracking-widest text-cta">Area clienti</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Le mie tessere</h1>
-            <p className="mt-1 text-muted">Tutte le tue tessere fedeltà dei negozi Bitora, in un posto solo.</p>
+            <h1 className="title-section">Le mie tessere</h1>
+            <p className="mt-2 text-muted">Tutte le tue tessere fedeltà dei negozi Bitora, in un posto solo.</p>
           </div>
           <AccountLogin formToken={issueFormToken()} captchaSiteKey={turnstileSiteKey()} />
           <p className="text-center text-sm text-muted">
-            Hai un negozio?{" "}
-            <Link href="/accedi" className="text-cta underline">
-              Vai all&apos;accesso negozi
+            Prima volta?{" "}
+            <Link href="/registrati?tipo=cliente" className="text-cta underline">
+              Crea il tuo account
             </Link>
           </p>
         </main>

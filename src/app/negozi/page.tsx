@@ -66,7 +66,7 @@ export default function ForBusinessesPage() {
           mainEntity: faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
         })}
       />
-      <PublicHeader current="negozi" />
+      <PublicHeader />
       <section className="bg-[#a8ecc0] text-[#0b3b20]">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
@@ -150,7 +150,7 @@ export default function ForBusinessesPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-md">
+        <section id="prezzo" className="mx-auto max-w-md scroll-mt-24">
           <div className="panel text-center">
             <CreditCard className="mx-auto size-7 text-cta" />
             <h2 className="mt-3 text-xl font-bold">Un solo prezzo, tutto incluso</h2>

@@ -82,7 +82,7 @@ export default async function CarmagnolaPage() {
           priceRange: "€",
         })}
       />
-      <PublicHeader current="negozi" />
+      <PublicHeader />
       <section className="overflow-hidden bg-[#ff9a7a] text-[#4b1006]">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr]">
           <div>
