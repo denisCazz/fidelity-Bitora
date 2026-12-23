@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAdminApi } from "@/lib/admin";
 import { jsonError } from "@/lib/api";
 import { getBusinessById } from "@/lib/business";
+import { deleteBusiness } from "@/lib/business-delete";
 import { getDb } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
 
@@ -36,5 +37,19 @@ export async function PATCH(request: Request, context: RouteContext<"/api/admin/
   if (data.action === "set_trial") update = { subscriptionStatus: "trialing" };
   await getDb().update(businesses).set(update).where(eq(businesses.id, id));
   console.log(`[admin] ${user.email}: ${data.action} su ${business.name}`);
+  return NextResponse.json({ ok: true });
+}
+
+/** Cancella un negozio con tessere e timbri; l'abbonamento Stripe viene chiuso. */
+export async function DELETE(_request: Request, context: RouteContext<"/api/admin/businesses/[id]">) {
+  const { user, denied } = await requireAdminApi();
+  if (denied) return denied;
+  const { id } = await context.params;
+  try {
+    if (!(await deleteBusiness(id, `da admin ${user.id.slice(0, 8)}`))) return jsonError("Negozio non trovato", 404);
+  } catch (error) {
+    console.error("[admin] cancellazione negozio", error);
+    return jsonError("Cancellazione non riuscita: controlla l'abbonamento su Stripe e riprova.", 502);
+  }
   return NextResponse.json({ ok: true });
 }

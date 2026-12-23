@@ -8,7 +8,7 @@ import { AuthForm } from "@/components/auth-form";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
 import { issueFormToken, turnstileSiteKey } from "@/lib/anti-spam";
-import { currentUserId } from "@/lib/auth";
+import { currentUser } from "@/lib/business";
 import { currentCustomer } from "@/lib/customer";
 import { PRICE_LABEL, TRIAL_DAYS, VAT_NOTE, YEARLY_LABEL } from "@/lib/billing";
 
@@ -50,7 +50,7 @@ async function CustomerRegister() {
 }
 
 async function BusinessRegister() {
-  if (await currentUserId()) redirect("/dashboard");
+  if (await currentUser()) redirect("/dashboard");
   return (
     <>
       <PublicHeader />
