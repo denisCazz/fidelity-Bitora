@@ -8,9 +8,11 @@ import { LEGAL_VERSION } from "@/lib/legal";
 import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { createBusinessFor, withUserSession } from "@/lib/staff";
+import { checkTaxId } from "@/lib/tax-check";
 
 const schema = z.object({
   businessName: z.string().trim().min(2).max(120),
+  taxId: z.string().trim().min(1).max(32),
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().toLowerCase().max(255).pipe(z.email()),
   password: z.string().min(8).max(200),
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return jsonError(
-      "Controlla i dati: nome attività, il tuo nome, email valida, password di almeno 8 caratteri e accettazione dei termini.",
+      "Controlla i dati: nome attività, partita IVA o codice fiscale, il tuo nome, email valida, password di almeno 8 caratteri e accettazione dei termini.",
     );
   }
   const data = parsed.data;
@@ -42,6 +44,9 @@ export async function POST(request: Request) {
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, data.email));
   if (existing) return jsonError("Esiste già un account con questa email: accedi e crea il negozio dal pannello.", 409);
 
+  const tax = await checkTaxId(data.taxId);
+  if (!tax.ok) return jsonError(tax.error);
+
   const userId = crypto.randomUUID();
   await db.insert(users).values({
     id: userId,
@@ -51,6 +56,13 @@ export async function POST(request: Request) {
     termsAcceptedAt: new Date(),
     termsVersion: LEGAL_VERSION,
   });
-  const businessId = await createBusinessFor(userId, data.businessName);
+  const businessId = await createBusinessFor(userId, data.businessName, {
+    // Email vuota apposta: il titolare ricontrolla e conferma i dati prima che diventino pubblici.
+    legalName: tax.name,
+    vatNumber: tax.value,
+    address: tax.address,
+    email: "",
+    taxCheck: tax.check,
+  });
   return withUserSession(NextResponse.json({ ok: true }), userId, businessId);
 }

@@ -62,7 +62,8 @@ export default function PrivacyPage() {
             <td>Negozi</td>
             <td>
               Nome ed email di titolari e staff, password (salvata solo in forma cifrata, non leggibile), dati legali e di
-              contatto del negozio, configurazione della tessera, stato dell&apos;abbonamento.
+              contatto del negozio, configurazione della tessera, stato dell&apos;abbonamento. La partita IVA viene verificata su VIES, il servizio
+              della Commissione europea.
             </td>
           </tr>
           <tr>
