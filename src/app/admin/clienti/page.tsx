@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { AdminDelete } from "@/components/admin-delete";
 import { adminCustomers } from "@/lib/admin-data";
 import { formatRomeDate } from "@/lib/time";
 
@@ -18,33 +19,38 @@ export default async function AdminCustomersPage({ searchParams }: PageProps<"/a
           <input name="q" defaultValue={query} placeholder="Cerca nome, email, telefono" className="input pl-9" />
         </form>
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-white">
-        <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="border-b border-line bg-slate-50 text-xs uppercase tracking-wide text-muted">
-            <tr>
-              <th className="px-4 py-3">Cliente</th>
-              <th className="px-4 py-3">Contatti</th>
-              <th className="px-4 py-3">Tessere</th>
-              <th className="px-4 py-3 text-right">Timbri</th>
-              <th className="px-4 py-3">Iscritto</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <td className="px-4 py-3 font-medium">{row.firstName} {row.lastName}</td>
-                <td className="px-4 py-3 text-xs">
-                  {row.email}
-                  {row.phone ? <><br /><span className="text-muted">{row.phone}</span></> : null}
-                </td>
-                <td className="px-4 py-3 text-xs">{row.cardCount > 0 ? `${row.cardCount} · ${row.cards}` : <span className="text-muted">nessuna</span>}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{row.stamps}</td>
-                <td className="px-4 py-3 text-xs text-muted">{formatRomeDate(row.createdAt, { dateStyle: "short", timeStyle: "short" })}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
+        {rows.length === 0 ? <li className="p-4 text-muted">Nessun cliente{query ? " trovato" : ""}.</li> : null}
+        {rows.map((row) => (
+          <li key={row.id} className="grid gap-3 p-4 lg:grid-cols-[1.4fr_1fr_8rem_8rem] lg:items-center">
+            <div className="min-w-0">
+              <p className="font-semibold break-words">{row.firstName} {row.lastName}</p>
+              <a href={`mailto:${row.email}`} className="block text-sm break-all text-muted">{row.email}</a>
+              {row.phone ? <a href={`tel:${row.phone}`} className="text-sm text-muted">{row.phone}</a> : null}
+            </div>
+            <div className="text-sm">
+              <p>{row.cardCount > 0 ? row.cards : <span className="text-muted">Nessuna tessera</span>}</p>
+              {row.cardCount > 0 ? <p className="text-muted">{row.stamps === 1 ? "1 timbro" : `${row.stamps} timbri`}</p> : null}
+            </div>
+            <p className="text-sm text-muted">
+              <span className="lg:hidden">Iscritto il </span>
+              {formatRomeDate(row.createdAt, { dateStyle: "short", timeStyle: "short" })}
+            </p>
+            <div className="lg:justify-self-end">
+              <AdminDelete
+                endpoint={`/api/admin/customers/${row.id}`}
+                name={`${row.firstName} ${row.lastName}`}
+                details={[
+                  "Si cancella l'account cliente.",
+                  row.cardCount > 0
+                    ? `Si cancellano ${row.cardCount === 1 ? "la sua tessera" : `le sue ${row.cardCount} tessere`} con i timbri (${row.cards}).`
+                    : "Non ha tessere.",
+                ]}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

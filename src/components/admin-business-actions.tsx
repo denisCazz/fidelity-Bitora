@@ -21,19 +21,19 @@ export function AdminBusinessActions({ id, status }: { id: string; status: strin
   }
 
   return (
-    <div className="flex flex-wrap gap-1.5">
-      <button type="button" disabled={busy} className="rounded-full border border-line px-2.5 py-1 text-xs hover:bg-slate-50" onClick={() => run({ action: "extend_trial", days: 14 }, "Prolungare la prova di 14 giorni?")}>
-        +14 giorni prova
+    <>
+      <button type="button" disabled={busy} className="min-h-11 rounded-full border border-line px-4 text-sm font-medium hover:bg-slate-50 lg:min-h-9 lg:px-3" onClick={() => run({ action: "extend_trial", days: 14 }, "Prolungare la prova di 14 giorni?")}>
+        +14 giorni
       </button>
       {status !== "free" ? (
-        <button type="button" disabled={busy} className="rounded-full border border-line px-2.5 py-1 text-xs hover:bg-slate-50" onClick={() => run({ action: "set_free" }, "Rendere gratuito questo negozio?")}>
+        <button type="button" disabled={busy} className="min-h-11 rounded-full border border-line px-4 text-sm font-medium hover:bg-slate-50 lg:min-h-9 lg:px-3" onClick={() => run({ action: "set_free" }, "Rendere gratuito questo negozio?")}>
           Gratuito
         </button>
       ) : (
-        <button type="button" disabled={busy} className="rounded-full border border-line px-2.5 py-1 text-xs hover:bg-slate-50" onClick={() => run({ action: "set_trial" }, "Togliere il gratuito e tornare alla prova?")}>
+        <button type="button" disabled={busy} className="min-h-11 rounded-full border border-line px-4 text-sm font-medium hover:bg-slate-50 lg:min-h-9 lg:px-3" onClick={() => run({ action: "set_trial" }, "Togliere il gratuito e tornare alla prova?")}>
           Togli gratuito
         </button>
       )}
-    </div>
+    </>
   );
 }

@@ -94,6 +94,12 @@ export async function getUser(userId: string) {
   return user ?? null;
 }
 
+/** Utente collegato, solo se esiste ancora (il cookie può sopravvivere alla cancellazione). */
+export async function currentUser() {
+  const id = await currentUserId();
+  return id ? getUser(id) : null;
+}
+
 /** Negozi che l'utente può gestire, in ordine di nome. */
 export async function listMemberships(userId: string): Promise<Membership[]> {
   return getDb()

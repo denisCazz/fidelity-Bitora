@@ -4,7 +4,7 @@ import { AccessSwitch } from "@/components/access-switch";
 import { AuthForm } from "@/components/auth-form";
 import { LegalFooter } from "@/components/legal-footer";
 import { PublicHeader } from "@/components/public-header";
-import { currentUserId } from "@/lib/auth";
+import { currentUser } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Accesso aziende",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({ searchParams }: PageProps<"/accedi">) {
   const { from } = await searchParams;
   const target = typeof from === "string" && (from.startsWith("/dashboard") || from.startsWith("/admin")) ? from : "/dashboard";
-  if (await currentUserId()) redirect(target);
+  if (await currentUser()) redirect(target);
   return (
     <>
       <PublicHeader />

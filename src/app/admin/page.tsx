@@ -106,7 +106,7 @@ export default async function AdminOverview() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="panel">
+        <section className="panel min-w-0">
           <div className="flex items-center justify-between">
             <h2 className="font-medium">Ultimi negozi</h2>
             <Link href="/admin/negozi" className="text-sm text-cta underline">Tutti</Link>
@@ -123,7 +123,7 @@ export default async function AdminOverview() {
             ))}
           </ul>
         </section>
-        <section className="panel">
+        <section className="panel min-w-0">
           <div className="flex items-center justify-between">
             <h2 className="font-medium">Ultimi clienti</h2>
             <Link href="/admin/clienti" className="text-sm text-cta underline">Tutti</Link>

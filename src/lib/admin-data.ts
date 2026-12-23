@@ -86,11 +86,17 @@ export async function adminUsers() {
   const [rows, memberships] = await Promise.all([
     db.select({ id: users.id, name: users.name, email: users.email, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt)),
     db
-      .select({ userId: businessMembers.userId, role: businessMembers.role, name: businesses.name, slug: businesses.slug })
+      .select({ userId: businessMembers.userId, businessId: businessMembers.businessId, role: businessMembers.role, name: businesses.name, slug: businesses.slug })
       .from(businessMembers)
       .innerJoin(businesses, eq(businesses.id, businessMembers.businessId)),
   ]);
-  return rows.map((row) => ({ ...row, memberships: memberships.filter((item) => item.userId === row.id) }));
+  const owners = (businessId: string) => memberships.filter((item) => item.businessId === businessId && item.role === "owner").length;
+  return rows.map((row) => ({
+    ...row,
+    memberships: memberships
+      .filter((item) => item.userId === row.id)
+      .map((item) => ({ ...item, soleOwner: item.role === "owner" && owners(item.businessId) === 1 })),
+  }));
 }
 
 /** Iscrizioni per giorno (ora di Roma), ultimi N giorni, per negozi e clienti. */

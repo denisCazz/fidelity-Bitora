@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic";
 
 const links = [
   { href: "/admin", label: "Panoramica" },
-  { href: "/admin/negozi", label: "Negozi e pagamenti" },
+  { href: "/admin/negozi", label: "Negozi" },
   { href: "/admin/clienti", label: "Clienti" },
-  { href: "/admin/utenti", label: "Utenti negozi" },
+  { href: "/admin/utenti", label: "Utenti" },
 ];
 
 /** Pannello della piattaforma: solo per gli amministratori Bitora. */
@@ -25,8 +25,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       <SiteHeader>
         <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">Admin</span>
-        <Link href="/dashboard" className="hidden text-muted hover:text-slate-900 sm:inline">
-          Pannello negozi
+        <Link href="/dashboard" className="text-muted hover:text-slate-900">
+          Pannello
         </Link>
         <span className="hidden text-muted lg:inline">{user.name}</span>
         <LogoutButton />
@@ -34,7 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="no-print border-b border-line bg-white">
         <DashboardNav links={links} exact="/admin" />
       </div>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 lg:py-8">{children}</main>
     </>
   );
 }
