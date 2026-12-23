@@ -1,5 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
-import { activeBusinessCookie, currentUserId } from "@/lib/auth";
+import { activeBusinessCookie } from "@/lib/auth";
+import { currentUserId } from "@/lib/user-session";
 import { normalizeDesign, type CardDesign } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
 import { businesses, businessMembers, users, type Business, type Role } from "@/lib/db/schema";

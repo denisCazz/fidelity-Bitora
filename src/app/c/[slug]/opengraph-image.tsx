@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { emojiDataUrl } from "@/lib/emoji-file";
 import { OgCard } from "@/components/og-card";
 import { getBusinessBySlug } from "@/lib/business";
 import { logoDataUrl } from "@/lib/loyalty";
@@ -42,7 +43,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           <div style={{ display: "flex", fontSize: 22, marginTop: 34, opacity: 0.7 }}>Fidelity by Bitora</div>
         </div>
         <div style={{ display: "flex", transform: "rotate(-3deg)" }}>
-          <OgCard design={design} logo={logo} stamps={Math.min(3, design.goal - 1)} name="Il tuo nome" width={440} />
+          <OgCard design={design} logo={logo} stamps={Math.min(3, design.goal - 1)} name="Il tuo nome" width={440} emojiSrc={await emojiDataUrl(design.stampEmoji)} />
         </div>
       </div>
     ),

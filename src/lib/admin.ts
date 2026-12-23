@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { NextResponse } from "next/server";
-import { currentUserId } from "@/lib/auth";
+import { currentUserId } from "@/lib/user-session";
 import { getUser } from "@/lib/business";
 
 /**

@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { ACTIVE_BUSINESS_COOKIE, USER_COOKIE, cookieOptions, createUserToken } from "@/lib/auth";
 import { uniqueSlug } from "@/lib/business";
 import { TRIAL_DAYS } from "@/lib/billing";
 import { defaultDesign } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
-import { businesses, businessMembers } from "@/lib/db/schema";
+import { businesses, businessMembers, users } from "@/lib/db/schema";
 import type { BusinessLegal } from "@/lib/legal";
 
 export async function withUserSession(response: NextResponse, userId: string, activeBusinessId?: string) {
-  response.cookies.set(USER_COOKIE, await createUserToken(userId), cookieOptions(30));
+  const [user] = await getDb().select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, userId));
+  if (!user) throw new Error("Utente non trovato");
+  response.cookies.set(USER_COOKIE, await createUserToken(userId, user.passwordHash), cookieOptions(30));
   if (activeBusinessId) setActiveBusiness(response, activeBusinessId);
   return response;
 }

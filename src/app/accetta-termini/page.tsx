@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AcceptTerms } from "@/components/accept-terms";
 import { LegalFooter } from "@/components/legal-footer";
 import { SiteHeader } from "@/components/site-header";
-import { currentUserId } from "@/lib/auth";
+import { currentUserId } from "@/lib/user-session";
 import { getUser } from "@/lib/business";
 import { LEGAL_VERSION } from "@/lib/legal";
 

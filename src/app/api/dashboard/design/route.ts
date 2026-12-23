@@ -5,6 +5,7 @@ import { jsonError, requireStaffApi } from "@/lib/api";
 import { cardDesignSchema } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
 import { businesses } from "@/lib/db/schema";
+import { emojiDataUrl } from "@/lib/emoji-file";
 import { touchBusinessCards } from "@/lib/loyalty";
 
 const schema = z.object({
@@ -21,6 +22,9 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     return jsonError(issue ? `${issue.path.join(".") || "dati"}: ${issue.message}` : "Dati non validi");
+  }
+  if (parsed.data.design.stampEmoji && !(await emojiDataUrl(parsed.data.design.stampEmoji))) {
+    return jsonError("Questa emoji non è disponibile: scegline un'altra.");
   }
   await getDb()
     .update(businesses)

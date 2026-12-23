@@ -114,6 +114,13 @@ export function AuthForm({
         />
         {isRegister ? <span className="mt-1 block text-xs text-muted">Almeno 8 caratteri.</span> : null}
       </label>
+      {!isRegister ? (
+        <p className="text-right text-sm">
+          <Link href="/password-dimenticata" className="text-cta underline">
+            Password dimenticata?
+          </Link>
+        </p>
+      ) : null}
       {isRegister ? (
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />

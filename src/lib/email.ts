@@ -70,6 +70,20 @@ export async function sendCardEmail(input: {
   return send(input.to, `La tua tessera ${input.businessName}`, html, "tessera");
 }
 
+export async function sendPasswordResetEmail(input: { to: string; url: string }) {
+  if (!getResend() && process.env.NODE_ENV !== "production") {
+    console.info(`[email] nuova password per ${input.to}: ${input.url}`);
+  }
+  const html = wrap(
+    "Fidelity by Bitora",
+    "Scegli una nuova password",
+    `<p>Hai chiesto di cambiare la password del pannello della tua attività.</p>
+     <p style="margin:24px 0;"><a href="${esc(input.url)}" style="display:inline-block;background:#0369a1;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;">Scegli la nuova password</a></p>
+     <p style="font-size:13px;color:#64748b;">Il link vale un'ora e si usa una volta sola. Se non l'hai chiesto tu, ignora questa email: la password resta quella di prima.</p>`,
+  );
+  return send(input.to, "Nuova password per Fidelity", html, "nuova password");
+}
+
 export async function sendInviteEmail(input: {
   to: string;
   businessName: string;

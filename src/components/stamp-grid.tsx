@@ -1,3 +1,4 @@
+import { emojiUrl } from "@/lib/emoji";
 import { GIFT_SHAPES, STAMP_ICON_SHAPES, type CardDesign } from "@/lib/card-design";
 
 /**
@@ -7,9 +8,9 @@ import { GIFT_SHAPES, STAMP_ICON_SHAPES, type CardDesign } from "@/lib/card-desi
 
 type Shapes = (typeof GIFT_SHAPES)[number][];
 
-export function ShapeIcon({ shapes, size, color }: { shapes: Shapes; size: number; color: string }) {
+export function ShapeIcon({ shapes, size, color, className }: { shapes: Shapes; size: number; color: string; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24">
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24">
       {shapes.map((shape, index) =>
         shape.kind === "path" ? (
           <path
@@ -37,7 +38,18 @@ export function ShapeIcon({ shapes, size, color }: { shapes: Shapes; size: numbe
   );
 }
 
-export function StampGrid({ design, stamps, scale = 1 }: { design: CardDesign; stamps: number; scale?: number }) {
+export function StampGrid({
+  design,
+  stamps,
+  scale = 1,
+  emojiSrc = design.stampEmoji ? emojiUrl(design.stampEmoji) : null,
+}: {
+  design: CardDesign;
+  stamps: number;
+  scale?: number;
+  /** Immagine dell'emoji: nel browser basta l'indirizzo, nelle immagini generate serve un data URL (null = icona). */
+  emojiSrc?: string | null;
+}) {
   const goal = design.goal;
   const perRow = goal <= 6 ? goal : Math.ceil(goal / 2);
   const rows: number[][] = [];
@@ -72,8 +84,11 @@ export function StampGrid({ design, stamps, scale = 1 }: { design: CardDesign; s
               >
                 {isReward ? (
                   <ShapeIcon shapes={GIFT_SHAPES} size={dot * 0.55} color={iconColor} />
+                ) : isFilled && emojiSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={emojiSrc} className="stamp-icon" src={emojiSrc} alt="" width={dot * 0.62} height={dot * 0.62} />
                 ) : isFilled ? (
-                  <ShapeIcon shapes={STAMP_ICON_SHAPES[design.stampIcon]} size={dot * 0.55} color={iconColor} />
+                  <ShapeIcon key={design.stampIcon} className="stamp-icon" shapes={STAMP_ICON_SHAPES[design.stampIcon]} size={dot * 0.55} color={iconColor} />
                 ) : null}
               </div>
             );

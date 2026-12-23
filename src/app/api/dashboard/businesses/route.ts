@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api";
-import { currentUserId } from "@/lib/auth";
+import { currentUserId } from "@/lib/user-session";
 import { listMemberships } from "@/lib/business";
 import { createBusinessFor, setActiveBusiness } from "@/lib/staff";
 

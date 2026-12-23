@@ -44,3 +44,6 @@ next-env.d.ts
 # uploaded shop photos
 /data/uploads/*
 !/data/uploads/.gitkeep
+
+# emoji copiate da @twemoji/svg (scripts/copy-emoji.mjs)
+/public/emoji/

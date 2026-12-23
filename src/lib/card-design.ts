@@ -89,6 +89,8 @@ export const cardDesignSchema = z
     labelColor: hex,
     accentColor: hex,
     stampIcon: z.enum(STAMP_ICONS),
+    /** Emoji al posto dell'icona; vuoto = si usa stampIcon. */
+    stampEmoji: text(40).default(""),
     stampsLabel: text(16).min(1),
     goal: z.number().int().min(2).max(20),
     reward: text(80).min(1),
@@ -127,6 +129,7 @@ export function defaultDesign(businessName: string): CardDesign {
     labelColor: "#7dd3fc",
     accentColor: "#0ea5e9",
     stampIcon: "star",
+    stampEmoji: "",
     stampsLabel: "TIMBRI",
     goal: 10,
     reward: "un omaggio",

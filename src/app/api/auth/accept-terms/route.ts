@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { jsonError } from "@/lib/api";
-import { currentUserId } from "@/lib/auth";
+import { currentUserId } from "@/lib/user-session";
 import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { LEGAL_VERSION } from "@/lib/legal";
