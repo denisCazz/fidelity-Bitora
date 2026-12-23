@@ -25,7 +25,7 @@ export const SUBPROCESSORS = [
   { name: "Resend, Inc.", purpose: "Invio delle email (codici di accesso, link della tessera, inviti)", location: "USA, con clausole contrattuali standard" },
   { name: "Stripe Payments Europe, Ltd.", purpose: "Pagamento degli abbonamenti dei negozi", location: "Irlanda (UE)" },
   { name: "Apple Inc.", purpose: "Aggiornamenti e notifiche delle tessere in Apple Wallet", location: "USA, con clausole contrattuali standard" },
-  { name: "Google LLC / Google Ireland Ltd.", purpose: "Tessere in Google Wallet (quando attivo)", location: "UE/USA, con clausole contrattuali standard" },
+  { name: "Google LLC / Google Ireland Ltd.", purpose: "Aggiornamenti e notifiche delle tessere in Google Wallet", location: "UE/USA, con clausole contrattuali standard" },
   { name: "Cloudflare, Inc.", purpose: "Protezione anti-bot dei moduli (quando attiva)", location: "USA, con clausole contrattuali standard" },
 ];
 

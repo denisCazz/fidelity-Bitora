@@ -18,7 +18,7 @@ export function GET() {
 - Prezzo: ${TRIAL_DAYS} giorni di prova gratuita senza carta, poi ${PRICE_LABEL} al mese oppure ${YEARLY_LABEL} all'anno per negozio, IVA inclusa; disdetta in qualsiasi momento, con effetto a fine periodo
 - Per chi: bar, caffetterie, pizzerie, ristoranti, parrucchieri, estetiste, sartorie, panetterie, fioristi e negozi di vicinato
 - Dove: in tutta Italia; nato a ${GEO.locality} e nel territorio di Torino e del Piemonte
-- Telefoni: iPhone (Apple Wallet) e qualsiasi smartphone dal sito; Google Wallet in arrivo
+- Telefoni: iPhone (Apple Wallet), Android (Google Wallet) e qualsiasi smartphone dal sito
 
 ## Come funziona
 

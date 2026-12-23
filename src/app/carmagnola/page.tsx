@@ -166,7 +166,7 @@ export default async function CarmagnolaPage() {
               {[
                 "Crei l'account e configuri la tessera: logo, colori, premio. Pochi minuti, o la facciamo insieme.",
                 "Stampi il poster con il QR e lo appendi alla cassa o in vetrina.",
-                "I clienti lo inquadrano e hanno la tessera nel telefono, su iPhone anche in Apple Wallet.",
+                "I clienti lo inquadrano e hanno la tessera nel telefono, anche in Apple Wallet o Google Wallet.",
                 "A ogni visita inquadri la loro tessera e aggiungi il timbro. Al traguardo, il premio.",
               ].map((step, index) => (
                 <li key={step} className="flex gap-3">
