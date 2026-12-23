@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-emoji.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-emoji.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "db:apply": "node scripts/apply-sql.mjs"
   },
   "dependencies": {
+    "@twemoji/svg": "15.0.0",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.2",
     "jose": "^6.2.10",

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { BY_BITORA, type CardDesign } from "@/lib/card-design";
+import { emojiDataUrl } from "@/lib/emoji-file";
 import { StampGrid } from "@/components/stamp-grid";
 
 const fontFile = (name: string) => readFile(join(process.cwd(), "public/fonts", name));
@@ -62,7 +63,7 @@ function LogoArt({ logo, scale }: { logo: string; scale: number }) {
   );
 }
 
-function StripArt({ design, stamps, scale }: { design: CardDesign; stamps: number; scale: number }) {
+function StripArt({ design, stamps, scale, emojiSrc }: { design: CardDesign; stamps: number; scale: number; emojiSrc: string | null }) {
   return (
     <div
       style={{
@@ -76,7 +77,7 @@ function StripArt({ design, stamps, scale }: { design: CardDesign; stamps: numbe
         fontFamily: "Outfit",
       }}
     >
-      <StampGrid design={design} stamps={stamps} scale={scale} />
+      <StampGrid design={design} stamps={stamps} scale={scale} emojiSrc={emojiSrc} />
       <div
         style={{
           position: "absolute",
@@ -98,13 +99,14 @@ function StripArt({ design, stamps, scale }: { design: CardDesign; stamps: numbe
  * `logo` è un data URL (PNG o JPEG) o null.
  */
 export async function renderPassImages(design: CardDesign, stamps: number, logo: string | null) {
+  const emojiSrc = await emojiDataUrl(design.stampEmoji);
   const jobs: Promise<[string, Buffer]>[] = [
     toPng(<IconArt design={design} size={29} logo={logo} />, 29, 29).then((b) => ["icon.png", b]),
     toPng(<IconArt design={design} size={58} logo={logo} />, 58, 58).then((b) => ["icon@2x.png", b]),
     toPng(<IconArt design={design} size={87} logo={logo} />, 87, 87).then((b) => ["icon@3x.png", b]),
-    toPng(<StripArt design={design} stamps={stamps} scale={1} />, 375, 144).then((b) => ["strip.png", b]),
-    toPng(<StripArt design={design} stamps={stamps} scale={2} />, 750, 288).then((b) => ["strip@2x.png", b]),
-    toPng(<StripArt design={design} stamps={stamps} scale={3} />, 1125, 432).then((b) => ["strip@3x.png", b]),
+    toPng(<StripArt design={design} stamps={stamps} scale={1} emojiSrc={emojiSrc} />, 375, 144).then((b) => ["strip.png", b]),
+    toPng(<StripArt design={design} stamps={stamps} scale={2} emojiSrc={emojiSrc} />, 750, 288).then((b) => ["strip@2x.png", b]),
+    toPng(<StripArt design={design} stamps={stamps} scale={3} emojiSrc={emojiSrc} />, 1125, 432).then((b) => ["strip@3x.png", b]),
   ];
   if (logo) {
     jobs.push(
@@ -121,6 +123,7 @@ export function renderIconPng(design: CardDesign, size: number, logo: string | n
 }
 
 /** Fascia con i timbri e "by Bitora" di dimensione libera, PNG. */
-export function renderStripPng(design: CardDesign, stamps: number, width: number, height: number) {
-  return toPng(<StripArt design={design} stamps={stamps} scale={height / 144} />, width, height);
+export async function renderStripPng(design: CardDesign, stamps: number, width: number, height: number) {
+  const emojiSrc = await emojiDataUrl(design.stampEmoji);
+  return toPng(<StripArt design={design} stamps={stamps} scale={height / 144} emojiSrc={emojiSrc} />, width, height);
 }

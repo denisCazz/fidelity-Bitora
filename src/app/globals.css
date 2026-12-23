@@ -86,12 +86,57 @@ body {
   text-wrap: balance;
 }
 
+/* Scelte (colori, simboli): si schiacciano al tocco e quella attiva ha bordo e spunta. */
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-line);
+  background: white;
+  transition: transform 0.15s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.choice:active {
+  transform: scale(0.92);
+}
+.choice[aria-pressed="true"] {
+  border-color: var(--color-cta);
+  background: var(--color-cta-soft);
+  box-shadow: 0 0 0 1px var(--color-cta);
+  animation: choice-pick 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.choice[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--color-cta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 11px no-repeat;
+  box-shadow: 0 0 0 2px white;
+  animation: choice-check 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
 .panel {
   border-radius: 1.25rem;
   border: 1px solid var(--color-line);
   background: white;
   padding: 1.25rem;
 }
+}
+
+/* Anteprima nell'editor: i colori sfumano e il simbolo nuovo «timbra» la tessera. */
+@keyframes choice-pick { 40% { transform: scale(1.08); } }
+@keyframes choice-check { from { transform: scale(0); } }
+@keyframes stamp-in { from { opacity: 0; transform: scale(2) rotate(-18deg); } }
+@keyframes bar-in { from { opacity: 0; transform: translateY(16px); } }
+.card-live,
+.card-live * { transition: background-color 0.4s, border-color 0.4s, color 0.4s; }
+.card-live .stamp-icon { animation: stamp-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.bar-in { animation: bar-in 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .choice, .card-live, .card-live * { transition: none; }
+  .choice[aria-pressed], .choice::after, .card-live .stamp-icon, .bar-in { animation: none !important; }
 }
 
 /* Telefono della home: ogni scena parte quando viene montata. */

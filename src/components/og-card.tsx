@@ -8,12 +8,14 @@ export function OgCard({
   stamps,
   name,
   width = 460,
+  emojiSrc = null,
 }: {
   design: CardDesign;
   logo: string | null;
   stamps: number;
   name: string;
   width?: number;
+  emojiSrc?: string | null;
 }) {
   const s = width / 460;
   return (
@@ -44,7 +46,7 @@ export function OgCard({
         </div>
       </div>
       <div style={{ display: "flex", justifyContent: "center", padding: `${26 * s}px 0 ${8 * s}px` }}>
-        <StampGrid design={design} stamps={stamps} scale={1.05 * s} />
+        <StampGrid design={design} stamps={stamps} scale={1.05 * s} emojiSrc={emojiSrc} />
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", padding: `0 ${22 * s}px`, fontSize: 14 * s, opacity: 0.7 }}>{BY_BITORA}</div>
       <div style={{ display: "flex", justifyContent: "space-between", padding: `${16 * s}px ${26 * s}px ${26 * s}px`, gap: 20 * s }}>

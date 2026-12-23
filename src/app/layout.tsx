@@ -57,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script
           src="https://umami.bitora.it/script.js"
           data-website-id="65c56c49-f322-44a1-935b-d3b0814e6845"
+          data-exclude-hash="true"
           strategy="afterInteractive"
           defer
         />

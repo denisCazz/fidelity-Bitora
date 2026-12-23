@@ -48,15 +48,27 @@ async function verify(token: string | undefined, role: string) {
 
 // --- Utenti del pannello ------------------------------------------------------
 
-export const createUserToken = (userId: string) => sign("user", userId, "30d");
+/** Impronta della password attuale: cambiando password, i token che la contengono non valgono più. */
+export const passwordFingerprint = (passwordHash: string) => hashSecret(`password:${passwordHash}`).slice(0, 24);
 
-export async function verifyUserToken(token: string | undefined) {
-  return (await verify(token, "user"))?.sub ?? null;
+export const createUserToken = (userId: string, passwordHash: string) =>
+  sign("user", userId, "30d", { pv: passwordFingerprint(passwordHash) });
+
+/** Link «password dimenticata»: vale un'ora e una volta sola (dopo il cambio l'impronta è diversa). */
+export const createResetToken = (userId: string, passwordHash: string) =>
+  sign("reset", userId, "1h", { pv: passwordFingerprint(passwordHash) });
+
+export type PasswordBoundToken = { userId: string; fingerprint: string };
+
+async function verifyPasswordBound(token: string | undefined, role: string): Promise<PasswordBoundToken | null> {
+  const payload = await verify(token, role);
+  return payload?.sub && typeof payload.pv === "string" ? { userId: payload.sub, fingerprint: payload.pv } : null;
 }
 
-export async function currentUserId() {
-  return verifyUserToken((await cookies()).get(USER_COOKIE)?.value);
-}
+export const verifyResetToken = (token: string) => verifyPasswordBound(token, "reset");
+
+/** Solo firma e scadenza: chi legge dati usa currentUserId() di user-session.ts, che controlla anche la password. */
+export const verifyUserToken = (token: string | undefined) => verifyPasswordBound(token, "user");
 
 export async function activeBusinessCookie() {
   return (await cookies()).get(ACTIVE_BUSINESS_COOKIE)?.value ?? null;
