@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return jsonError(
-      "Controlla i dati: nome attività, partita IVA o codice fiscale, il tuo nome, email valida, password di almeno 8 caratteri e accettazione dei termini.",
+      "Controlla i dati: nome attività, partita IVA o codice fiscale, nome e cognome, email valida, password di almeno 8 caratteri e accettazione dei termini.",
     );
   }
   const data = parsed.data;
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, data.email));
   if (existing) return jsonError("Esiste già un account con questa email: accedi e crea il negozio dal pannello.", 409);
 
-  const tax = await checkTaxId(data.taxId);
+  const tax = await checkTaxId(data.taxId, [data.name]);
   if (!tax.ok) return jsonError(tax.error);
 
   const userId = crypto.randomUUID();

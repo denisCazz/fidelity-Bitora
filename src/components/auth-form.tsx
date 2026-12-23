@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TurnstileWidget } from "@/components/turnstile-widget";
-import { TAX_ID_ERROR, parseTaxId } from "@/lib/tax-id";
+import { CF_NAME_ERROR, TAX_ID_ERROR, cfMatchesName, parseTaxId } from "@/lib/tax-id";
 
 export function AuthForm({
   mode,
@@ -31,9 +31,13 @@ export function AuthForm({
       return;
     }
     const form = new FormData(event.currentTarget);
-    if (isRegister && !parseTaxId(String(form.get("taxId") ?? ""))) {
-      setError(TAX_ID_ERROR);
-      return;
+    if (isRegister) {
+      const taxId = parseTaxId(String(form.get("taxId") ?? ""));
+      const mismatch = taxId?.kind === "cf" && !cfMatchesName(taxId.value, String(form.get("name") ?? ""));
+      if (!taxId || mismatch) {
+        setError(taxId ? CF_NAME_ERROR : TAX_ID_ERROR);
+        return;
+      }
     }
     setBusy(true);
     setError("");
@@ -84,11 +88,12 @@ export function AuthForm({
             <span className="mb-1 block text-sm font-medium">Partita IVA o codice fiscale</span>
             <input name="taxId" required maxLength={32} autoComplete="off" autoCapitalize="characters" spellCheck={false} className="input" />
             <span className="mt-1 block text-xs text-muted">
-              La partita IVA viene verificata su VIES, il registro europeo. Se non sei iscritto, usa il codice fiscale del titolare.
+              La partita IVA viene verificata su VIES, il registro europeo. Se non sei iscritto, usa il codice
+              fiscale del titolare: deve corrispondere al nome e cognome qui sotto.
             </span>
           </label>
           <label className="block">
-            <span className="mb-1 block text-sm font-medium">Il tuo nome</span>
+            <span className="mb-1 block text-sm font-medium">Nome e cognome</span>
             <input name="name" required minLength={2} maxLength={120} autoComplete="name" className="input" />
           </label>
         </>

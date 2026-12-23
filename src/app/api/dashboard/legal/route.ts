@@ -18,7 +18,7 @@ export async function PUT(request: Request) {
   let legal: BusinessLegal = { ...parsed.data, taxCheck: saved?.taxCheck };
   // Numero nuovo, cambiato o ancora da confermare: si verifica.
   if (!unchanged || saved.taxCheck === undefined || saved.taxCheck === "pending") {
-    const tax = await checkTaxId(parsed.data.vatNumber);
+    const tax = await checkTaxId(parsed.data.vatNumber, [parsed.data.legalName, ctx.user.name]);
     if (tax.ok) legal = { ...parsed.data, vatNumber: tax.value, taxCheck: tax.check };
     // I negozi registrati prima della verifica possono continuare a salvare gli altri dati.
     else if (!unchanged || saved.taxCheck === "pending") return jsonError(tax.error);
