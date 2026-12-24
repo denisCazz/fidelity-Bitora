@@ -69,7 +69,7 @@ async function BusinessRegister() {
             Poi {PRICE_LABEL} al mese o {YEARLY_LABEL} all&apos;anno (2 mesi gratis), {VAT_NOTE}. Nessuna carta richiesta per la prova, disdici quando vuoi.
           </p>
           <ul className="space-y-2">
-            {["Clienti illimitati", "Apple Wallet (Google Wallet in arrivo)", "Notifiche gratuite", "Staff e più sedi"].map((item) => (
+            {["Clienti illimitati", "Apple Wallet e Google Wallet", "Notifiche gratuite", "Staff e più sedi"].map((item) => (
               <li key={item} className="flex gap-2">
                 <Check className="size-4 shrink-0 text-sky-300" />
                 {item}

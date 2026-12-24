@@ -42,9 +42,8 @@ Non mettere mai `.p12`/`.pem` nel repository.
 
 # Google Wallet (Android)
 
-> Stato attuale: integrazione pronta e collegata all'account emittente di Bitora, ma il pulsante è
-> nascosto ai clienti ("Google Wallet in arrivo") finché Google non concede l'accesso con diritti di
-> pubblicazione. Per mostrarlo: su Coolify `GOOGLE_WALLET_PUBLIC=true` e nuovo deploy.
+> Stato attuale: attivo. Google ha concesso l'accesso con diritti di pubblicazione e su Coolify è
+> impostata `GOOGLE_WALLET_PUBLIC=true`. Per nascondere il pulsante: togliere la variabile e nuovo deploy.
 
 Su Android le tessere vanno in **Google Wallet**. Nella pagina della tessera il cliente trova
 «Aggiungi a Google Wallet» (su Android viene mostrato per primo). Anche qui c'è un solo account

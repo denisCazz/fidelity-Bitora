@@ -7,7 +7,7 @@ export const SITE_NAME = "Fidelity by Bitora";
 export const SITE_TAGLINE = "La tessera fedeltà digitale per il tuo negozio";
 export const SITE_DESCRIPTION =
   `Crea la tessera fedeltà digitale della tua attività: i clienti inquadrano il QR in negozio e la tengono nel telefono, ` +
-  `anche in Apple Wallet. Timbri, premi e notifiche. ${TRIAL_DAYS} giorni gratis, poi 14,90 € al mese IVA inclusa.`;
+  `anche in Apple Wallet e Google Wallet. Timbri, premi e notifiche. ${TRIAL_DAYS} giorni gratis, poi 14,90 € al mese IVA inclusa.`;
 
 /** Sede di Bitora: Carmagnola (TO), Piemonte (coordinate OpenStreetMap). */
 export const GEO = {

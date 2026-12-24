@@ -86,8 +86,7 @@ export function TradeStory() {
           </div>
         </div>
         <p className="mt-14 max-w-2xl text-sm text-white/75">
-          Esempi su iPhone con Apple Wallet; su Android oggi la tessera si apre dal browser e Google Wallet è in arrivo. Inviti,
-          auguri e messaggi arrivano solo a chi ha accettato di riceverli.
+          Esempi su iPhone con Apple Wallet; su Android la tessera va in Google Wallet. Inviti, auguri e messaggi arrivano solo a chi ha accettato di riceverli.
         </p>
       </div>
     </section>
