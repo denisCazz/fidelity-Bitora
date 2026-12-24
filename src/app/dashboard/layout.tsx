@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DashboardShell, type ShellLink } from "@/components/dashboard-shell";
@@ -6,11 +7,15 @@ import { billingState } from "@/lib/billing";
 import { resolveStaffContext } from "@/lib/business";
 import { LEGAL_VERSION, isLegalComplete } from "@/lib/legal";
 
+/** Dal pannello, «Aggiungi alla schermata Home» crea l'icona della Cassa. */
+export const metadata: Metadata = { manifest: "/cassa.webmanifest", appleWebApp: { title: "Cassa" } };
+
 const LINKS: (ShellLink & { owner: boolean })[] = [
   { href: "/dashboard", label: "Home", icon: "home", hint: "Numeri e primi passi", owner: false },
   { href: "/dashboard/clienti", label: "Clienti", icon: "customers", hint: "Timbri, premi, messaggi", owner: false },
-  { href: "/dashboard/qr", label: "QR", icon: "qr", hint: "Poster da appendere", owner: false },
+  { href: "/dashboard/cassa", label: "Cassa", icon: "cash", hint: "Inquadra e timbra", owner: false },
   { href: "/dashboard/tessera", label: "Tessera", icon: "card", hint: "Grafica, premio, campi", owner: true },
+  { href: "/dashboard/qr", label: "QR", icon: "qr", hint: "Poster da appendere", owner: false },
   { href: "/dashboard/team", label: "Staff", icon: "team", hint: "Chi accede al pannello", owner: true },
   { href: "/dashboard/abbonamento", label: "Abbonamento e dati", icon: "billing", hint: "Pagamenti, disdetta, privacy", owner: false },
 ];
