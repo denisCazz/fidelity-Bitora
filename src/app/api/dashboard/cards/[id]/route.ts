@@ -23,6 +23,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/dashboa
       id: card.id,
       name: `${card.customer.firstName} ${card.customer.lastName}`.trim(),
       shop: ctx.business.name,
+      logo: ctx.business.hasLogo ? `/api/logo/${ctx.business.id}` : null,
       stamps: card.stamps,
       design: ctx.business.design,
       minutesAgo: age < RECENT_VISIT_MS ? Math.max(0, Math.floor(age / 60_000)) : null,
