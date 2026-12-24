@@ -139,6 +139,39 @@ body {
   .choice[aria-pressed], .choice::after, .card-live .stamp-icon, .bar-in { animation: none !important; }
 }
 
+/* Cassa: mirino, scheda che sale e timbro appena dato. */
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes done-in { from { opacity: 0; transform: scale(0.7); } }
+@keyframes stamp-hit { from { opacity: 0; transform: scale(2.6) rotate(-20deg); } 60% { opacity: 1; transform: scale(0.88); } }
+@keyframes scan-line { from { top: 8%; } to { top: 92%; } }
+.sheet-in { animation: sheet-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.done-in { animation: done-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.scan-frame { position: relative; border-radius: 1.75rem; border: 4px solid white; box-shadow: 0 0 0 100vmax rgb(2 6 23 / 0.45); }
+.scan-frame::after { content: ""; position: absolute; left: 8%; right: 8%; height: 3px; border-radius: 9999px; background: #38bdf8; animation: scan-line 1.8s ease-in-out infinite alternate; }
+.card-stamp[data-last="1"] [data-n="1"],
+.card-stamp[data-last="2"] [data-n="2"],
+.card-stamp[data-last="3"] [data-n="3"],
+.card-stamp[data-last="4"] [data-n="4"],
+.card-stamp[data-last="5"] [data-n="5"],
+.card-stamp[data-last="6"] [data-n="6"],
+.card-stamp[data-last="7"] [data-n="7"],
+.card-stamp[data-last="8"] [data-n="8"],
+.card-stamp[data-last="9"] [data-n="9"],
+.card-stamp[data-last="10"] [data-n="10"],
+.card-stamp[data-last="11"] [data-n="11"],
+.card-stamp[data-last="12"] [data-n="12"],
+.card-stamp[data-last="13"] [data-n="13"],
+.card-stamp[data-last="14"] [data-n="14"],
+.card-stamp[data-last="15"] [data-n="15"],
+.card-stamp[data-last="16"] [data-n="16"],
+.card-stamp[data-last="17"] [data-n="17"],
+.card-stamp[data-last="18"] [data-n="18"],
+.card-stamp[data-last="19"] [data-n="19"],
+.card-stamp[data-last="20"] [data-n="20"] { animation: stamp-hit 0.45s 0.1s cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in, .done-in, .card-stamp [data-n], .scan-frame::after { animation: none !important; }
+}
+
 /* Telefono della home: ogni scena parte quando viene montata. */
 @keyframes demo-zoom { from { transform: scale(0.72) rotate(-5deg); } }
 @keyframes demo-target { from { opacity: 0; transform: scale(1.35); } }

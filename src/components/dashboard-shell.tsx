@@ -12,6 +12,7 @@ import {
   Palette,
   Plus,
   QrCode,
+  ScanLine,
   ShieldCheck,
   Store,
   UserCog,
@@ -23,6 +24,7 @@ const ICONS = {
   home: LayoutDashboard,
   card: Palette,
   customers: Users,
+  cash: ScanLine,
   qr: QrCode,
   team: UserCog,
   billing: CreditCard,
@@ -56,7 +58,7 @@ export function DashboardShell({
   const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname.startsWith(href));
   const active = shops.find((shop) => shop.businessId === activeId);
   // In basso su telefono: 4 voci, il resto in «Altro».
-  const primary = links.filter((link) => ["home", "customers", "qr", "card"].includes(link.icon)).slice(0, 4);
+  const primary = links.filter((link) => ["home", "customers", "cash", "card", "qr"].includes(link.icon)).slice(0, 4);
   const secondary = links.filter((link) => !primary.includes(link));
 
   async function logout() {
@@ -174,7 +176,13 @@ export function DashboardShell({
             const current = isActive(link.href);
             return (
               <Link key={link.href} href={link.href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${current ? "text-cta" : "text-slate-500"}`}>
-                <Icon className="size-6" />
+                {link.icon === "cash" ? (
+                  <span className="-mt-6 grid size-12 place-items-center rounded-full bg-cta text-white shadow-lg ring-4 ring-white">
+                    <Icon className="size-6" />
+                  </span>
+                ) : (
+                  <Icon className="size-6" />
+                )}
                 {link.label}
               </Link>
             );

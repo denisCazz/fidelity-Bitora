@@ -71,6 +71,7 @@ export function StampGrid({
             return (
               <div
                 key={index}
+                data-n={index + 1}
                 style={{
                   display: "flex",
                   width: dot,

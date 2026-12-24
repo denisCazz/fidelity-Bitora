@@ -7,6 +7,29 @@ import { adjustStamps, countDevices, getCard, getCardForBusiness, redeemReward }
 
 const schema = z.object({ action: z.enum(["stamp", "unstamp", "redeem"]) });
 
+/** Una visita più vecchia non serve a evitare i doppi timbri. */
+const RECENT_VISIT_MS = 12 * 60 * 60 * 1000;
+
+/** Tessera inquadrata in cassa. */
+export async function GET(_request: Request, context: RouteContext<"/api/dashboard/cards/[id]">) {
+  const { id } = await context.params;
+  const card = await getCard(id);
+  const { ctx, denied } = await requireStaffApi({ businessId: card?.businessId ?? "-" });
+  if (denied) return card || denied.status === 401 ? denied : jsonError("Tessera non trovata: forse il cliente l'ha eliminata.", 404);
+  if (!card) return jsonError("Tessera non trovata", 404);
+  const age = card.lastVisitAt ? Date.now() - card.lastVisitAt.getTime() : Infinity;
+  return NextResponse.json({
+    card: {
+      id: card.id,
+      name: `${card.customer.firstName} ${card.customer.lastName}`.trim(),
+      shop: ctx.business.name,
+      stamps: card.stamps,
+      design: ctx.business.design,
+      minutesAgo: age < RECENT_VISIT_MS ? Math.max(0, Math.floor(age / 60_000)) : null,
+    },
+  });
+}
+
 /**
  * Timbri e premi (titolari e staff). Si lavora sul negozio della tessera, purché
  * l'utente ne sia membro: così il QR di un cliente funziona anche se nel pannello
