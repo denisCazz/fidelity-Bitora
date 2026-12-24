@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { activeBusinessCookie } from "@/lib/auth";
-import { currentUserId } from "@/lib/user-session";
+import { appUserId, currentUserId } from "@/lib/user-session";
 import { normalizeDesign, type CardDesign } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
 import { businesses, businessMembers, users, type Business, type Role } from "@/lib/db/schema";
@@ -131,8 +131,8 @@ export type StaffContext = {
  * cookie ma vale solo se l'utente ne è membro; altrimenti si usa il primo.
  * `businessId` forza un negozio specifico (es. QR di una tessera di un altro negozio dell'utente).
  */
-export async function resolveStaffContext(businessId?: string) {
-  const userId = await currentUserId();
+export async function resolveStaffContext(businessId?: string, options: { app?: boolean } = {}) {
+  const userId = (await currentUserId()) ?? (options.app ? await appUserId() : null);
   const user = userId ? await getUser(userId) : null;
   if (!user) return { status: "anonymous" as const };
   const memberships = await listMemberships(user.id);

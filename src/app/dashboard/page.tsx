@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, eq, gte, sql } from "drizzle-orm";
+import { and, count, eq, gte, isNotNull, or, sql } from "drizzle-orm";
 import { CheckCircle2, Circle } from "lucide-react";
 import { appUrl } from "@/lib/config";
 import { getDb } from "@/lib/db";
@@ -16,10 +16,11 @@ export default async function DashboardPage() {
   const [[cards], [inWallet], [ready], [visits]] = await Promise.all([
     db.select({ n: count() }).from(loyaltyCards).where(eq(loyaltyCards.businessId, business.id)),
     db
-      .select({ n: sql<number>`COUNT(DISTINCT ${walletRegistrations.serial})` })
-      .from(walletRegistrations)
-      .innerJoin(loyaltyCards, eq(loyaltyCards.id, walletRegistrations.serial))
-      .where(eq(loyaltyCards.businessId, business.id)),
+      // Una volta sola chi ha la tessera su più telefoni, iPhone o Android.
+      .select({ n: sql<number>`COUNT(DISTINCT ${loyaltyCards.id})` })
+      .from(loyaltyCards)
+      .leftJoin(walletRegistrations, eq(walletRegistrations.serial, loyaltyCards.id))
+      .where(and(eq(loyaltyCards.businessId, business.id), or(isNotNull(walletRegistrations.serial), isNotNull(loyaltyCards.googleSavedAt)))),
     db
       .select({ n: count() })
       .from(loyaltyCards)

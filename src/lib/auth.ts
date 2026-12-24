@@ -54,6 +54,12 @@ export const passwordFingerprint = (passwordHash: string) => hashSecret(`passwor
 export const createUserToken = (userId: string, passwordHash: string) =>
   sign("user", userId, "30d", { pv: passwordFingerprint(passwordHash) });
 
+/** App Fidelity Cassa: dura di più perché sul telefono è protetto da Face ID. Vale solo per le API che lo accettano. */
+export const createAppToken = (userId: string, passwordHash: string) =>
+  sign("app", userId, "180d", { pv: passwordFingerprint(passwordHash) });
+
+export const verifyAppToken = (token: string | undefined) => verifyPasswordBound(token, "app");
+
 /** Link «password dimenticata»: vale un'ora e una volta sola (dopo il cambio l'impronta è diversa). */
 export const createResetToken = (userId: string, passwordHash: string) =>
   sign("reset", userId, "1h", { pv: passwordFingerprint(passwordHash) });

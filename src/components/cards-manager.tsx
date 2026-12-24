@@ -13,6 +13,7 @@ export type CardRow = {
   stamps: number;
   rewardsRedeemed: number;
   devices: number;
+  google: boolean;
   lastVisitAt: string | null;
 };
 
@@ -26,7 +27,12 @@ export function useCardActions(goal: number) {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setBusy(false);
+      setError("Connessione assente. Riprova.");
+      return null;
+    }
     const data = (await res.json().catch(() => ({}))) as {
       card?: { stamps: number; rewardsRedeemed: number };
       devices?: number;
@@ -61,6 +67,8 @@ export function CardsManager({
   const [query, setQuery] = useState("");
   const { busy, error, act } = useCardActions(goal);
 
+  const [removeError, setRemoveError] = useState("");
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return rows;
@@ -74,8 +82,10 @@ export function CardsManager({
 
   async function remove(row: CardRow) {
     if (!confirm(`Eliminare la tessera di ${row.firstName} ${row.lastName}? I timbri andranno persi.`)) return;
-    const res = await fetch(`/api/dashboard/cards/${row.id}`, { method: "DELETE" });
-    if (res.ok) setRows((current) => current.filter((item) => item.id !== row.id));
+    setRemoveError("");
+    const res = await fetch(`/api/dashboard/cards/${row.id}`, { method: "DELETE" }).catch(() => null);
+    if (res?.ok) setRows((current) => current.filter((item) => item.id !== row.id));
+    else setRemoveError(`La tessera di ${row.firstName} ${row.lastName} non è stata eliminata. Riprova.`);
   }
 
   return (
@@ -89,7 +99,7 @@ export function CardsManager({
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cerca nome, email, telefono" className="input pl-9" />
           </label>
         </div>
-        {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
+        {error || removeError ? <p role="alert" className="mb-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error || removeError}</p> : null}
         {filtered.length === 0 ? (
           <p className="text-muted">Nessuna tessera{query ? " trovata" : " per ora: appendi il QR in negozio!"}.</p>
         ) : (
@@ -107,18 +117,18 @@ export function CardsManager({
                     </p>
                     <p className="mt-1 flex items-center gap-1 text-xs text-muted">
                       <Smartphone className="size-3.5" />
-                      {row.devices > 0 ? "Nel Wallet" : "Non ancora nel Wallet"}
+                      {row.devices > 0 && row.google ? "Su Apple e Google Wallet" : row.devices > 0 ? "Su Apple Wallet" : row.google ? "Su Google Wallet" : "Non ancora nel Wallet"}
                       {row.rewardsRedeemed > 0 ? ` · ${row.rewardsRedeemed} premi ricevuti` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Togli un timbro" disabled={busy || row.stamps === 0} onClick={() => run(row.id, "unstamp")} className="grid size-9 place-items-center rounded-full border border-line disabled:opacity-40">
+                    <button type="button" aria-label="Togli un timbro" disabled={busy || row.stamps === 0} onClick={() => run(row.id, "unstamp")} className="grid size-11 place-items-center rounded-full border border-line transition active:scale-90 disabled:opacity-40">
                       <Minus className="size-4" />
                     </button>
-                    <span className="min-w-14 text-center text-2xl font-medium tabular-nums">
+                    <span key={row.stamps} className="done-in min-w-14 text-center text-2xl font-medium tabular-nums">
                       {row.stamps}/{goal}
                     </span>
-                    <button type="button" aria-label="Aggiungi un timbro" disabled={busy} onClick={() => run(row.id, "stamp")} className="grid size-9 place-items-center rounded-full bg-cta text-white disabled:opacity-40">
+                    <button type="button" aria-label="Aggiungi un timbro" disabled={busy} onClick={() => run(row.id, "stamp")} className="grid size-11 place-items-center rounded-full bg-cta text-white transition active:scale-90 disabled:opacity-40">
                       <Plus className="size-4" />
                     </button>
                   </div>
@@ -163,7 +173,12 @@ function BroadcastForm({ news, newsAt }: { news: string; newsAt: string | null }
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setSending(false);
+      setStatus("Connessione assente: messaggio non inviato.");
+      return;
+    }
     const data = (await res.json().catch(() => ({}))) as { pushed?: number; recipients?: number; error?: string };
     setSending(false);
     if (!res.ok) {

@@ -34,10 +34,12 @@ export async function register() {
   setInterval(cleanup, 60 * 60 * 1000).unref();
 
   const { runLoyaltyScheduler } = await import("./lib/loyalty");
+  const { refreshUnconfirmed } = await import("./lib/google-wallet");
   let running = false;
   const tick = async () => {
     if (running) return;
     running = true;
+    await refreshUnconfirmed().catch((error) => console.error("[google-wallet] verifica salvataggi", error));
     try {
       const result = await runLoyaltyScheduler();
       if (result.nudges > 0) console.log("[wallet] scheduler", result);

@@ -8,10 +8,10 @@ export function jsonError(error: string, status = 400) {
 
 /**
  * Contesto per le API del pannello: utente collegato, negozio attivo e ruolo.
- * Con `role: "owner"` lo staff riceve 403.
+ * Con `role: "owner"` lo staff riceve 403. Con `app` vale anche l'accesso dall'app Cassa.
  */
-export async function requireStaffApi(options: { role?: Role; businessId?: string } = {}) {
-  const result = await resolveStaffContext(options.businessId);
+export async function requireStaffApi(options: { role?: Role; businessId?: string; app?: boolean } = {}) {
+  const result = await resolveStaffContext(options.businessId, { app: options.app });
   if (result.status === "anonymous") return { ctx: null, denied: jsonError("Non autorizzato", 401) } as const;
   if (result.status !== "ok") return { ctx: null, denied: jsonError("Non hai accesso a questo negozio", 403) } as const;
   if (options.role === "owner" && result.context.role !== "owner") {

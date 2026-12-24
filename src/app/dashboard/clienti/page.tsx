@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ScanLine } from "lucide-react";
 import { inArray, sql } from "drizzle-orm";
 import { CardsManager } from "@/components/cards-manager";
 import { getDb } from "@/lib/db";
@@ -26,9 +28,12 @@ export default async function CustomersPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Clienti</h1>
         <p className="mt-1 text-muted">
-          Per timbrare in cassa inquadra il QR sulla tessera del cliente con la fotocamera del telefono (dopo aver fatto
-          l&apos;accesso qui).
+          Il cliente ha la tessera con sé? In cassa basta inquadrarla. Da qui puoi cercarlo per nome.
         </p>
+        <Link href="/dashboard/cassa" className="btn btn-primary mt-4">
+          <ScanLine className="size-5" />
+          Apri la cassa
+        </Link>
       </div>
       <CardsManager
         goal={business.design.goal}
@@ -44,6 +49,7 @@ export default async function CustomersPage() {
           stamps: card.stamps,
           rewardsRedeemed: card.rewardsRedeemed,
           devices: deviceCount.get(card.id) ?? 0,
+          google: Boolean(card.googleSavedAt),
           lastVisitAt: card.lastVisitAt?.toISOString() ?? null,
         }))}
       />
