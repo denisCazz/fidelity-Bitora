@@ -129,6 +129,8 @@ export const loyaltyCards = mysqlTable(
     marketingConsentAt: datetime("marketing_consent_at", { mode: "date", fsp: 3 }),
     /** Tessera creata su Google Wallet (va aggiornata anche lì). */
     googleWalletAt: datetime("google_wallet_at", { mode: "date", fsp: 3 }),
+    /** Google conferma che il cliente l'ha davvero salvata; torna vuoto se la toglie. */
+    googleSavedAt: datetime("google_saved_at", { mode: "date", fsp: 3 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

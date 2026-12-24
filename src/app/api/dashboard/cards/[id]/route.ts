@@ -14,7 +14,7 @@ const RECENT_VISIT_MS = 12 * 60 * 60 * 1000;
 export async function GET(_request: Request, context: RouteContext<"/api/dashboard/cards/[id]">) {
   const { id } = await context.params;
   const card = await getCard(id);
-  const { ctx, denied } = await requireStaffApi({ businessId: card?.businessId ?? "-" });
+  const { ctx, denied } = await requireStaffApi({ businessId: card?.businessId ?? "-", app: true });
   if (denied) return card || denied.status === 401 ? denied : jsonError("Tessera non trovata: forse il cliente l'ha eliminata.", 404);
   if (!card) return jsonError("Tessera non trovata", 404);
   const age = card.lastVisitAt ? Date.now() - card.lastVisitAt.getTime() : Infinity;
@@ -38,7 +38,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/dashboa
 export async function PATCH(request: Request, context: RouteContext<"/api/dashboard/cards/[id]">) {
   const { id } = await context.params;
   const card = await getCard(id);
-  const { ctx, denied } = await requireStaffApi({ businessId: card?.businessId ?? "-" });
+  const { ctx, denied } = await requireStaffApi({ businessId: card?.businessId ?? "-", app: true });
   if (denied) return card ? denied : jsonError("Tessera non trovata", 404);
   if (!card) return jsonError("Tessera non trovata", 404);
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -65,7 +65,7 @@ export async function PATCH(request: Request, context: RouteContext<"/api/dashbo
     // Telefoni con la tessera nel Wallet e quanti hanno ricevuto la notifica.
     devices: await countDevices(id),
     pushed: result?.pushed ?? 0,
-    google: Boolean(updated?.googleWalletAt),
+    google: Boolean(updated?.googleSavedAt),
   });
 }
 

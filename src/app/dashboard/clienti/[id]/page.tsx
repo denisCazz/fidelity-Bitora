@@ -46,7 +46,7 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cli
           {card.customer.phone ? ` · ${card.customer.phone}` : ""} · n. {cardNumber(card.id)}
         </p>
       </div>
-      <StampPanel cardId={card.id} initialStamps={card.stamps} goal={business.design.goal} initialDevices={await countDevices(card.id)} initialGoogle={Boolean(card.googleWalletAt)} />
+      <StampPanel cardId={card.id} initialStamps={card.stamps} goal={business.design.goal} initialDevices={await countDevices(card.id)} initialGoogle={Boolean(card.googleSavedAt)} />
       <section className="panel">
         <h2 className="font-medium">Ultimi movimenti</h2>
         {history.length === 0 ? (

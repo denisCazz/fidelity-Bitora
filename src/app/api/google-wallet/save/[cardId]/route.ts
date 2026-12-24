@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { safeEqual } from "@/lib/auth";
 import { getBusinessById } from "@/lib/business";
-import { getGoogleWalletConfig, prepareSave } from "@/lib/google-wallet";
+import { getGoogleWalletConfig, prepareSave, waitForSave } from "@/lib/google-wallet";
 import { getCard } from "@/lib/loyalty";
 
 /**
@@ -19,7 +19,9 @@ export async function GET(request: Request, context: RouteContext<"/api/google-w
   if (!business) return new Response("Tessera non trovata", { status: 404 });
 
   try {
-    return NextResponse.redirect(await prepareSave(business, card), 303);
+    const url = await prepareSave(business, card);
+    after(() => waitForSave(card.id).catch((error) => console.error("[google-wallet] verifica salvataggio", error)));
+    return NextResponse.redirect(url, 303);
   } catch (error) {
     console.error("[google-wallet] preparazione tessera fallita", error);
     return new Response("Google Wallet non disponibile al momento, riprova tra poco.", { status: 503 });

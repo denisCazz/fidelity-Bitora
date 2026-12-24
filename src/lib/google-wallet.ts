@@ -1,5 +1,5 @@
 import { SignJWT, importPKCS8 } from "jose";
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { BusinessInfo } from "@/lib/business";
 import { BY_BITORA, atStamp, rulesText, stampsValue } from "@/lib/card-design";
 import { appUrl } from "@/lib/config";
@@ -205,11 +205,52 @@ export async function upsertObject(business: BusinessInfo, card: CardWithCustome
   const path = `/loyaltyObject/${encodeURIComponent(body.id)}`;
   // NOTIFY_ON_UPDATE: Android mostra una notifica (solo per i campi ammessi da Google).
   const updated = await call("PATCH", path, notify ? { ...body, notifyPreference: "NOTIFY_ON_UPDATE" } : body);
-  if (updated.ok) return "updated" as const;
+  if (updated.ok) {
+    await recordSaved(card, updated.data);
+    return "updated" as const;
+  }
   if (updated.status !== 404) failed("aggiornamento tessera", updated);
   const created = await call("POST", "/loyaltyObject", body);
   if (!created.ok) failed("creazione tessera", created);
   return "created" as const;
+}
+
+type SavedState = Pick<CardWithCustomer, "id" | "googleSavedAt">;
+
+/**
+ * Google non avvisa quando la tessera viene salvata, ma lo scrive sull'oggetto
+ * (hasUsers): lo si legge a ogni aggiornamento e con refreshSaved.
+ */
+async function recordSaved(card: SavedState, object: Record<string, unknown> | null) {
+  const saved = object?.hasUsers === true;
+  if (!object || saved === Boolean(card.googleSavedAt)) return saved;
+  await getDb().update(loyaltyCards).set({ googleSavedAt: saved ? new Date() : null }).where(eq(loyaltyCards.id, card.id));
+  return saved;
+}
+
+async function refreshSaved(card: SavedState) {
+  const result = await call("GET", `/loyaltyObject/${encodeURIComponent(objectId(card.id))}`);
+  return result.ok ? recordSaved(card, result.data) : false;
+}
+
+/** Dopo il tocco su «Aggiungi»: controlla per un paio di minuti se la tessera è stata salvata. */
+export async function waitForSave(cardId: string) {
+  for (const seconds of [10, 20, 30, 60]) {
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    if (await refreshSaved({ id: cardId, googleSavedAt: null })) return;
+  }
+}
+
+/** Lavoro periodico: tessere preparate su Google di cui non si sa ancora se sono state salvate. */
+export async function refreshUnconfirmed() {
+  if (!getGoogleWalletConfig().configured) return;
+  const cards = await getDb()
+    .select({ id: loyaltyCards.id, googleSavedAt: loyaltyCards.googleSavedAt })
+    .from(loyaltyCards)
+    .where(and(isNotNull(loyaltyCards.googleWalletAt), isNull(loyaltyCards.googleSavedAt)))
+    .orderBy(desc(loyaltyCards.googleWalletAt))
+    .limit(50);
+  for (const card of cards) await refreshSaved(card);
 }
 
 /** Link "Aggiungi a Google Wallet" per una tessera già creata con upsertObject. */
