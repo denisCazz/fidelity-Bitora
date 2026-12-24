@@ -2,19 +2,24 @@
  * Cosa risponde Google per le tessere preparate su Google Wallet (sola lettura, niente dati dei clienti).
  * Nel container: `node scripts/google-check.mjs`
  */
-import { importPKCS8, SignJWT } from "jose";
+import { createSign } from "node:crypto";
 import mysql from "mysql2/promise";
 
 const raw = process.env.GOOGLE_WALLET_SERVICE_ACCOUNT.trim();
 const account = JSON.parse(raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8"));
 const tokenUri = account.token_uri || "https://oauth2.googleapis.com/token";
-const assertion = await new SignJWT({ scope: "https://www.googleapis.com/auth/wallet_object.issuer" })
-  .setProtectedHeader({ alg: "RS256", typ: "JWT" })
-  .setIssuer(account.client_email)
-  .setAudience(tokenUri)
-  .setIssuedAt()
-  .setExpirationTime("10m")
-  .sign(await importPKCS8(account.private_key.replace(/\\n/g, "\n"), "RS256"));
+const now = Math.floor(Date.now() / 1000);
+const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+const unsigned = `${part({ alg: "RS256", typ: "JWT" })}.${part({
+  scope: "https://www.googleapis.com/auth/wallet_object.issuer",
+  iss: account.client_email,
+  aud: tokenUri,
+  iat: now,
+  exp: now + 600,
+})}`;
+// Solo moduli di Node: jose non è tra i pacchetti dell'immagine Docker.
+const signature = createSign("RSA-SHA256").update(unsigned).sign(account.private_key.replace(/\\n/g, "\n"), "base64url");
+const assertion = `${unsigned}.${signature}`;
 const { access_token: token } = await fetch(tokenUri, {
   method: "POST",
   body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
