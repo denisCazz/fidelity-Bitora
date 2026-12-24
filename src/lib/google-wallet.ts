@@ -230,6 +230,7 @@ async function recordSaved(card: SavedState, object: Record<string, unknown> | n
 
 async function refreshSaved(card: SavedState) {
   const result = await call("GET", `/loyaltyObject/${encodeURIComponent(objectId(card.id))}`);
+  if (!result.ok && result.status !== 404) failed("lettura tessera", result);
   return result.ok ? recordSaved(card, result.data) : false;
 }
 
