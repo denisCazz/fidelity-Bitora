@@ -1,11 +1,21 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError, requireStaffApi } from "@/lib/api";
 import { isBusinessActive } from "@/lib/billing";
 import { deleteCards } from "@/lib/privacy-ops";
-import { adjustStamps, countDevices, getCard, getCardForBusiness, redeemReward } from "@/lib/loyalty";
+import { applyStampAction, countDevices, getCard, getCardForBusiness, notifyCards } from "@/lib/loyalty";
 
-const schema = z.object({ action: z.enum(["stamp", "unstamp", "redeem"]) });
+const schema = z.object({
+  action: z.enum(["stamp", "unstamp", "redeem"]),
+  /** Codice dell'operazione: ripetendo la stessa richiesta non si timbra due volte. */
+  opId: z.string().regex(/^[\w-]{8,64}$/).optional(),
+});
+
+const REFUSED = {
+  missing: { error: "Tessera non trovata", status: 404 },
+  "no-stamps": { error: "Nessun timbro da togliere", status: 400 },
+  "not-enough": { error: "Timbri insufficienti per il premio", status: 400 },
+};
 
 /** Una visita più vecchia non serve a evitare i doppi timbri. */
 const RECENT_VISIT_MS = 12 * 60 * 60 * 1000;
@@ -48,25 +58,20 @@ export async function PATCH(request: Request, context: RouteContext<"/api/dashbo
     return jsonError("Abbonamento scaduto: il titolare deve rinnovarlo per continuare a dare timbri.", 402);
   }
 
-  const action = parsed.data.action;
-  let result: { pushed: number; google: number } | null = null;
-  if (action === "stamp") result = await adjustStamps(card, 1, "visit", ctx.user.id);
-  if (action === "unstamp") {
-    if (card.stamps === 0) return jsonError("Nessun timbro da togliere");
-    result = await adjustStamps(card, -1, "manual", ctx.user.id);
+  const { action, opId } = parsed.data;
+  const result = await applyStampAction(id, action, { goal: ctx.business.design.goal, userId: ctx.user.id, opId });
+  if (!result.ok) {
+    const { error, status } = REFUSED[result.reason];
+    return jsonError(error, status);
   }
-  if (action === "redeem") {
-    result = await redeemReward(card, ctx.business.design.goal, ctx.user.id);
-    if (!result) return jsonError("Timbri insufficienti per il premio");
-  }
-  const updated = await getCardForBusiness(ctx.business.id, id);
+  // La cassa non aspetta Apple e Google: i telefoni si avvisano a risposta inviata.
+  if (!result.repeated) after(() => notifyCards([id], { notify: true }).catch((error) => console.error("[wallet] avviso timbro", error)));
   return NextResponse.json({
     ok: true,
-    card: { stamps: updated?.stamps ?? 0, rewardsRedeemed: updated?.rewardsRedeemed ?? 0 },
-    // Telefoni con la tessera nel Wallet e quanti hanno ricevuto la notifica.
+    card: { stamps: result.stamps, rewardsRedeemed: result.rewardsRedeemed },
+    // Telefoni con la tessera nel Wallet, che ricevono la notifica.
     devices: await countDevices(id),
-    pushed: result?.pushed ?? 0,
-    google: Boolean(updated?.googleSavedAt),
+    google: Boolean(card.googleSavedAt),
   });
 }
 

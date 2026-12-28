@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CameraOff, Check, Gift, LoaderCircle, Plus, Search, Undo2, X } from "lucide-react";
 import { StampGrid } from "@/components/stamp-grid";
 import type { CardDesign } from "@/lib/card-design";
+import { createOpIds } from "@/lib/op-id";
 import { parseScan } from "@/lib/scan";
 
 type ScannedCard = {
@@ -52,12 +53,14 @@ export function CashDesk({ shopName }: { shopName: string }) {
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [opIds] = useState(createOpIds);
 
   const backToScan = useCallback((hint?: string) => {
     scanning.current = true;
+    opIds.clear();
     setError("");
     setView({ kind: "scan", hint });
-  }, []);
+  }, [opIds]);
 
   const open = useCallback(
     async (text: string) => {
@@ -126,12 +129,14 @@ export function CashDesk({ shopName }: { shopName: string }) {
     if (!card || busy) return;
     setBusy(true);
     setError("");
-    const { data, error: message } = await request<{ card: { stamps: number } }>(`/api/dashboard/cards/${card.id}`, {
+    const { data, status, error: message } = await request<{ card: { stamps: number } }>(`/api/dashboard/cards/${card.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action }),
+      body: JSON.stringify({ action, opId: opIds.get(`${card.id}:${action}`) }),
     });
     setBusy(false);
+    // Senza risposta non si sa se il timbro è passato: chi riprova usa lo stesso codice.
+    if (status > 0 && status < 500) opIds.clear();
     if (!data) {
       vibrate([60, 60, 60]);
       setError(message);

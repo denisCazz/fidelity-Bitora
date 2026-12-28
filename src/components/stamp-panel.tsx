@@ -22,7 +22,6 @@ export function StampPanel({
   const router = useRouter();
   const [stamps, setStamps] = useState(initialStamps);
   const [devices, setDevices] = useState(initialDevices);
-  const [pushed, setPushed] = useState<number | null>(null);
   const [google, setGoogle] = useState(initialGoogle);
   const [done, setDone] = useState("");
   const { busy, error, act } = useCardActions(goal);
@@ -34,7 +33,6 @@ export function StampPanel({
     // Aggiorna anche lo storico «Ultimi movimenti», che arriva dal server.
     router.refresh();
     setDevices(card.devices);
-    setPushed(card.pushed);
     setGoogle(card.google);
     setDone(action === "stamp" ? "Timbro aggiunto" : action === "redeem" ? "Premio consegnato" : "Timbro tolto");
   }
@@ -70,19 +68,16 @@ export function StampPanel({
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       <p className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs ${devices > 0 || google ? "bg-sky-50 text-sky-800" : "bg-slate-100 text-slate-600"}`}>
         {devices > 0 || google ? <BellRing className="size-4 shrink-0" /> : <BellOff className="size-4 shrink-0" />}
-        {walletStatus(devices, google, pushed)}
+        {walletStatus(devices, google, done !== "")}
       </p>
     </div>
   );
 }
 
-function walletStatus(devices: number, google: boolean, pushed: number | null) {
+function walletStatus(devices: number, google: boolean, changed: boolean) {
   if (devices === 0 && !google) return "La tessera non è nel Wallet del cliente: niente notifica sul telefono.";
   const parts: string[] = [];
-  if (devices > 0) {
-    if (pushed === null) parts.push("iPhone: notifica a ogni timbro");
-    else parts.push(pushed > 0 ? "iPhone: notifica inviata" : "iPhone: notifica non partita, riprova tra poco");
-  }
-  if (google) parts.push(pushed === null ? "Android: tessera su Google Wallet" : "Android: tessera aggiornata su Google Wallet");
+  if (devices > 0) parts.push(changed ? "iPhone: notifica in arrivo" : "iPhone: notifica a ogni timbro");
+  if (google) parts.push(changed ? "Android: aggiornamento in arrivo" : "Android: tessera su Google Wallet");
   return parts.join(" · ");
 }

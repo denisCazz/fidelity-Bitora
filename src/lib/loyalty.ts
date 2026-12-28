@@ -1,7 +1,8 @@
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { isBusinessActive } from "@/lib/billing";
 import { getBusinessById, getBusinessLogo, type BusinessInfo } from "@/lib/business";
 import { fillTemplate } from "@/lib/card-design";
+import { eachLimit, inOrder } from "@/lib/concurrency";
 import { getDb } from "@/lib/db";
 import {
   businesses,
@@ -21,6 +22,14 @@ import { buildPass } from "@/lib/wallet/pass";
 /** Le notifiche automatiche partono solo in questa fascia oraria (ora di Roma). */
 const QUIET_START_HOUR = 9;
 const QUIET_END_HOUR = 20;
+/** Tessere aggiornate insieme su Google (che limita le richieste al secondo). */
+const GOOGLE_PARALLEL = 4;
+/** Un messaggio interrotto (es. riavvio) si riprende entro questo tempo, poi è vecchio. */
+const NEWS_RESUME_MINUTES = 2 * 60;
+/** Lo stesso messaggio rimandato entro questo tempo è un secondo tentativo. */
+const NEWS_REPEAT_MINUTES = 10;
+/** Un timbro tolto entro questo tempo è un annullamento: quella visita non conta. */
+const UNDO_MINUTES = 12 * 60;
 
 const customerColumns = {
   id: customers.id,
@@ -31,13 +40,14 @@ const customerColumns = {
   birthday: customers.birthday,
 };
 
-async function cardsWithCustomer(where: ReturnType<typeof and>) {
-  const rows = await getDb()
+async function cardsWithCustomer(where: ReturnType<typeof and>, page?: { limit: number; offset: number }) {
+  const query = getDb()
     .select({ card: loyaltyCards, customer: customerColumns })
     .from(loyaltyCards)
     .innerJoin(customers, eq(customers.id, loyaltyCards.customerId))
     .where(where)
-    .orderBy(desc(loyaltyCards.updatedAt));
+    .orderBy(desc(loyaltyCards.updatedAt), loyaltyCards.id);
+  const rows = await (page ? query.limit(page.limit).offset(page.offset) : query);
   return rows.map((row): CardWithCustomer => ({ ...row.card, customer: row.customer }));
 }
 
@@ -63,6 +73,25 @@ export function listBusinessCards(businessId: string) {
   return cardsWithCustomer(eq(loyaltyCards.businessId, businessId));
 }
 
+/**
+ * Ricerca per nome, email o telefono fatta dal database, una pagina alla volta.
+ * Ogni parola deve comparire: «rossi mario» trova anche «Mario Rossi».
+ */
+export async function searchBusinessCards(businessId: string, query: string, page: { limit: number; offset: number }) {
+  const words = query.trim().slice(0, 100).split(/\s+/).filter(Boolean);
+  const text = sql`CONCAT_WS(' ', ${customers.firstName}, ${customers.lastName}, ${customers.email}, ${customers.phone})`;
+  const where = and(
+    eq(loyaltyCards.businessId, businessId),
+    // «!» come carattere di escape: % e _ scritti dall'utente valgono come testo.
+    ...words.map((word) => sql`${text} LIKE ${`%${word.replace(/[!%_]/g, "!$&")}%`} ESCAPE '!'`),
+  );
+  const [cards, [{ n }]] = await Promise.all([
+    cardsWithCustomer(where, page),
+    getDb().select({ n: count() }).from(loyaltyCards).innerJoin(customers, eq(customers.id, loyaltyCards.customerId)).where(where),
+  ]);
+  return { cards, total: Number(n) };
+}
+
 export async function logoDataUrl(businessId: string) {
   const logo = await getBusinessLogo(businessId);
   return logo ? `data:${logo.mime};base64,${logo.data.toString("base64")}` : null;
@@ -79,6 +108,17 @@ export function passLastModified(card: LoyaltyCard, business: Pick<BusinessInfo,
   return card.updatedAt > business.updatedAt ? card.updatedAt : business.updatedAt;
 }
 
+/** I dati si leggono al proprio turno: vince sempre lo stato più recente della tessera. */
+function syncGoogleCard(cardId: string, notify: boolean) {
+  return inOrder(`google:${cardId}`, async () => {
+    const card = await getCard(cardId);
+    const business = card ? await getBusinessById(card.businessId) : null;
+    if (!card || !business) return false;
+    await upsertObject(business, card, notify);
+    return true;
+  });
+}
+
 /**
  * Aggiorna le tessere nel Google Wallet di chi le ha salvate lì. Con `notify`
  * Android mostra una notifica (timbri, invito a tornare).
@@ -86,21 +126,14 @@ export function passLastModified(card: LoyaltyCard, business: Pick<BusinessInfo,
 async function syncGoogle(cardIds: string[], notify: boolean) {
   if (!getGoogleWalletConfig().configured) return 0;
   const ids = await googleCardIds(cardIds);
-  const businesses = new Map<string, BusinessInfo | null>();
   let updated = 0;
-  for (const id of ids) {
+  await eachLimit(ids, GOOGLE_PARALLEL, async (id) => {
     try {
-      const card = await getCard(id);
-      if (!card) continue;
-      if (!businesses.has(card.businessId)) businesses.set(card.businessId, await getBusinessById(card.businessId));
-      const business = businesses.get(card.businessId);
-      if (!business) continue;
-      await upsertObject(business, card, notify);
-      updated += 1;
+      if (await syncGoogleCard(id, notify)) updated += 1;
     } catch (error) {
       console.error("[google-wallet] aggiornamento tessera fallito", error);
     }
-  }
+  });
   if (ids.length > 0) console.log(`[google-wallet] tessere aggiornate: ${updated}/${ids.length}${notify ? " con notifica" : ""}`);
   return updated;
 }
@@ -112,11 +145,19 @@ async function syncGoogle(cardIds: string[], notify: boolean) {
 export async function touchCards(cardIds: string[], options: { notify?: boolean } = {}) {
   const ids = [...new Set(cardIds)].filter(Boolean);
   if (ids.length === 0) return { pushed: 0, google: 0 };
-  const db = getDb();
-  await db.update(loyaltyCards).set({ updatedAt: new Date() }).where(inArray(loyaltyCards.id, ids));
-  const google = await syncGoogle(ids, options.notify ?? false);
+  await getDb().update(loyaltyCards).set({ updatedAt: new Date() }).where(inArray(loyaltyCards.id, ids));
+  return notifyCards(ids, options);
+}
 
-  if (!getWalletConfig().configured) return { pushed: 0, google };
+/** Avvisa i telefoni di tessere già aggiornate. Può richiedere secondi: in cassa si fa dopo la risposta. */
+export async function notifyCards(cardIds: string[], options: { notify?: boolean } = {}) {
+  const [pushed, google] = await Promise.all([pushApple(cardIds), syncGoogle(cardIds, options.notify ?? false)]);
+  return { pushed, google };
+}
+
+async function pushApple(ids: string[]) {
+  if (ids.length === 0 || !getWalletConfig().configured) return 0;
+  const db = getDb();
   const registrations = await db.select().from(walletRegistrations).where(inArray(walletRegistrations.serial, ids));
   const results = await pushPassUpdates(registrations.map((row) => row.pushToken)).catch((error) => {
     console.error("[wallet] push fallito", error);
@@ -130,7 +171,7 @@ export async function touchCards(cardIds: string[], options: { notify?: boolean 
   if (results.length > 0) {
     console.log(`[wallet] notifiche: ${pushed} inviate, ${dead.length} telefoni rimossi, ${failed.length} errori (${ids.length} tessere)`);
   }
-  return { pushed, google };
+  return pushed;
 }
 
 async function cardIdsWhere(column: typeof loyaltyCards.businessId | typeof loyaltyCards.customerId, value: string) {
@@ -154,38 +195,83 @@ export async function touchCustomerCards(customerId: string) {
   return touchCards(await cardIdsWhere(loyaltyCards.customerId, customerId));
 }
 
-export async function adjustStamps(
-  card: LoyaltyCard,
-  delta: number,
-  reason: "visit" | "manual" | "redeem" | "birthday",
-  userId: string | null,
-) {
-  const db = getDb();
-  await db.transaction(async (tx) => {
+export type StampAction = "stamp" | "unstamp" | "redeem";
+export type StampResult =
+  | { ok: true; stamps: number; rewardsRedeemed: number; /** Richiesta già eseguita: non è cambiato nulla. */ repeated: boolean }
+  | { ok: false; reason: "missing" | "no-stamps" | "not-enough" };
+
+/**
+ * Operazione di cassa. La tessera resta bloccata finché non è salvata, così due telefoni non
+ * consegnano lo stesso premio; con `opId` la stessa richiesta ripetuta vale una volta sola.
+ * Chi chiama avvisa poi i telefoni con notifyCards().
+ */
+export async function applyStampAction(
+  cardId: string,
+  action: StampAction,
+  options: { goal: number; userId: string | null; opId?: string; now?: Date },
+): Promise<StampResult> {
+  const now = options.now ?? new Date();
+  return getDb().transaction(async (tx): Promise<StampResult> => {
+    const [card] = await tx.select().from(loyaltyCards).where(eq(loyaltyCards.id, cardId)).for("update");
+    if (!card) return { ok: false, reason: "missing" };
+    const { stamps, rewardsRedeemed } = card;
+
+    if (options.opId) {
+      const [done] = await tx
+        .select({ id: loyaltyStamps.id })
+        .from(loyaltyStamps)
+        .where(and(eq(loyaltyStamps.cardId, cardId), eq(loyaltyStamps.opId, options.opId)));
+      if (done) return { ok: true, stamps, rewardsRedeemed, repeated: true };
+    }
+    if (action === "unstamp" && stamps === 0) return { ok: false, reason: "no-stamps" };
+    if (action === "redeem" && stamps < options.goal) return { ok: false, reason: "not-enough" };
+
+    const delta = action === "stamp" ? 1 : action === "unstamp" ? -1 : -options.goal;
+    let lastVisitAt: Date | null = now;
+    if (action === "unstamp") {
+      const visits = and(eq(loyaltyStamps.cardId, cardId), isNull(loyaltyStamps.undoneAt));
+      const [recent] = await tx
+        .select({ id: loyaltyStamps.id })
+        .from(loyaltyStamps)
+        .where(and(visits, eq(loyaltyStamps.reason, "visit"), gte(loyaltyStamps.createdAt, addMinutes(now, -UNDO_MINUTES))))
+        .orderBy(desc(loyaltyStamps.createdAt))
+        .limit(1);
+      lastVisitAt = card.lastVisitAt;
+      if (recent) {
+        await tx.update(loyaltyStamps).set({ undoneAt: now }).where(eq(loyaltyStamps.id, recent.id));
+        const [previous] = await tx
+          .select({ at: loyaltyStamps.createdAt })
+          .from(loyaltyStamps)
+          .where(and(visits, inArray(loyaltyStamps.reason, ["visit", "redeem"])))
+          .orderBy(desc(loyaltyStamps.createdAt))
+          .limit(1);
+        lastVisitAt = previous?.at ?? null;
+      }
+    }
+
     await tx.insert(loyaltyStamps).values({
       id: crypto.randomUUID(),
       businessId: card.businessId,
-      cardId: card.id,
+      cardId,
       delta,
-      reason,
-      userId,
+      reason: action === "stamp" ? "visit" : action === "unstamp" ? "manual" : "redeem",
+      userId: options.userId,
+      opId: options.opId ?? null,
+      createdAt: now,
     });
+    const next = { stamps: stamps + delta, rewardsRedeemed: rewardsRedeemed + (action === "redeem" ? 1 : 0) };
     await tx
       .update(loyaltyCards)
       .set({
-        stamps: sql`GREATEST(0, ${loyaltyCards.stamps} + ${delta})`,
-        ...(reason === "redeem" ? { rewardsRedeemed: sql`${loyaltyCards.rewardsRedeemed} + 1` } : {}),
-        // Un timbro nuovo è una visita: l'invito a tornare non serve più.
-        ...(delta > 0 ? { lastVisitAt: new Date(), nudgeText: "" } : {}),
+        ...next,
+        lastVisitAt,
+        updatedAt: now,
+        // Il cliente è in negozio (timbro o premio): l'invito a tornare non serve più.
+        ...(action === "unstamp" ? {} : { nudgeText: "" }),
       })
-      .where(and(eq(loyaltyCards.id, card.id), eq(loyaltyCards.businessId, card.businessId)));
+      .where(eq(loyaltyCards.id, cardId));
+    return { ok: true, ...next, repeated: false };
   });
-  return touchCards([card.id], { notify: true });
-}
-
-export async function redeemReward(card: LoyaltyCard, goal: number, userId: string | null) {
-  if (card.stamps < goal) return null;
-  return adjustStamps(card, -goal, "redeem", userId);
 }
 
 /** Telefoni con la tessera nel Wallet (ricevono aggiornamenti e notifiche). */
@@ -198,30 +284,91 @@ export async function countDevices(cardId: string) {
 }
 
 /**
- * Messaggio del negozio ai clienti: arriva come notifica solo a chi ha dato il
- * consenso alle promozioni (GDPR). Restituisce anche quanti clienti lo ricevono.
+ * Messaggio del negozio ai clienti: arriva come notifica solo a chi ha dato il consenso alle
+ * promozioni (GDPR). Qui si salva; la consegna, che con molti clienti dura minuti, è deliverNews().
+ * Lo stesso testo rimandato subito (risposta persa, doppio tocco) non riparte: `repeated`.
  */
-export async function broadcastMessage(businessId: string, message: string) {
+export async function saveNews(businessId: string, message: string, now = new Date()) {
   const db = getDb();
-  await db.update(businesses).set({ news: message, newsAt: new Date() }).where(eq(businesses.id, businessId));
+  const repeated = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ news: businesses.news, newsAt: businesses.newsAt })
+      .from(businesses)
+      .where(eq(businesses.id, businessId))
+      .for("update");
+    if (row?.news === message && row.newsAt && row.newsAt > addMinutes(now, -NEWS_REPEAT_MINUTES)) return true;
+    await tx.update(businesses).set({ news: message, newsAt: now }).where(eq(businesses.id, businessId));
+    return false;
+  });
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(loyaltyCards)
+    .where(and(eq(loyaltyCards.businessId, businessId), isNotNull(loyaltyCards.marketingConsentAt)));
+  return { recipients: Number(n), repeated };
+}
+
+/** Consegna l'ultimo messaggio del negozio: iPhone tutti insieme, Android una tessera alla volta. */
+export async function deliverNews(businessId: string) {
+  const db = getDb();
   const rows = await db
     .select({ id: loyaltyCards.id })
     .from(loyaltyCards)
     .where(and(eq(loyaltyCards.businessId, businessId), isNotNull(loyaltyCards.marketingConsentAt)));
   const ids = rows.map((row) => row.id);
-  const result = await touchCards(ids);
-  if (getGoogleWalletConfig().configured) {
-    const business = await getBusinessById(businessId);
-    for (const id of await googleCardIds(ids)) {
-      await addObjectMessage(id, business?.name ?? "Novità", message).catch((error) =>
-        console.error("[google-wallet] messaggio", error),
-      );
-    }
-  }
-  return { ...result, recipients: ids.length };
+  if (ids.length === 0) return;
+  await db.update(loyaltyCards).set({ updatedAt: new Date() }).where(inArray(loyaltyCards.id, ids));
+  await Promise.all([pushApple(ids), deliverGoogleNews(businessId)]);
 }
 
-function isDaytime(now: Date) {
+/** Tessere Android che non hanno ancora ricevuto l'ultimo messaggio. Ripetibile: ognuna lo riceve una volta. */
+async function deliverGoogleNews(businessId: string) {
+  if (!getGoogleWalletConfig().configured) return 0;
+  const business = await getBusinessById(businessId);
+  if (!business?.news || !business.newsAt) return 0;
+  const { news, newsAt } = business;
+  const pending = or(isNull(loyaltyCards.newsSentAt), lt(loyaltyCards.newsSentAt, newsAt));
+  const db = getDb();
+  const cards = await db
+    .select({ id: loyaltyCards.id })
+    .from(loyaltyCards)
+    .where(
+      and(
+        eq(loyaltyCards.businessId, businessId),
+        pending,
+        // Chi si è iscritto o ha dato il consenso dopo il messaggio non lo riceve come notifica.
+        lte(loyaltyCards.marketingConsentAt, newsAt),
+        lte(loyaltyCards.googleWalletAt, newsAt),
+      ),
+    );
+  let sent = 0;
+  await eachLimit(cards, GOOGLE_PARALLEL, async ({ id }) => {
+    // Prima si prenota: se un'altra consegna è in corso, la tessera è già sua.
+    const [claim] = await db.update(loyaltyCards).set({ newsSentAt: newsAt }).where(and(eq(loyaltyCards.id, id), pending));
+    if (claim.affectedRows === 0) return;
+    try {
+      await syncGoogleCard(id, false);
+      await addObjectMessage(id, business.name, news, `news_${newsAt.getTime()}`);
+      sent += 1;
+    } catch (error) {
+      console.error("[google-wallet] messaggio", error);
+      await db.update(loyaltyCards).set({ newsSentAt: null }).where(and(eq(loyaltyCards.id, id), eq(loyaltyCards.newsSentAt, newsAt)));
+    }
+  });
+  if (cards.length > 0) console.log(`[google-wallet] messaggio consegnato: ${sent}/${cards.length}`);
+  return sent;
+}
+
+/** Riprende i messaggi recenti rimasti a metà (riavvio del server, errori di Google). */
+export async function resumeNews(now = new Date()) {
+  const rows = await getDb()
+    .select({ id: businesses.id })
+    .from(businesses)
+    .where(gte(businesses.newsAt, addMinutes(now, -NEWS_RESUME_MINUTES)));
+  for (const { id } of rows) await deliverGoogleNews(id);
+}
+
+/** Di giorno (ora di Roma): notifiche automatiche ed email ai titolari. */
+export function isDaytime(now: Date) {
   const hour = Number(toRomeParts(now).hour);
   return hour >= QUIET_START_HOUR && hour < QUIET_END_HOUR;
 }
@@ -255,7 +402,8 @@ export async function runLoyaltyScheduler(now = new Date()) {
     );
     const touched: string[] = [];
     for (const card of cards) {
-      if (card.nudgeVisitAt && card.lastVisitAt && card.nudgeVisitAt.getTime() === card.lastVisitAt.getTime()) continue;
+      // Già invitato per questa visita (o per una più recente, poi annullata).
+      if (card.nudgeVisitAt && card.lastVisitAt && card.nudgeVisitAt >= card.lastVisitAt) continue;
       await db
         .update(loyaltyCards)
         .set({

@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScanLine } from "lucide-react";
-import { inArray, sql } from "drizzle-orm";
 import { CardsManager } from "@/components/cards-manager";
-import { getDb } from "@/lib/db";
-import { walletRegistrations } from "@/lib/db/schema";
-import { listBusinessCards } from "@/lib/loyalty";
+import { cardRows } from "@/lib/card-rows";
 import { requireStaff } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Clienti" };
@@ -13,15 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CustomersPage() {
   const { business, role } = await requireStaff();
-  const cards = await listBusinessCards(business.id);
-  const devices = cards.length
-    ? await getDb()
-        .select({ serial: walletRegistrations.serial, n: sql<number>`COUNT(*)` })
-        .from(walletRegistrations)
-        .where(inArray(walletRegistrations.serial, cards.map((card) => card.id)))
-        .groupBy(walletRegistrations.serial)
-    : [];
-  const deviceCount = new Map(devices.map((row) => [row.serial, Number(row.n)]));
+  const { cards, total } = await cardRows(business.id, "");
 
   return (
     <div className="space-y-6">
@@ -40,18 +29,8 @@ export default async function CustomersPage() {
         isOwner={role === "owner"}
         news={business.news}
         newsAt={business.newsAt?.toISOString() ?? null}
-        cards={cards.map((card) => ({
-          id: card.id,
-          firstName: card.customer.firstName,
-          lastName: card.customer.lastName,
-          email: card.customer.email,
-          phone: card.customer.phone,
-          stamps: card.stamps,
-          rewardsRedeemed: card.rewardsRedeemed,
-          devices: deviceCount.get(card.id) ?? 0,
-          google: Boolean(card.googleSavedAt),
-          lastVisitAt: card.lastVisitAt?.toISOString() ?? null,
-        }))}
+        cards={cards}
+        total={total}
       />
     </div>
   );

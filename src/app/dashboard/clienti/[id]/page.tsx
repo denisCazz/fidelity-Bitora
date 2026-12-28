@@ -56,7 +56,7 @@ export default async function CustomerPage({ params }: PageProps<"/dashboard/cli
             {history.map((row) => (
               <li key={row.id} className="flex justify-between py-2">
                 <span>
-                  {REASONS[row.reason]} ({row.delta > 0 ? `+${row.delta}` : row.delta})
+                  {REASONS[row.reason]} ({row.delta > 0 ? `+${row.delta}` : row.delta}){row.undoneAt ? " · annullato" : ""}
                 </span>
                 <span className="text-muted">{formatRomeDate(row.createdAt, { dateStyle: "short", timeStyle: "short" })}</span>
               </li>

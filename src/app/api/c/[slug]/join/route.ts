@@ -5,7 +5,7 @@ import { jsonError } from "@/lib/api";
 import { isBusinessActive } from "@/lib/billing";
 import { newAuthToken } from "@/lib/auth";
 import { appUrl } from "@/lib/config";
-import { currentCustomer, publishedBusiness, walletDownloadUrl } from "@/lib/customer";
+import { currentCustomer, googleSaveUrl, publishedBusiness, walletDownloadUrl } from "@/lib/customer";
 import { getDb } from "@/lib/db";
 import { customers, loyaltyCards } from "@/lib/db/schema";
 import { sendCardEmail } from "@/lib/email";
@@ -13,6 +13,8 @@ import { getBusinessBySlug } from "@/lib/business";
 import { getCustomerCard, touchCards } from "@/lib/loyalty";
 import { cardOfCustomer, deleteCards } from "@/lib/privacy-ops";
 import { cleanOptional } from "@/lib/profile";
+import { getGoogleWalletConfig } from "@/lib/google-wallet";
+import { getWalletConfig } from "@/lib/wallet/config";
 
 const schema = z.object({
   phone: z.string().trim().max(32).optional().default(""),
@@ -69,12 +71,14 @@ export async function POST(request: Request, context: RouteContext<"/api/c/[slug
     throw error;
   }
 
+  const google = getGoogleWalletConfig();
   sendCardEmail({
     to: customer.email,
     firstName: customer.firstName,
     businessName: business.name,
     cardUrl: `${appUrl()}/tessere`,
-    walletUrl: walletDownloadUrl(id, authToken),
+    appleUrl: getWalletConfig().configured ? walletDownloadUrl(id, authToken) : null,
+    googleUrl: google.configured && google.public ? googleSaveUrl(id, authToken) : null,
   }).catch((error) => console.error("[email] tessera", error));
 
   return NextResponse.json({ ok: true, cardId: id });

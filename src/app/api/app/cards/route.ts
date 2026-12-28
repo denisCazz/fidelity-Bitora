@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { jsonError, requireStaffApi } from "@/lib/api";
-import { listBusinessCards } from "@/lib/loyalty";
+import { searchBusinessCards } from "@/lib/loyalty";
 
 const MAX_RESULTS = 50;
 
@@ -11,13 +11,10 @@ export async function GET(request: Request) {
   if (!shop) return jsonError("Negozio mancante");
   const { ctx, denied } = await requireStaffApi({ businessId: shop, app: true });
   if (denied) return denied;
-  const query = (params.get("q") ?? "").trim().toLowerCase().slice(0, 100);
-  const cards = (await listBusinessCards(ctx.business.id)).filter(({ customer }) =>
-    `${customer.firstName} ${customer.lastName} ${customer.email} ${customer.phone}`.toLowerCase().includes(query),
-  );
+  const { cards, total } = await searchBusinessCards(ctx.business.id, params.get("q") ?? "", { limit: MAX_RESULTS, offset: 0 });
   return NextResponse.json({
-    total: cards.length,
-    cards: cards.slice(0, MAX_RESULTS).map((card) => ({
+    total,
+    cards: cards.map((card) => ({
       id: card.id,
       name: `${card.customer.firstName} ${card.customer.lastName}`.trim(),
       stamps: card.stamps,

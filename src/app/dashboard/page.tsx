@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, eq, gte, isNotNull, or, sql } from "drizzle-orm";
+import { and, count, eq, gte, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { CheckCircle2, Circle } from "lucide-react";
 import { appUrl } from "@/lib/config";
 import { getDb } from "@/lib/db";
@@ -32,6 +32,7 @@ export default async function DashboardPage() {
         and(
           eq(loyaltyStamps.businessId, business.id),
           eq(loyaltyStamps.reason, "visit"),
+          isNull(loyaltyStamps.undoneAt),
           gte(loyaltyStamps.createdAt, addMinutes(new Date(), -30 * 24 * 60)),
         ),
       ),

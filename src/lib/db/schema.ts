@@ -131,6 +131,8 @@ export const loyaltyCards = mysqlTable(
     googleWalletAt: datetime("google_wallet_at", { mode: "date", fsp: 3 }),
     /** Google conferma che il cliente l'ha davvero salvata; torna vuoto se la toglie. */
     googleSavedAt: datetime("google_saved_at", { mode: "date", fsp: 3 }),
+    /** newsAt dell'ultimo messaggio del negozio consegnato a questa tessera su Google Wallet. */
+    newsSentAt: datetime("news_sent_at", { mode: "date", fsp: 3 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -154,9 +156,14 @@ export const loyaltyStamps = mysqlTable(
     delta: int("delta").notNull(),
     reason: varchar("reason", { length: 32 }).$type<"visit" | "manual" | "redeem" | "birthday">().notNull(),
     userId: varchar("user_id", { length: 64 }).references(() => users.id, { onDelete: "set null" }),
+    /** Codice scelto dalla cassa: la stessa richiesta ripetuta vale una volta sola. */
+    opId: varchar("op_id", { length: 64 }),
+    /** Timbro tolto subito dopo: non conta come visita. */
+    undoneAt: datetime("undone_at", { mode: "date", fsp: 3 }),
     createdAt: createdAt(),
   },
   (table) => [
+    uniqueIndex("uq_stamps_op").on(table.cardId, table.opId),
     index("idx_stamps_card").on(table.cardId, table.createdAt),
     index("idx_stamps_business").on(table.businessId, table.createdAt),
   ],
@@ -190,6 +197,20 @@ export const walletRegistrations = mysqlTable(
     primaryKey({ columns: [table.deviceLibraryId, table.serial] }),
     index("idx_wallet_reg_serial").on(table.serial),
   ],
+);
+
+/** Email di servizio già mandate ai titolari: una per tipo e scadenza (`refAt`). */
+export const businessNotices = mysqlTable(
+  "business_notices",
+  {
+    businessId: varchar("business_id", { length: 64 })
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 32 }).notNull(),
+    refAt: datetime("ref_at", { mode: "date", fsp: 3 }).notNull(),
+    sentAt: datetime("sent_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+  },
+  (table) => [primaryKey({ columns: [table.businessId, table.kind, table.refAt] })],
 );
 
 export const platformSettings = mysqlTable("platform_settings", {
