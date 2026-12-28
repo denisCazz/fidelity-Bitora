@@ -32,6 +32,11 @@ export function walletDownloadUrl(cardId: string, authToken: string) {
   return `${appUrl()}/api/pass/${cardId}?t=${encodeURIComponent(authToken)}`;
 }
 
+/** Prepara la tessera su Google Wallet e porta alla pagina per salvarla. */
+export function googleSaveUrl(cardId: string, authToken: string) {
+  return `${appUrl()}/api/google-wallet/save/${cardId}?t=${encodeURIComponent(authToken)}`;
+}
+
 export async function withCustomerSession(response: NextResponse, customerId: string) {
   response.cookies.set(CUSTOMER_COOKIE, await createCustomerToken(customerId), cookieOptions(365));
   return response;

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { normalizeDesign } from "@/lib/card-design";
 import { getDb } from "@/lib/db";
 import { businessMembers, businesses, customers, loyaltyCards, loyaltyStamps, users } from "@/lib/db/schema";
@@ -38,7 +38,7 @@ export async function adminBusinesses() {
     db
       .select({ businessId: loyaltyStamps.businessId, n: count() })
       .from(loyaltyStamps)
-      .where(and(eq(loyaltyStamps.reason, "visit"), gte(loyaltyStamps.createdAt, since)))
+      .where(and(eq(loyaltyStamps.reason, "visit"), isNull(loyaltyStamps.undoneAt), gte(loyaltyStamps.createdAt, since)))
       .groupBy(loyaltyStamps.businessId),
   ]);
   const cardsBy = new Map(cardCounts.map((row) => [row.businessId, Number(row.n)]));

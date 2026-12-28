@@ -286,9 +286,9 @@ export async function prepareSave(business: BusinessInfo, card: CardWithCustomer
  * Messaggio con notifica Android su una tessera. Si usa per tessera (non sulla classe
  * del negozio) così arriva solo a chi ha dato il consenso alle promozioni.
  */
-export async function addObjectMessage(cardId: string, header: string, body: string) {
+export async function addObjectMessage(cardId: string, header: string, body: string, messageId: string) {
   const result = await call("POST", `/loyaltyObject/${encodeURIComponent(objectId(cardId))}/addMessage`, {
-    message: { id: `news_${Date.now()}`, header, body, messageType: "TEXT_AND_NOTIFY" },
+    message: { id: messageId, header, body, messageType: "TEXT_AND_NOTIFY" },
   });
   if (!result.ok && result.status !== 404) failed("messaggio", result);
 }

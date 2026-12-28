@@ -67,11 +67,12 @@ in locale `npm run db:apply`. Per modificare il database aggiungere un nuovo fil
 
 ## Abbonamenti (Stripe)
 
-14 giorni di prova gratuita, poi 9,90 €/mese per negozio. Il titolare attiva l'abbonamento da
+14 giorni di prova gratuita, poi 14,90 €/mese o 149 €/anno per negozio. Il titolare attiva l'abbonamento da
 **Pannello → Abbonamento** (Stripe Checkout) e gestisce carta, fatture e disdetta dal portale
 clienti di Stripe. Su Coolify basta `STRIPE_SECRET_KEY`: all'avvio l'app crea il webhook e configura
 il portale (vedi `src/lib/stripe-setup.ts`); lo stato è visibile nel pannello `/admin`.
-A prova scaduta il negozio è sospeso (niente iscrizioni, timbri e messaggi) finché non rinnova.
+Il titolare riceve un'email 3 giorni prima della fine della prova, alla scadenza e dopo una settimana, e
+una 30 giorni prima della cancellazione dei dati (`src/lib/notices.ts`). A prova scaduta il negozio è sospeso (niente iscrizioni, timbri e messaggi) finché non rinnova.
 
 ## Sviluppo
 
@@ -82,6 +83,9 @@ npm run db:apply
 npm run dev
 ```
 
+I test (`npm test`) vogliono un MySQL 8 con un database che finisce in `_test`, **svuotato a ogni
+esecuzione**: `TEST_DATABASE_URL=mysql://root@127.0.0.1:3306/fidelity_test`. Su GitHub girano a ogni pull request.
+
 Senza `RESEND_API_KEY`, in sviluppo il codice di accesso del cliente e i link d'invito vengono
 scritti nei log del server. Senza certificati Apple la tessera funziona da browser ma il pulsante Wallet è nascosto.
 
@@ -89,6 +93,9 @@ scritti nei log del server. Senza certificati Apple la tessera funziona da brows
 
 Dockerfile pronto (Next.js standalone, Node 22). Variabili in `.env.example`; certificati Apple
 in `WALLET.md` (Apple e Google). `APP_URL` deve essere l'URL https pubblico: è quello stampato nei QR.
+
+`/api/health` risponde 200 se database e migrazioni sono a posto, altrimenti 503. Il Dockerfile ha un
+controllo che blocca il deploy se una migrazione non è stata applicata.
 
 ## Stack
 

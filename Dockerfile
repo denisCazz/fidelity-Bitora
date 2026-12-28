@@ -29,6 +29,8 @@ COPY --from=builder /app/scripts ./scripts
 
 USER nextjs
 EXPOSE 3000
+# Fino a 90 secondi per avviarsi: le migrazioni possono aspettare il database.
+HEALTHCHECK --start-period=30s --interval=10s --timeout=5s --retries=6 CMD ["node", "scripts/healthcheck.mjs"]
 # Prima le migrazioni SQL mancanti, poi il sito. Se falliscono l'errore finisce nei log
 # ("[migrazioni] ERRORE") ma il sito parte comunque, così il pannello resta raggiungibile.
 CMD ["sh", "-c", "node scripts/apply-sql.mjs; exec node server.js"]

@@ -30,16 +30,27 @@ export async function register() {
       console.error("[privacy] pulizia fallita", error);
     }
   };
-  setTimeout(cleanup, 60_000);
-  setInterval(cleanup, 60 * 60 * 1000).unref();
+  // Avvisi ai titolari prima della pulizia, che cancella i negozi inattivi da un anno.
+  const hourly = async () => {
+    try {
+      const { sendOwnerNotices } = await import("./lib/notices");
+      await sendOwnerNotices();
+    } catch (error) {
+      console.error("[avvisi] invio fallito", error);
+    }
+    await cleanup();
+  };
+  setTimeout(hourly, 60_000);
+  setInterval(hourly, 60 * 60 * 1000).unref();
 
-  const { runLoyaltyScheduler } = await import("./lib/loyalty");
+  const { resumeNews, runLoyaltyScheduler } = await import("./lib/loyalty");
   const { refreshUnconfirmed } = await import("./lib/google-wallet");
   let running = false;
   const tick = async () => {
     if (running) return;
     running = true;
     await refreshUnconfirmed().catch((error) => console.error("[google-wallet] verifica salvataggi", error));
+    await resumeNews().catch((error) => console.error("[messaggio] ripresa", error));
     try {
       const result = await runLoyaltyScheduler();
       if (result.nudges > 0) console.log("[wallet] scheduler", result);

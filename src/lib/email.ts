@@ -2,6 +2,12 @@ import { Resend } from "resend";
 
 let client: Resend | null | undefined;
 
+/** Pulsante delle email. */
+const button = (url: string, label: string, color = "#0369a1") =>
+  `<a href="${esc(url)}" style="display:inline-block;background:${color};color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;">${esc(label)}</a>`;
+
+export const emailConfigured = () => getResend() !== null;
+
 function getResend() {
   if (client === undefined) {
     const key = process.env.RESEND_API_KEY?.trim();
@@ -57,15 +63,20 @@ export async function sendCardEmail(input: {
   firstName: string;
   businessName: string;
   cardUrl: string;
-  walletUrl: string;
+  /** Assenti se quel Wallet non è attivo sulla piattaforma. */
+  appleUrl: string | null;
+  googleUrl: string | null;
 }) {
+  const wallets = [
+    ...(input.appleUrl ? [`<p style="margin:20px 0;">Su iPhone:<br>${button(input.appleUrl, "Aggiungi a Apple Wallet", "#000")}</p>`] : []),
+    ...(input.googleUrl ? [`<p style="margin:20px 0;">Su Android:<br>${button(input.googleUrl, "Aggiungi a Google Wallet", "#000")}</p>`] : []),
+  ];
   const html = wrap(
     input.businessName,
     "La tua tessera fedeltà",
     `<p>Ciao ${esc(input.firstName)}, ecco la tua tessera fedeltà ${esc(input.businessName)}.</p>
-     <p>Dal tuo iPhone tocca il pulsante per aggiungerla ad Apple Wallet:</p>
-     <p style="margin:24px 0;"><a href="${esc(input.walletUrl)}" style="display:inline-block;background:#000;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;">Aggiungi a Apple Wallet</a></p>
-     <p>Puoi anche aprirla dal browser quando vuoi: <a href="${esc(input.cardUrl)}">${esc(input.cardUrl)}</a></p>`,
+     ${wallets.length > 0 ? `<p>Aprendo questa email dal telefono puoi salvarla nel Wallet:</p>${wallets.join("")}` : ""}
+     <p>Puoi ${wallets.length > 0 ? "anche " : ""}aprirla dal browser quando vuoi: <a href="${esc(input.cardUrl)}">${esc(input.cardUrl)}</a></p>`,
   );
   return send(input.to, `La tua tessera ${input.businessName}`, html, "tessera");
 }
@@ -82,6 +93,26 @@ export async function sendPasswordResetEmail(input: { to: string; url: string })
      <p style="font-size:13px;color:#64748b;">Il link vale un'ora e si usa una volta sola. Se non l'hai chiesto tu, ignora questa email: la password resta quella di prima.</p>`,
   );
   return send(input.to, "Nuova password per Fidelity", html, "nuova password");
+}
+
+/** Avviso di servizio al titolare (fine della prova, cancellazione dei dati). */
+export async function sendOwnerNoticeEmail(input: {
+  to: string;
+  businessName: string;
+  subject: string;
+  title: string;
+  paragraphs: string[];
+  action: string;
+  url: string;
+}) {
+  const html = wrap(
+    input.businessName,
+    input.title,
+    `${input.paragraphs.map((text) => `<p>${esc(text)}</p>`).join("")}
+     <p style="margin:24px 0;">${button(input.url, input.action)}</p>
+     <p style="font-size:13px;color:#64748b;">Ricevi questa email perché sei titolare di ${esc(input.businessName)} su Fidelity.</p>`,
+  );
+  return send(input.to, input.subject, html, "avviso al titolare");
 }
 
 export async function sendInviteEmail(input: {
